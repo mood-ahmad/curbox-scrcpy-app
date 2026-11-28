@@ -36,7 +36,7 @@ object TopFade {
     /** Tag key used to remember the top inset already applied to a view. */
     private val appliedKey = R.id.fragment_holder
 
-    private const val FADE_EXTRA_DP = 14
+    private const val FADE_EXTRA_DP = 40
 
     class FadeView(context: Context) : View(context) {
 
@@ -78,18 +78,25 @@ object TopFade {
         private fun rebuild() {
             val h = height
             if (h <= 0) return
-            val solidEnd = (insetPx * 0.72f / h).coerceIn(0f, 1f)
-            val midStop = (insetPx.toFloat() / h).coerceIn(solidEnd, 1f)
-            val opaque = surface or (0xFF shl 24)
-            val clear = surface and 0x00FFFFFF
-            val mid = (surface and 0x00FFFFFF) or (0xC0 shl 24)
-            val soft = (surface and 0x00FFFFFF) or (0x4D shl 24)
-            paint.shader = LinearGradient(
-                0f, 0f, 0f, h.toFloat(),
-                intArrayOf(opaque, opaque, mid, soft, clear),
-                floatArrayOf(0f, solidEnd, midStop, (midStop + (1f - midStop) * 0.5f).coerceAtMost(1f), 1f),
-                Shader.TileMode.CLAMP
-            )
+            // Opaque only behind the status bar icons, then a long smooth
+            // ease-out so a card scrolling up dissolves instead of being
+            // cut by a visible dark band.
+            val solidEnd = (insetPx * 0.35f / h).coerceIn(0f, 0.9f)
+            val steps = 10
+            val colors = IntArray(steps + 2)
+            val stops = FloatArray(steps + 2)
+            val rgb = surface and 0x00FFFFFF
+            colors[0] = rgb or (0xFF shl 24)
+            stops[0] = 0f
+            for (k in 0..steps) {
+                val t = k / steps.toFloat()
+                val eased = 1f - t * t * (3f - 2f * t)
+                colors[k + 1] = rgb or ((eased * 255f).toInt().coerceIn(0, 255) shl 24)
+                stops[k + 1] = solidEnd + (1f - solidEnd) * t
+            }
+            stops[0] = 0f
+            if (stops[1] <= stops[0]) stops[1] = stops[0] + 0.0001f
+            paint.shader = LinearGradient(0f, 0f, 0f, h.toFloat(), colors, stops, Shader.TileMode.CLAMP)
             invalidate()
         }
 
