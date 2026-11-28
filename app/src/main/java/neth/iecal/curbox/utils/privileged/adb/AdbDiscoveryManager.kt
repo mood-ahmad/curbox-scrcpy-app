@@ -610,8 +610,25 @@ class AdbDiscoveryManager(
                             }
                         }
 
+                        val startedAt = System.currentTimeMillis()
+                        // Listening sockets are listed in /proc/net when the system
+                        // lets apps read them (older Android versions do). Probing
+                        // only those ports takes milliseconds.
+                        val listening = readListeningPorts()
+                        if (listening.isNotEmpty()) {
+                            NavLog.log(appContext, "ADB connect fallback: " + listening.size + " listening ports readable from /proc/net")
+                            for (port in listening) {
+                                if (finished.get()) return@Thread
+                                if (isAdbTlsPort(port)) {
+                                    NavLog.log(appContext, "ADB connect fallback: /proc/net port " + port + " answers ADB TLS after " + (System.currentTimeMillis() - startedAt) + " ms")
+                                    finishWithAddress("local-proc", "127.0.0.1", port)
+                                    return@Thread
+                                }
+                            }
+                        }
+
                         val found = AtomicInteger(0)
-                        val pool = Executors.newFixedThreadPool(48)
+                        val pool = Executors.newFixedThreadPool(256)
                         val ranges = listOf(
                             32768..60999,
                             1024..32767,
@@ -626,7 +643,7 @@ class AdbDiscoveryManager(
                                     if (!isPortOpen(port)) return@execute
                                     synchronized(this) { openCount++ }
                                     if (isAdbTlsPort(port) && found.compareAndSet(0, port)) {
-                                        NavLog.log(appContext, "ADB connect fallback: port scan found ADB TLS on " + port)
+                                        NavLog.log(appContext, "ADB connect fallback: port scan found ADB TLS on " + port + " after " + (System.currentTimeMillis() - startedAt) + " ms")
                                         finishWithAddress("local-scan", "127.0.0.1", port)
                                     }
                                 }
@@ -667,10 +684,29 @@ class AdbDiscoveryManager(
             }
         }
 
+        private fun readListeningPorts(): List<Int> {
+            val ports = linkedSetOf<Int>()
+            for (file in listOf("/proc/net/tcp6", "/proc/net/tcp")) {
+                try {
+                    java.io.File(file).bufferedReader().useLines { lines ->
+                        lines.drop(1).forEach { line ->
+                            val parts = line.trim().split(Regex("\\s+"))
+                            if (parts.size > 3 && parts[3] == "0A") {
+                                val port = parts[1].substringAfterLast(':').toIntOrNull(16)
+                                if (port != null && port >= 1024) ports.add(port)
+                            }
+                        }
+                    }
+                } catch (_: Throwable) {
+                }
+            }
+            return ports.toList()
+        }
+
         private fun isPortOpen(port: Int): Boolean {
             return try {
                 Socket().use { socket ->
-                    socket.connect(InetSocketAddress("127.0.0.1", port), 250)
+                    socket.connect(InetSocketAddress("127.0.0.1", port), 150)
                     true
                 }
             } catch (_: Throwable) {

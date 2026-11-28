@@ -38,8 +38,20 @@ internal class IosSwitchPainter(private val view: View) {
     val trackWidthPx: Int = trackWidth.toInt()
     val trackHeightPx: Int = trackHeight.toInt()
 
-    /** Transparent thumb is narrower than half the track so the track sets the width. */
-    val hostThumbPx: Int = (24f * density).toInt()
+    /**
+     * Room the host reserves around the track so the thumb shadow and the
+     * pressed stretch are never cut off by the view's own bounds.
+     */
+    private val edgeMargin = 4f * density
+    val hostTrackWidthPx: Int = Math.ceil((trackWidth + 2f * edgeMargin).toDouble()).toInt()
+    val hostTrackHeightPx: Int = Math.ceil((trackHeight + 2f * edgeMargin).toDouble()).toInt()
+
+    /**
+     * The host switch measures its width as twice the thumb width, so the
+     * placeholder thumb is half the reserved track width (rounded up). A
+     * smaller thumb made the view narrower than the 51dp track and clipped it.
+     */
+    val hostThumbPx: Int = (hostTrackWidthPx + 1) / 2
 
     private val onColor = ContextCompat.getColor(view.context, R.color.ios_track_on)
     private val offColor = ContextCompat.getColor(view.context, R.color.ios_track_off)

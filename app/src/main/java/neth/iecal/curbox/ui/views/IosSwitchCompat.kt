@@ -29,8 +29,8 @@ class IosSwitchCompat @JvmOverloads constructor(
         // The host switch keeps doing layout, the label, touch and
         // accessibility. Its own thumb and track become invisible
         // placeholders of the right size; the painter draws the real ones.
-        setThumbDrawable(placeholder(created.hostThumbPx, created.trackHeightPx))
-        setTrackDrawable(placeholder(created.trackWidthPx, created.trackHeightPx))
+        setThumbDrawable(placeholder(created.hostThumbPx, created.hostTrackHeightPx))
+        setTrackDrawable(placeholder(created.hostTrackWidthPx, created.hostTrackHeightPx))
         setThumbTintList(null)
         setTrackTintList(null)
         created.setCheckedImmediately(isChecked)

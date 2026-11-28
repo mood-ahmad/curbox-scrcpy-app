@@ -391,7 +391,7 @@ object AdbWirelessDebuggingAccessibilityNavigator {
         // scrolling. Chain: (1) Settings highlight-key jump, (2) direct
         // Wireless debugging activity, (3) small gesture swipes, (4) node
         // scroll actions on the list.
-        if (cls == "DEVLIST" && wdNode == null && routeStage < 2 && now - lastRouteAt > 4_500L) {
+        if (cls == "DEVLIST" && wdNode == null && routeStage < 2 && now - lastRouteAt > 2_500L) {
             lastRouteAt = now
             // The key jump is tried up to 3 times (each time Settings gets
             // time to scroll and highlight the row by itself) before the
@@ -451,8 +451,8 @@ object AdbWirelessDebuggingAccessibilityNavigator {
             settleSig = sigNow
             settleSince = now
         }
-        if (now - lastScrollAt < 450L) { logOnce("waiting: scroll lock (${now - lastScrollAt} ms since last scroll)"); return false }
-        if (now - settleSince < 300L && now - lastScrollAt < 1_500L) { logOnce("waiting: screen still changing"); return false }
+        if (now - lastScrollAt < 350L) { logOnce("waiting: scroll lock (${now - lastScrollAt} ms since last scroll)"); return false }
+        if (now - settleSince < 300L && now - lastScrollAt < 1_000L) { logOnce("waiting: screen still changing"); return false }
         val scrolled = scrollStep(root, now)
         if (!scrolled && (scrollCount >= MAX_SCROLLS || stallCount >= 6)) {
             recoverToDeveloperOptions(root, now)
