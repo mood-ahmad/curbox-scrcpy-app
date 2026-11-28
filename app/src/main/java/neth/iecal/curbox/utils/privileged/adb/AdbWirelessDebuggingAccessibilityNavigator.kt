@@ -78,6 +78,9 @@ object AdbWirelessDebuggingAccessibilityNavigator {
     @Volatile private var stallCount = 0
     @Volatile private var noMoveCount = 0
     @Volatile private var blindSwipes = 0
+    @Volatile private var lastRowTapAt = 0L
+    @Volatile private var rowTapVerified = true
+    @Volatile private var rowDumpedFor = ""
     @Volatile private var lastSignature = 0
     @Volatile private var switchClicks = 0
     @Volatile private var hintCount = 0
@@ -289,11 +292,19 @@ object AdbWirelessDebuggingAccessibilityNavigator {
             note("screen $screenClass -> $cls")
             screenClass = cls
             lastProgressAt = now
+            lastRowTapAt = 0L
             resetAttempts("screen changed")
         } else if (now - lastProgressAt > STALL_RESET_MS) {
             lastProgressAt = now
             resetAttempts("no progress for ${STALL_RESET_MS / 1000}s")
             if (cls == "OTHER" || cls == "PAIR") recoverToDeveloperOptions(root, now)
+        }
+
+        // A tap on the row that changed nothing is worth saying out loud: it
+        // means the row was found but the tap did not open it.
+        if (lastRowTapAt != 0L && !rowTapVerified && now - lastRowTapAt > 2_500L) {
+            rowTapVerified = true
+            note("row tap had no effect after 2.5s, still $cls")
         }
 
         // 1. Pair with pairing code: the goal of navigation.
@@ -375,6 +386,13 @@ object AdbWirelessDebuggingAccessibilityNavigator {
                 lastScrollAt = now
                 return true
             }
+        }
+
+        // Nothing matched on the developer options list: dump what the list
+        // actually exposes, once per screen, so a Samsung or OEM tree can be
+        // read from the Event Log instead of guessed at.
+        if (wdNode == null && looksLikeDeveloperOptions(root)) {
+            dumpRows(root, cls)
         }
 
         // 5. Not visible yet: scroll the list in small steps, one at a time.
@@ -494,11 +512,23 @@ object AdbWirelessDebuggingAccessibilityNavigator {
                 clicked
             }
             1 -> {
-                val b = (clickable ?: wdNode).bounds()
+                // The row's own centre first: the label node sits inside the
+                // preference row, so its centre is a safe point even when the
+                // row itself is not the clickable node.
+                val own = wdNode.bounds()
+                val ancestor = clickable?.bounds()
+                val b = if (own[2] > own[0] && own[3] > own[1]) own else (ancestor ?: own)
                 val tapped =
                     b[2] > b[0] && b[3] > b[1] &&
                         host?.tap((b[0] + b[2]) / 2, (b[1] + b[3]) / 2) == true
-                note("row attempt $attempt gesture-tap ok=$tapped bounds=${b.joinToString(",")}")
+                if (tapped) {
+                    lastRowTapAt = System.currentTimeMillis()
+                    rowTapVerified = false
+                }
+                note(
+                    "row attempt $attempt gesture-tap ok=$tapped rowBounds=${own.joinToString(",")} " +
+                        "ancestorBounds=${ancestor?.joinToString(",") ?: "-"}"
+                )
                 tapped
             }
             else -> {
@@ -558,6 +588,33 @@ object AdbWirelessDebuggingAccessibilityNavigator {
         host?.toast("Scroll to \"Wireless debugging\" and tap it. Horus will continue from there.")
     }
 
+    /**
+     * Logs what a screen actually exposes, once per screen class: text,
+     * content description, clickable flag and bounds. Navigation failures on
+     * an OEM build are almost always a structure difference, and this is the
+     * evidence that names it.
+     */
+    private fun dumpRows(root: UiNode, cls: String) {
+        if (rowDumpedFor == cls) return
+        rowDumpedFor = cls
+        val rows = ArrayList<String>()
+        fun visit(node: UiNode?, depth: Int) {
+            if (node == null || depth > WirelessDebuggingNodeMatcher.MAX_DEPTH || rows.size >= 40) return
+            val text = node.text?.trim().orEmpty()
+            val desc = node.contentDescription?.trim().orEmpty()
+            if (text.isNotEmpty() || desc.isNotEmpty()) {
+                val b = node.bounds()
+                rows.add(
+                    "${text.ifEmpty { "-" }}|${desc.ifEmpty { "-" }}|" +
+                        "clk=${node.isClickable}|${b.joinToString(",")}"
+                )
+            }
+            for (i in 0 until node.childCount) visit(node.child(i), depth + 1)
+        }
+        visit(root, 0)
+        note("row dump ($cls) count=${rows.size}: " + rows.joinToString(" ; "))
+    }
+
     private fun rowsSummary(root: UiNode): String {
         val m = WirelessDebuggingNodeMatcher
         val rows = mutableListOf<String>()
@@ -613,7 +670,9 @@ object AdbWirelessDebuggingAccessibilityNavigator {
                 noMoveCount = 0
                 note("nothing moved on scroll: trying the other direction once")
             } else {
-                logOnce("screen did not move on scroll, stopping the scroll search")
+                val stuckOn = WirelessDebuggingNodeMatcher.bestScrollable(root)
+                val stuckDesc = if (stuckOn == null) "none" else describe(stuckOn)
+                logOnce("screen did not move on scroll, stopping the scroll search scrollable=$stuckDesc")
                 guided(now)
                 return false
             }
@@ -640,6 +699,13 @@ object AdbWirelessDebuggingAccessibilityNavigator {
         }
 
         val scrollable = WirelessDebuggingNodeMatcher.bestScrollable(root)
+
+        // The row is somewhere in this tree: opening it is the job, not
+        // scrolling past it.
+        if (WirelessDebuggingNodeMatcher.findWirelessRow(root) != null) {
+            logOnce("row is visible on this screen, not scrolling")
+            return false
+        }
 
         // No scrollable container on this screen. One blind swipe to be sure,
         // then stop instead of swiping a static page over and over.
