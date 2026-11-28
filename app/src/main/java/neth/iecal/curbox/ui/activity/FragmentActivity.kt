@@ -734,6 +734,7 @@ class FragmentActivity : AppCompatActivity() {
                     (v is android.widget.ScrollView) ||
                     (v is androidx.recyclerview.widget.RecyclerView) ||
                     (v is android.widget.ListView)
+            if (v.tag == "noNavClearance") return
             if (isScroller && !insideScroller) {
                 val tag = v.getTag(R.id.main) as? Int ?: 0
                 val base = v.paddingBottom - tag
