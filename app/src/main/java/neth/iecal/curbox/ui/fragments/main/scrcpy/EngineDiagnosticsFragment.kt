@@ -66,6 +66,10 @@ class EngineDiagnosticsFragment : Fragment() {
             requireContext()
         )
 
+        binding.btnEventLog.setOnClickListener {
+            showEventLog()
+        }
+
         binding.btnEngineStatus.setOnClickListener {
             runDiagnostic(
                 label = "Engine Status",
@@ -663,6 +667,46 @@ class EngineDiagnosticsFragment : Fragment() {
             )
 
             if (!emailLog.endsWith("\n")) {
+                appendOutput(
+                    "\n"
+                )
+            }
+        }
+
+        appendOutput(
+            "\n[${getString(R.string.engine_done)}]\n"
+        )
+    }
+
+    /**
+     * Shows the general remote-control event log on its own.
+     *
+     * The navigator writes its DIRECT_ADB_NAV route-chain lines here, so
+     * this has to be reachable without running Engine Status first.
+     */
+    private fun showEventLog() {
+        if (isRunning) {
+            showAlreadyRunningToast()
+            return
+        }
+
+        appendOutput(
+            "\n══════ General Event Log ══════\n"
+        )
+
+        val events =
+            EventLogger.getAll()
+
+        if (events.isBlank()) {
+            appendOutput(
+                "[No general remote-control events recorded yet]\n"
+            )
+        } else {
+            appendOutput(
+                events
+            )
+
+            if (!events.endsWith("\n")) {
                 appendOutput(
                     "\n"
                 )
