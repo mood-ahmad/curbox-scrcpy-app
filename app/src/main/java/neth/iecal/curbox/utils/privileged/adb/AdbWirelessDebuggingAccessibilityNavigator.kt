@@ -77,6 +77,7 @@ object AdbWirelessDebuggingAccessibilityNavigator {
     @Volatile private var lastRouteAt = 0L
     @Volatile private var stallCount = 0
     @Volatile private var noMoveCount = 0
+    @Volatile private var scrollMethod = 0
     @Volatile private var blindSwipes = 0
     @Volatile private var lastRowTapAt = 0L
     @Volatile private var rowTapVerified = true
@@ -102,6 +103,7 @@ object AdbWirelessDebuggingAccessibilityNavigator {
     /** Forget per-screen attempt limits so no screen is ever a dead end. */
     private fun resetAttempts(reason: String) {
         scrollCount = 0
+        scrollMethod = 0
         stallCount = 0
         noMoveCount = 0
         blindSwipes = 0
@@ -163,6 +165,7 @@ object AdbWirelessDebuggingAccessibilityNavigator {
     fun arm() {
         enableOnly = false
         scrollCount = 0
+        scrollMethod = 0
         gapTaps = 0
         keyJumps = 0
         lastGapTapAt = 0L
@@ -451,7 +454,7 @@ object AdbWirelessDebuggingAccessibilityNavigator {
         if (now - lastScrollAt < 450L) { logOnce("waiting: scroll lock (${now - lastScrollAt} ms since last scroll)"); return false }
         if (now - settleSince < 300L && now - lastScrollAt < 1_500L) { logOnce("waiting: screen still changing"); return false }
         val scrolled = scrollStep(root, now)
-        if (!scrolled && (scrollCount >= MAX_SCROLLS || stallCount >= 3)) {
+        if (!scrolled && (scrollCount >= MAX_SCROLLS || stallCount >= 6)) {
             recoverToDeveloperOptions(root, now)
         }
         return scrolled
@@ -761,6 +764,11 @@ object AdbWirelessDebuggingAccessibilityNavigator {
         } else if (scrollCount > 0) {
             stallCount++
             noMoveCount++
+            // The last scroll did not move the list: change the method
+            // (accessibility action, small gesture, larger gesture) instead of
+            // repeating the one that does nothing on this device.
+            scrollMethod = (scrollMethod + 1) % 3
+            note("scroll did not move the list, next method=" + scrollMethod + " (0=node action,1=small swipe,2=large swipe)")
         }
         lastSignature = signature
 
@@ -774,7 +782,7 @@ object AdbWirelessDebuggingAccessibilityNavigator {
         // screen does not scroll at all. Try the other direction once, then
         // stop. Swiping over a screen that never changes is what the user
         // sees as the app scrolling on nothing.
-        if (noMoveCount >= 2) {
+        if (noMoveCount >= 6) {
             if (cycles == 0 && !reversed) {
                 cycles++
                 reversed = true
@@ -790,7 +798,7 @@ object AdbWirelessDebuggingAccessibilityNavigator {
             }
         }
 
-        if (stallCount >= 3) {
+        if (stallCount >= 6) {
             // End of the list in this direction without the row: turn around
             // and walk back in small steps, one round trip at most.
             cycles++
@@ -847,12 +855,18 @@ object AdbWirelessDebuggingAccessibilityNavigator {
         // After two full round trips of gestures, alternate to node scroll actions.
         // Accessibility scroll action first (no coordinates, works in any
         // size, density, orientation); a gesture only when the action fails.
-        val nodeOk = if (forward) scrollable?.scrollForward() == true else scrollable?.scrollBackward() == true
-        val ok = if (nodeOk) true else host?.swipeSmall(forward) == true
+        val method = scrollMethod
+        val nodeOk = method == 0 &&
+            (if (forward) scrollable?.scrollForward() == true else scrollable?.scrollBackward() == true)
+        val ok = when {
+            nodeOk -> true
+            method == 2 && forward -> host?.swipeUp() == true
+            else -> host?.swipeSmall(forward) == true
+        }
         lastScrollAt = now
 
         note(
-            "scroll #$scrollCount dir=${if (forward) "down" else "up"} via=${if (nodeOk) "node-action" else "gesture"} stall=$stallCount ok=$ok " +
+            "scroll #$scrollCount dir=${if (forward) "down" else "up"} via=${if (nodeOk) "node-action" else if (method == 2 && forward) "large-swipe" else "small-swipe"} stall=$stallCount ok=$ok " +
                 "scrollable=${scrollable?.className} " + rowsSummary(root)
         )
         return ok
