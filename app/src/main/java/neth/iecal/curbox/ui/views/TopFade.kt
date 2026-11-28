@@ -36,7 +36,7 @@ object TopFade {
     /** Tag key used to remember the top inset already applied to a view. */
     private val appliedKey = R.id.fragment_holder
 
-    private const val FADE_EXTRA_DP = 40
+    private const val FADE_EXTRA_DP = 28
 
     class FadeView(context: Context) : View(context) {
 
@@ -129,6 +129,11 @@ object TopFade {
                 topScroller.paddingBottom
             )
             topScroller.setTag(appliedKey, inset)
+            // Native fading edge: the content itself dissolves toward the top
+            // (real transparency, so no overlay and no colour band, in any
+            // theme). Length covers the status bar plus a soft run below it.
+            topScroller.isVerticalFadingEdgeEnabled = true
+            topScroller.setFadingEdgeLength(inset + (FADE_EXTRA_DP * density).toInt())
             // The root itself must not add the inset again.
             val rootApplied = root.getTag(appliedKey) as? Int ?: 0
             if (rootApplied != 0 && root !== topScroller) {
