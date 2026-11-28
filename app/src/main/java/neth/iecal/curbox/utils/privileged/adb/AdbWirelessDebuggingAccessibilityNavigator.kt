@@ -406,8 +406,8 @@ object AdbWirelessDebuggingAccessibilityNavigator {
             settleSig = sigNow
             settleSince = now
         }
-        if (now - lastScrollAt < 700L) return false
-        if (now - settleSince < 500L && now - lastScrollAt < 2_500L) return false
+        if (now - lastScrollAt < 450L) return false
+        if (now - settleSince < 300L && now - lastScrollAt < 1_500L) return false
         val scrolled = scrollStep(root, now)
         if (!scrolled && (scrollCount >= MAX_SCROLLS || stallCount >= 3)) {
             recoverToDeveloperOptions(root, now)
@@ -733,7 +733,8 @@ object AdbWirelessDebuggingAccessibilityNavigator {
         note(
             "scroll reason: wdRow=null cls=$screenClass scrollable=" +
                 (scrollable?.let { describe(it) } ?: "none") +
-                " reversed=$reversed cycles=$cycles scrollCount=$scrollCount"
+                " reversed=$reversed cycles=$cycles scrollCount=$scrollCount " +
+                "texts=" + WirelessDebuggingNodeMatcher.allTexts(root).take(40)
         )
         scrollCount++
         val forward = !reversed

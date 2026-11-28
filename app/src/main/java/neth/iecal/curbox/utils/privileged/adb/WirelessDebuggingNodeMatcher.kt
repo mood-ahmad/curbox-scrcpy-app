@@ -39,7 +39,7 @@ interface UiNode {
  */
 object WirelessDebuggingNodeMatcher {
 
-    const val MAX_DEPTH = 24
+    const val MAX_DEPTH = 48
 
     val wirelessDebuggingLabels = listOf(
         "wireless debugging",
