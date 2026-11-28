@@ -7,6 +7,11 @@ import android.net.wifi.WifiManager
 import android.os.Handler
 import android.os.Looper
 import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.Socket
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.ArrayDeque
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -43,7 +48,10 @@ class AdbDiscoveryManager(
          * This is a CurBox design timeout, not an Android NSD constant.
          */
         private const val DISCOVERY_TIMEOUT_MS =
-            15_000L
+            25_000L
+
+        private const val ADB_STLS_COMMAND = 0x534c5453
+        private const val ADB_CNXN_COMMAND = 0x4e584e43
     }
 
     private val appContext =
@@ -280,6 +288,10 @@ class AdbDiscoveryManager(
                     NsdManager.PROTOCOL_DNS_SD,
                     discoveryListener
                 )
+
+                if (serviceType == SERVICE_TYPE_TLS_CONNECT) {
+                    startLocalPortFallback()
+                }
             } catch (t: Throwable) {
                 finishWithError(
                     t
@@ -564,6 +576,166 @@ class AdbDiscoveryManager(
                         hostAddress,
                     port =
                         port
+                )
+            )
+        }
+
+
+        /**
+         * Fallback that does not depend on mDNS at all.
+         *
+         * After pairing, Wireless Debugging listens for TLS ADB connections on
+         * a temporary port on every interface, including loopback. Some
+         * devices never deliver the _adb-tls-connect mDNS announcement to
+         * the app. This runs next to NSD and finishes the session with the
+         * first source that yields an endpoint.
+         *
+         * 1. Try the port the system publishes in service.adb.tls.port.
+         * 2. Otherwise scan the loopback ports and keep the one that answers
+         *    an ADB CNXN with an STLS packet. This is language and device
+         *    independent.
+         */
+        private fun startLocalPortFallback() {
+            Thread(
+                {
+                    try {
+                        NavLog.log(appContext, "ADB connect fallback: started (mDNS runs in parallel)")
+                        val fromProp = readTlsPortProperty()
+                        if (fromProp != null) {
+                            NavLog.log(appContext, "ADB connect fallback: service.adb.tls.port=" + fromProp)
+                            if (!finished.get() && isAdbTlsPort(fromProp)) {
+                                NavLog.log(appContext, "ADB connect fallback: property port answers ADB TLS")
+                                finishWithAddress("local-property", "127.0.0.1", fromProp)
+                                return@Thread
+                            }
+                        }
+
+                        val found = AtomicInteger(0)
+                        val pool = Executors.newFixedThreadPool(48)
+                        val ranges = listOf(
+                            32768..60999,
+                            1024..32767,
+                            61000..65535
+                        )
+                        var openCount = 0
+                        for (range in ranges) {
+                            for (port in range) {
+                                if (finished.get() || found.get() != 0) break
+                                pool.execute {
+                                    if (finished.get() || found.get() != 0) return@execute
+                                    if (!isPortOpen(port)) return@execute
+                                    synchronized(this) { openCount++ }
+                                    if (isAdbTlsPort(port) && found.compareAndSet(0, port)) {
+                                        NavLog.log(appContext, "ADB connect fallback: port scan found ADB TLS on " + port)
+                                        finishWithAddress("local-scan", "127.0.0.1", port)
+                                    }
+                                }
+                            }
+                            if (found.get() != 0) break
+                            // Wait for this range before the next, so a hit in the
+                            // likely range ends the scan.
+                            val waitUntil = System.currentTimeMillis() + 8_000L
+                            while (!finished.get() && found.get() == 0 &&
+                                (pool as java.util.concurrent.ThreadPoolExecutor).queue.isNotEmpty() &&
+                                System.currentTimeMillis() < waitUntil
+                            ) {
+                                Thread.sleep(50)
+                            }
+                        }
+                        pool.shutdown()
+                        pool.awaitTermination(5, TimeUnit.SECONDS)
+                        pool.shutdownNow()
+                        if (found.get() == 0 && !finished.get()) {
+                            NavLog.log(appContext, "ADB connect fallback: no ADB TLS port on loopback (open ports=" + openCount + ")")
+                        }
+                    } catch (t: Throwable) {
+                        NavLog.log(appContext, "ADB connect fallback failed: " + t.javaClass.simpleName + " " + (t.message ?: ""))
+                    }
+                },
+                "adb-connect-fallback"
+            ).start()
+        }
+
+        private fun readTlsPortProperty(): Int? {
+            return try {
+                val process = Runtime.getRuntime().exec(arrayOf("getprop", "service.adb.tls.port"))
+                val text = process.inputStream.bufferedReader().use { it.readText() }.trim()
+                process.waitFor(2, TimeUnit.SECONDS)
+                text.toIntOrNull()?.takeIf { it in 1..65535 }
+            } catch (_: Throwable) {
+                null
+            }
+        }
+
+        private fun isPortOpen(port: Int): Boolean {
+            return try {
+                Socket().use { socket ->
+                    socket.connect(InetSocketAddress("127.0.0.1", port), 250)
+                    true
+                }
+            } catch (_: Throwable) {
+                false
+            }
+        }
+
+        /** True when the port answers an ADB CNXN with the TLS upgrade request. */
+        private fun isAdbTlsPort(port: Int): Boolean {
+            return try {
+                Socket().use { socket ->
+                    socket.connect(InetSocketAddress("127.0.0.1", port), 500)
+                    socket.soTimeout = 1500
+                    val payload = "host::\u0000".toByteArray(Charsets.US_ASCII)
+                    val header = java.nio.ByteBuffer.allocate(24).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+                    header.putInt(ADB_CNXN_COMMAND)
+                    header.putInt(0x01000001)
+                    header.putInt(256 * 1024)
+                    header.putInt(payload.size)
+                    var crc = 0
+                    for (b in payload) crc += (b.toInt() and 0xff)
+                    header.putInt(crc)
+                    header.putInt(ADB_CNXN_COMMAND xor -1)
+                    val out = socket.getOutputStream()
+                    out.write(header.array())
+                    out.write(payload)
+                    out.flush()
+                    val reply = ByteArray(24)
+                    var read = 0
+                    val input = socket.getInputStream()
+                    while (read < 24) {
+                        val n = input.read(reply, read, 24 - read)
+                        if (n < 0) break
+                        read += n
+                    }
+                    read >= 4 &&
+                        java.nio.ByteBuffer.wrap(reply).order(java.nio.ByteOrder.LITTLE_ENDIAN).int == ADB_STLS_COMMAND
+                }
+            } catch (_: Throwable) {
+                false
+            }
+        }
+
+        private fun finishWithAddress(name: String, hostAddress: String, port: Int) {
+            if (!finished.compareAndSet(false, true)) {
+                return
+            }
+
+            cancelDiscoveryTimeout()
+
+            synchronized(candidateLock) {
+                pendingCandidates.clear()
+                resolving = false
+            }
+
+            stopDiscoveryOnly()
+            releaseMulticastLock()
+            detach()
+
+            listener.onEndpointFound(
+                Endpoint(
+                    serviceName = name,
+                    serviceType = serviceType,
+                    host = hostAddress,
+                    port = port
                 )
             )
         }
