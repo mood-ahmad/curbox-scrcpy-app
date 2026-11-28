@@ -852,7 +852,7 @@ object AdbWirelessDebuggingAccessibilityNavigator {
         lastScrollAt = now
 
         note(
-            "scroll #$scrollCount dir=${if (forward) "down" else "up"} gesture=$useGesture stall=$stallCount ok=$ok " +
+            "scroll #$scrollCount dir=${if (forward) "down" else "up"} via=${if (nodeOk) "node-action" else "gesture"} stall=$stallCount ok=$ok " +
                 "scrollable=${scrollable?.className} " + rowsSummary(root)
         )
         return ok
