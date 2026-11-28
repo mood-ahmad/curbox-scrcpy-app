@@ -210,7 +210,14 @@ object AdbWirelessDebuggingAccessibilityNavigator {
         }
 
         val now = System.currentTimeMillis()
-        if (now - lastStepAt < MIN_STEP_INTERVAL_MS) return false
+        if (now - lastStepAt < MIN_STEP_INTERVAL_MS) {
+            // Content-change events during a swipe: never throttle away a
+            // pass that can already see the Wireless debugging row.
+            val seen = try {
+                WirelessDebuggingNodeMatcher.findWirelessRow(AccessibilityUiNode(currentRoot)) != null
+            } catch (_: Throwable) { false }
+            if (!seen || now - lastStepAt < 120L) return false
+        }
         lastStepAt = now
 
         return try {
@@ -553,8 +560,12 @@ object AdbWirelessDebuggingAccessibilityNavigator {
         val forward = !reversed
         // Small gesture steps first (a page-sized scroll can jump over the
         // row); the accessibility scroll action only as a fallback.
-        val useGesture = stallCount == 0 || stallCount == 2
-        val ok = if (useGesture && host?.swipeSmall(forward) == true) {
+        // Every step is a small gesture (about 22% of the screen height), so
+        // consecutive screens overlap by roughly 78% and no row can pass
+        // unseen. The page-sized accessibility scroll is used only when the
+        // gesture could not be dispatched at all.
+        val useGesture = true
+        val ok = if (host?.swipeSmall(forward) == true) {
             true
         } else if (forward) {
             scrollable?.scrollForward() == true
