@@ -20,7 +20,8 @@ object AdbWirelessDebuggingAccessibilityNavigator {
     private const val TAG = "DirectADB-Nav"
 
     private const val MIN_STEP_INTERVAL_MS = 450L
-    private const val MAX_SCROLLS = 40
+    private const val MAX_SCROLLS = 60
+    private const val SCROLL_SETTLE_MS = 1_100L
     private const val STALL_RESET_MS = 12_000L
     private const val MAX_RECOVERIES = 6
     private val DEVELOPER_OPTIONS_LABELS = listOf(
@@ -41,6 +42,9 @@ object AdbWirelessDebuggingAccessibilityNavigator {
     interface Host {
         fun tap(x: Int, y: Int): Boolean
         fun swipeUp(): Boolean
+
+        /** Small content swipe: forward moves the list down (finger up). */
+        fun swipeSmall(forward: Boolean): Boolean = if (forward) swipeUp() else false
         fun toast(message: String)
         fun highlight(left: Int, top: Int, right: Int, bottom: Int)
         fun log(message: String)
@@ -61,6 +65,8 @@ object AdbWirelessDebuggingAccessibilityNavigator {
     @Volatile private var armedAt = 0L
     @Volatile private var lastStepAt = 0L
     @Volatile private var scrollCount = 0
+    @Volatile private var lastScrollAt = 0L
+    @Volatile private var cycles = 0
     @Volatile private var stallCount = 0
     @Volatile private var lastSignature = 0
     @Volatile private var switchClicks = 0
@@ -103,7 +109,7 @@ object AdbWirelessDebuggingAccessibilityNavigator {
         if (matcher.findByLabels(root, matcher.pairByCodeLabels, matcher.PAIR_BY_CODE_KEY) != null) return "PAIR"
         if (matcher.findAllowButton(root) != null) return "ALLOW"
         if (matcher.allTexts(root).any { codeRegex.matches(matcher.normalizeDigits(it).trim()) }) return "CODE"
-        val wd = matcher.findByLabels(root, matcher.wirelessDebuggingLabels)
+        val wd = matcher.findWirelessRow(root)
         val devPage = looksLikeDeveloperOptions(root)
         if (wd != null) return if (devPage) "LIST_ROW" else "SUB"
         // Language independent: a page with exactly one switch that is not
@@ -142,6 +148,8 @@ object AdbWirelessDebuggingAccessibilityNavigator {
     fun arm() {
         enableOnly = false
         scrollCount = 0
+        lastScrollAt = 0L
+        cycles = 0
         stallCount = 0
         lastSignature = 0
         switchClicks = 0
@@ -249,7 +257,7 @@ object AdbWirelessDebuggingAccessibilityNavigator {
         if (passCount <= 20) {
             note(
                 "decision pass #$passCount cls=$cls enableOnly=$enableOnly " +
-                    "wdRow=${matcher.findByLabels(root, matcher.wirelessDebuggingLabels) != null} " +
+                    "wdRow=${matcher.findWirelessRow(root) != null} " +
                     "pairRow=${matcher.findByLabels(root, matcher.pairByCodeLabels, matcher.PAIR_BY_CODE_KEY) != null} " +
                     "devEntry=${matcher.findByLabels(root, DEVELOPER_OPTIONS_LABELS) != null}"
             )
@@ -302,7 +310,7 @@ object AdbWirelessDebuggingAccessibilityNavigator {
 
         // 3. The Wireless debugging row (Developer options). Once it is
         // visible, never scroll again: keep trying to open it.
-        val wdNode = matcher.findByLabels(root, matcher.wirelessDebuggingLabels)
+        val wdNode = matcher.findWirelessRow(root)
         if (wdNode == null && cls == "SUB") {
             if (enableOnSubPage(root, now)) return true
             if (structuralPairRow(root, now)) return true
@@ -327,7 +335,10 @@ object AdbWirelessDebuggingAccessibilityNavigator {
             }
         }
 
-        // 5. Not visible yet: scroll the list.
+        // 5. Not visible yet: scroll the list in small steps, one at a time.
+        // Wait for the previous scroll to settle so the next decision is made
+        // on a fresh screen and a fast list never carries the row past us.
+        if (now - lastScrollAt < SCROLL_SETTLE_MS) return false
         val scrolled = scrollStep(root, now)
         if (!scrolled && (scrollCount >= MAX_SCROLLS || stallCount >= 3)) {
             recoverToDeveloperOptions(root, now)
@@ -484,6 +495,30 @@ object AdbWirelessDebuggingAccessibilityNavigator {
         return false
     }
 
+    private fun rowsSummary(root: UiNode): String {
+        val m = WirelessDebuggingNodeMatcher
+        val rows = mutableListOf<String>()
+        fun visit(n: UiNode?, d: Int) {
+            if (n == null || d > WirelessDebuggingNodeMatcher.MAX_DEPTH) return
+            val t = n.text?.trim().orEmpty()
+            val c = n.contentDescription?.trim().orEmpty()
+            if (t.isNotEmpty() || c.isNotEmpty()) {
+                val id = n.viewId?.substringAfter("id/").orEmpty()
+                rows.add(
+                    buildString {
+                        append(t)
+                        if (c.isNotEmpty() && c != t) append(" {").append(c).append("}")
+                        if (id.isNotEmpty()) append(" #").append(id)
+                        if (n.isCheckable) append(if (n.isChecked) " [on]" else " [off]")
+                    }
+                )
+            }
+            for (i in 0 until n.childCount) visit(n.child(i), d + 1)
+        }
+        visit(root, 0)
+        return "rows(${rows.size})=" + rows.take(40) + " switches=" + m.countCheckable(root)
+    }
+
     private fun scrollStep(root: UiNode, now: Long): Boolean {
         val signature = WirelessDebuggingNodeMatcher.signature(root)
         stallCount = if (signature == lastSignature && scrollCount > 0) stallCount + 1 else 0
@@ -495,15 +530,17 @@ object AdbWirelessDebuggingAccessibilityNavigator {
             host?.toast("Scroll down and tap \"Wireless debugging\"")
         }
 
-        if (stallCount >= 3 && !reversed) {
-            reversed = true
+        if (stallCount >= 3) {
+            // End of the list in this direction without the row: turn around
+            // and walk back in small steps, up to two full round trips.
+            cycles++
+            if (cycles > 4) {
+                logOnce("list exhausted without the row after $cycles turns")
+                return false
+            }
+            reversed = !reversed
             stallCount = 0
-            scrollCount = 0
-            note("end of list reached without the row, scrolling back up")
-        }
-        if (stallCount >= 3 && reversed) {
-            logOnce("list exhausted in both directions without the row")
-            return false
+            note("edge reached without the row (turn #$cycles), now scrolling ${if (reversed) "up" else "down"}")
         }
 
         if (scrollCount >= MAX_SCROLLS) {
@@ -513,20 +550,22 @@ object AdbWirelessDebuggingAccessibilityNavigator {
 
         scrollCount++
         val scrollable = WirelessDebuggingNodeMatcher.bestScrollable(root)
-        val strategy = if (scrollable == null) 2 else stallCount % 3
-
-        val ok = if (reversed) {
+        val forward = !reversed
+        // Small gesture steps first (a page-sized scroll can jump over the
+        // row); the accessibility scroll action only as a fallback.
+        val useGesture = stallCount == 0 || stallCount == 2
+        val ok = if (useGesture && host?.swipeSmall(forward) == true) {
+            true
+        } else if (forward) {
+            scrollable?.scrollForward() == true
+        } else {
             scrollable?.scrollBackward() == true
-        } else when (strategy) {
-            0 -> scrollable?.scrollForward() == true
-            1 -> scrollable?.scrollDown() == true
-            else -> host?.swipeUp() == true
         }
+        lastScrollAt = now
 
         note(
-            "scroll #$scrollCount strategy=$strategy stall=$stallCount ok=$ok " +
-                "scrollable=${scrollable?.className} texts=" +
-                WirelessDebuggingNodeMatcher.allTexts(root).take(12)
+            "scroll #$scrollCount dir=${if (forward) "down" else "up"} gesture=$useGesture stall=$stallCount ok=$ok " +
+                "scrollable=${scrollable?.className} " + rowsSummary(root)
         )
         return ok
     }

@@ -65,6 +65,30 @@ object WirelessDebuggingNodeMatcher {
         "gỡ lỗi không dây", "اشکال‌زدایی بی‌سیم"
     )
 
+    /**
+     * Exact or contained label first, then a loose any-language fallback:
+     * a row title that mentions both a wireless/Wi-Fi word and a debug word.
+     */
+    fun findWirelessRow(root: UiNode?): UiNode? {
+        findByLabels(root, wirelessDebuggingLabels)?.let { return it }
+        if (root == null) return null
+        val wireless = listOf("wireless", "wi-fi", "wifi", "wlan", "لاسلك", "اللاسلك", "sans fil", "inalámb", "kablosuz", "无线", "無線", "ワイヤレス", "무선", "беспровод")
+        val debug = listOf("debug", "تصحيح", "أخطاء", "الأخطاء", "débogage", "depuración", "hata ayıkla", "调试", "偵錯", "デバッグ", "디버깅", "отладк")
+        var found: UiNode? = null
+        fun visit(n: UiNode?, d: Int) {
+            if (n == null || d > MAX_DEPTH || found != null) return
+            for (v in labelsOf(n)) {
+                if (v.length <= 60 && wireless.any { v.contains(it) } && debug.any { v.contains(it) }) {
+                    found = n
+                    return
+                }
+            }
+            for (i in 0 until n.childCount) visit(n.child(i), d + 1)
+        }
+        visit(root, 0)
+        return found
+    }
+
     val pairByCodeLabels = listOf(
         "pair device with pairing code",
         "pair with pairing code",

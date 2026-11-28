@@ -440,6 +440,30 @@ class AppBlockerService : BaseBlockingService() {
                 )
             }
 
+            override fun swipeSmall(forward: Boolean): Boolean {
+                val m = resources.displayMetrics
+                val x = m.widthPixels / 2f
+                val from = if (forward) 0.66f else 0.40f
+                val to = if (forward) 0.44f else 0.62f
+                val path =
+                    android.graphics.Path().apply {
+                        moveTo(x, m.heightPixels * from)
+                        lineTo(x, m.heightPixels * to)
+                    }
+                return dispatchGesture(
+                    android.accessibilityservice.GestureDescription
+                        .Builder()
+                        .addStroke(
+                            android.accessibilityservice
+                                .GestureDescription
+                                .StrokeDescription(path, 0L, 450L)
+                        )
+                        .build(),
+                    null,
+                    null
+                )
+            }
+
             override fun swipeUp(): Boolean {
                 val m =
                     resources.displayMetrics
