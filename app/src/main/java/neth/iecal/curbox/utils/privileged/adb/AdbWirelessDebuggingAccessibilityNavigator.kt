@@ -71,6 +71,9 @@ object AdbWirelessDebuggingAccessibilityNavigator {
     @Volatile private var lastScrollAt = 0L
     @Volatile private var cycles = 0
     @Volatile private var routeStage = 0
+    @Volatile private var settleSig = 0
+    @Volatile private var settleSince = 0L
+    @Volatile private var lastGuidedAt = 0L
     @Volatile private var lastRouteAt = 0L
     @Volatile private var stallCount = 0
     @Volatile private var lastSignature = 0
@@ -371,7 +374,16 @@ object AdbWirelessDebuggingAccessibilityNavigator {
         // 5. Not visible yet: scroll the list in small steps, one at a time.
         // Wait for the previous scroll to settle so the next decision is made
         // on a fresh screen and a fast list never carries the row past us.
-        if (now - lastScrollAt < SCROLL_SETTLE_MS) return false
+        // Settled means: at least 0.7 s since the last scroll AND the visible
+        // texts unchanged for 0.5 s (or 2.5 s passed, so a live-updating
+        // screen can never block navigation forever).
+        val sigNow = WirelessDebuggingNodeMatcher.signature(root)
+        if (sigNow != settleSig) {
+            settleSig = sigNow
+            settleSince = now
+        }
+        if (now - lastScrollAt < 700L) return false
+        if (now - settleSince < 500L && now - lastScrollAt < 2_500L) return false
         val scrolled = scrollStep(root, now)
         if (!scrolled && (scrollCount >= MAX_SCROLLS || stallCount >= 3)) {
             recoverToDeveloperOptions(root, now)
@@ -528,6 +540,18 @@ object AdbWirelessDebuggingAccessibilityNavigator {
         return false
     }
 
+    /**
+     * Last resort when every automatic route failed: tell the user plainly
+     * what to do by hand. The navigator stays armed, so the moment the row
+     * is visible (or the user opens it) the normal logic continues.
+     */
+    private fun guided(now: Long) {
+        if (now - lastGuidedAt < 15_000L) return
+        lastGuidedAt = now
+        note("guided fallback: all automatic routes failed, asking the user to scroll to Wireless debugging and tap it")
+        host?.toast("Scroll to \"Wireless debugging\" and tap it. Horus will continue from there.")
+    }
+
     private fun rowsSummary(root: UiNode): String {
         val m = WirelessDebuggingNodeMatcher
         val rows = mutableListOf<String>()
@@ -569,6 +593,7 @@ object AdbWirelessDebuggingAccessibilityNavigator {
             cycles++
             if (cycles > 4) {
                 logOnce("list exhausted without the row after $cycles turns")
+                guided(now)
                 return false
             }
             reversed = !reversed
@@ -578,6 +603,7 @@ object AdbWirelessDebuggingAccessibilityNavigator {
 
         if (scrollCount >= MAX_SCROLLS) {
             logOnce("scroll limit reached")
+            guided(now)
             return false
         }
 
