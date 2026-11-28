@@ -147,7 +147,7 @@
 
     <color name="text_color">#FFFFFF</color>
     <color name="error_color">#F44336</color>
-    <color name="glass_nav_fill">#B81C1C1C</color>
+    <color name="glass_nav_fill">#E61C1C1C</color>
     <color name="glass_card_fill">#F2151515</color>
     <color name="glass_stroke">#2EFFFFFF</color>
     <color name="glass_sheen_top">#24FFFFFF</color>
