@@ -227,8 +227,6 @@ class FragmentActivity : AppCompatActivity() {
                 // Hide bottom nav for these standalone fragments.
                 bottomNav.visibility =
                     android.view.View.GONE
-                findViewById<android.view.View>(R.id.nav_blur)?.visibility =
-                    android.view.View.GONE
 
                 val fragment =
                     when (selectedFragment) {
@@ -314,8 +312,6 @@ class FragmentActivity : AppCompatActivity() {
             else -> {
                 // Show bottom nav for main fragments.
                 bottomNav.visibility =
-                    android.view.View.VISIBLE
-                findViewById<android.view.View>(R.id.nav_blur)?.visibility =
                     android.view.View.VISIBLE
 
                 if (
