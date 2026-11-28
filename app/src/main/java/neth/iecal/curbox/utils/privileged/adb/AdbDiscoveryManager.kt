@@ -600,6 +600,16 @@ class AdbDiscoveryManager(
                 {
                     try {
                         NavLog.log(appContext, "ADB connect fallback: started (mDNS runs in parallel)")
+                        // The TLS port opens a moment after pairing. A fast pass can
+                        // finish before it exists, so keep passing until it appears,
+                        // another source wins, or the budget is spent.
+                        val loopStart = System.currentTimeMillis()
+                        var pass = 0
+                        while (!finished.get() && System.currentTimeMillis() - loopStart < 22_000L) {
+                        pass++
+                        if (pass > 1) {
+                            NavLog.log(appContext, "ADB connect fallback: pass " + pass + " after " + (System.currentTimeMillis() - loopStart) + " ms")
+                        }
                         val fromProp = readTlsPortProperty()
                         if (fromProp != null) {
                             NavLog.log(appContext, "ADB connect fallback: service.adb.tls.port=" + fromProp)
@@ -617,8 +627,10 @@ class AdbDiscoveryManager(
                         val listening = readListeningPorts()
                         if (listening.isNotEmpty()) {
                             NavLog.log(appContext, "ADB connect fallback: " + listening.size + " listening ports readable from /proc/net")
+                            val procDeadline = System.currentTimeMillis() + 3_000L
                             for (port in listening) {
                                 if (finished.get()) return@Thread
+                                if (System.currentTimeMillis() > procDeadline) break
                                 if (isAdbTlsPort(port)) {
                                     NavLog.log(appContext, "ADB connect fallback: /proc/net port " + port + " answers ADB TLS after " + (System.currentTimeMillis() - startedAt) + " ms")
                                     finishWithAddress("local-proc", "127.0.0.1", port)
@@ -664,6 +676,9 @@ class AdbDiscoveryManager(
                         pool.shutdownNow()
                         if (found.get() == 0 && !finished.get()) {
                             NavLog.log(appContext, "ADB connect fallback: no ADB TLS port on loopback (open ports=" + openCount + ")")
+                            Thread.sleep(800)
+                        }
+                        if (found.get() != 0) return@Thread
                         }
                     } catch (t: Throwable) {
                         NavLog.log(appContext, "ADB connect fallback failed: " + t.javaClass.simpleName + " " + (t.message ?: ""))
