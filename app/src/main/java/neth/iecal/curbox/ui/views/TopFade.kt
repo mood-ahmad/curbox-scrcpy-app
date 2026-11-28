@@ -1,0 +1,176 @@
+package neth.iecal.curbox.ui.views
+
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Shader
+import android.view.View
+import android.view.ViewGroup
+import androidx.core.view.doOnLayout
+import com.google.android.material.color.MaterialColors
+import neth.iecal.curbox.R
+
+/**
+ * Soft fade at the top of the screen, like the ChatGPT app: scrolling content
+ * goes under the status bar and fades out instead of being cut with a hard
+ * edge.
+ *
+ * Two parts:
+ *  - [FadeView] paints a gradient in the screen's own surface colour (true
+ *    black in the dark theme, off-white in the light theme) over the status
+ *    bar and a few dp below it. It takes no touches.
+ *  - [applyTopInset] moves the status bar inset from the activity root to the
+ *    screen content. A scroller that starts at the top of its screen keeps the
+ *    inset as top padding with clipToPadding off, so the list begins below the
+ *    status bar but scrolls under it. Any other screen (pinned header, plain
+ *    stacked views) keeps the inset as padding on its root, which is exactly
+ *    how it looked before.
+ *
+ * The inset comes from the real window insets, so it follows any status bar
+ * height, display cutout and orientation.
+ */
+object TopFade {
+
+    /** Tag key used to remember the top inset already applied to a view. */
+    private val appliedKey = R.id.fragment_holder
+
+    private const val FADE_EXTRA_DP = 14
+
+    class FadeView(context: Context) : View(context) {
+
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private var insetPx = 0
+        private val extraPx = (FADE_EXTRA_DP * resources.displayMetrics.density).toInt()
+        private val surface = MaterialColors.getColor(
+            context,
+            com.google.android.material.R.attr.colorSurface,
+            Color.BLACK
+        )
+
+        init {
+            isClickable = false
+            isFocusable = false
+            importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+            visibility = GONE
+        }
+
+        fun setInset(px: Int) {
+            if (px == insetPx) return
+            insetPx = px
+            visibility = if (px > 0) VISIBLE else GONE
+            val lp = layoutParams
+            if (lp != null) {
+                lp.height = px + extraPx
+                layoutParams = lp
+            }
+            rebuild()
+        }
+
+        fun heightFor(px: Int): Int = px + extraPx
+
+        override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+            super.onSizeChanged(w, h, oldw, oldh)
+            rebuild()
+        }
+
+        private fun rebuild() {
+            val h = height
+            if (h <= 0) return
+            val solidEnd = (insetPx * 0.72f / h).coerceIn(0f, 1f)
+            val midStop = (insetPx.toFloat() / h).coerceIn(solidEnd, 1f)
+            val opaque = surface or (0xFF shl 24)
+            val clear = surface and 0x00FFFFFF
+            val mid = (surface and 0x00FFFFFF) or (0xC0 shl 24)
+            val soft = (surface and 0x00FFFFFF) or (0x4D shl 24)
+            paint.shader = LinearGradient(
+                0f, 0f, 0f, h.toFloat(),
+                intArrayOf(opaque, opaque, mid, soft, clear),
+                floatArrayOf(0f, solidEnd, midStop, (midStop + (1f - midStop) * 0.5f).coerceAtMost(1f), 1f),
+                Shader.TileMode.CLAMP
+            )
+            invalidate()
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
+        }
+    }
+
+    /**
+     * Applies [inset] (status bar height) to a screen root once its layout is
+     * known. Safe to call again when the inset changes: the amount applied
+     * before is removed first.
+     */
+    fun applyTopInset(root: View, inset: Int) {
+        if (root !is ViewGroup) return
+        root.doOnLayout { applyNow(root, inset) }
+    }
+
+    private fun applyNow(root: ViewGroup, inset: Int) {
+        val density = root.resources.displayMetrics.density
+        val topScroller = findTopScroller(root, density)
+        if (topScroller != null) {
+            val applied = topScroller.getTag(appliedKey) as? Int ?: 0
+            val base = topScroller.paddingTop - applied
+            (topScroller as? ViewGroup)?.clipToPadding = false
+            topScroller.setPadding(
+                topScroller.paddingLeft,
+                base + inset,
+                topScroller.paddingRight,
+                topScroller.paddingBottom
+            )
+            topScroller.setTag(appliedKey, inset)
+            // The root itself must not add the inset again.
+            val rootApplied = root.getTag(appliedKey) as? Int ?: 0
+            if (rootApplied != 0 && root !== topScroller) {
+                root.setPadding(root.paddingLeft, root.paddingTop - rootApplied, root.paddingRight, root.paddingBottom)
+                root.setTag(appliedKey, 0)
+            }
+            return
+        }
+        val applied = root.getTag(appliedKey) as? Int ?: 0
+        root.setPadding(
+            root.paddingLeft,
+            root.paddingTop - applied + inset,
+            root.paddingRight,
+            root.paddingBottom
+        )
+        root.setTag(appliedKey, inset)
+    }
+
+    private fun isScroller(v: View): Boolean =
+        v is androidx.core.widget.NestedScrollView ||
+            v is android.widget.ScrollView ||
+            v is androidx.recyclerview.widget.RecyclerView ||
+            v is android.widget.ListView
+
+    /** The outermost scroller whose top edge sits at the top of [root]. */
+    private fun findTopScroller(root: ViewGroup, density: Float): View? {
+        if (isScroller(root)) return root
+        val tolerance = (2 * density).toInt()
+        fun topOf(v: View): Int {
+            var top = 0
+            var current: View = v
+            while (current !== root) {
+                top += current.top
+                current = current.parent as? View ?: return Int.MAX_VALUE
+            }
+            return top
+        }
+        var found: View? = null
+        fun visit(v: View) {
+            if (found != null) return
+            if (isScroller(v)) {
+                if (v.height > 0 && topOf(v) - root.paddingTop <= tolerance) found = v
+                return
+            }
+            if (v is ViewGroup) {
+                for (i in 0 until v.childCount) visit(v.getChildAt(i))
+            }
+        }
+        visit(root)
+        return found
+    }
+}

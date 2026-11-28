@@ -117,7 +117,10 @@ class FragmentActivity : AppCompatActivity() {
                     v: android.view.View,
                     savedInstanceState: Bundle?
                 ) {
-                    v.post { applyNavClearance(v) }
+                    v.post {
+                        applyNavClearance(v)
+                        neth.iecal.curbox.ui.views.TopFade.applyTopInset(v, lastSystemTop)
+                    }
                 }
             },
             true
@@ -131,6 +134,16 @@ class FragmentActivity : AppCompatActivity() {
             )
 
         setupNavGlass()
+
+        // Soft fade under the status bar (content scrolls under it).
+        val topFade = neth.iecal.curbox.ui.views.TopFade.FadeView(this)
+        findViewById<android.view.ViewGroup>(R.id.main).addView(
+            topFade,
+            android.widget.RelativeLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                0
+            ).apply { addRule(android.widget.RelativeLayout.ALIGN_PARENT_TOP) }
+        )
 
         ViewCompat.setOnApplyWindowInsetsListener(
             findViewById(
@@ -158,12 +171,19 @@ class FragmentActivity : AppCompatActivity() {
                     )
                 }
 
+            // The status bar inset goes to the screen content (and the fade
+            // view) instead of this root, so lists can scroll under it.
             v.setPadding(
                 systemBars.left,
-                systemBars.top,
+                0,
                 systemBars.right,
                 bottomPadding
             )
+            lastSystemTop = systemBars.top
+            topFade.layoutParams = (topFade.layoutParams as android.widget.RelativeLayout.LayoutParams).apply {
+                height = topFade.heightFor(systemBars.top)
+            }
+            topFade.setInset(systemBars.top)
 
             // Floating bottom bar: lift it above the system bar and keep
             // page content clear of it.
@@ -194,7 +214,10 @@ class FragmentActivity : AppCompatActivity() {
             }
 
             supportFragmentManager.fragments.forEach { f ->
-                f.view?.let { applyNavClearance(it) }
+                f.view?.let {
+                    applyNavClearance(it)
+                    neth.iecal.curbox.ui.views.TopFade.applyTopInset(it, lastSystemTop)
+                }
             }
 
             insets
@@ -698,6 +721,7 @@ class FragmentActivity : AppCompatActivity() {
     }
 
     private var lastSystemBottom = 0
+    private var lastSystemTop = 0
 
     /**
      * Real backdrop blur behind the floating nav pill on Android 12+ (API 31).

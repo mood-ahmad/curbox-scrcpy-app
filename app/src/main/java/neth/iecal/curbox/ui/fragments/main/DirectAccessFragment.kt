@@ -155,6 +155,14 @@ class DirectAccessFragment : Fragment() {
         renderStatus()
     }
 
+    private fun refreshGuidance() {
+        val b = _binding ?: return
+        neth.iecal.curbox.ui.views.GuidanceCards.render(
+            b.guidanceContainer,
+            emptySet()
+        ) { refreshGuidance() }
+    }
+
     override fun onResume() {
         super.onResume()
 
@@ -163,6 +171,7 @@ class DirectAccessFragment : Fragment() {
         }
 
         renderStatus()
+        refreshGuidance()
 
         if (
             !operationInProgress &&
