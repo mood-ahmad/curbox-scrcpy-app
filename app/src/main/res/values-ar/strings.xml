@@ -825,6 +825,8 @@
 
     <!-- Direct Access guidance cards -->
     <string name="guidance_check_again">تحقق مرة أخرى</string>
+    <string name="guidance_need_help">محتاج مساعدة؟</string>
+    <string name="guidance_all_clear">كل حاجة تقدر هورس تفحصها تمام.</string>
     <string name="guidance_copied">تم نسخ الأمر</string>
     <string name="guidance_legacy_title">إصدار أندرويد ده مفيهوش Wireless debugging</string>
     <string name="guidance_legacy_step1">Wireless debugging محتاج أندرويد 11 أو أحدث. تقدر تستخدم الوصول المباشر بكمبيوتر مرة واحدة.</string>

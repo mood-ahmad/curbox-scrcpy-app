@@ -1796,6 +1796,8 @@
 
     <!-- Direct Access guidance cards -->
     <string name="guidance_check_again">Check again</string>
+    <string name="guidance_need_help">Need help?</string>
+    <string name="guidance_all_clear">Everything Horus can check looks fine.</string>
     <string name="guidance_copied">Command copied</string>
     <string name="guidance_legacy_title">This Android version has no Wireless debugging</string>
     <string name="guidance_legacy_step1">Wireless debugging needs Android 11 or newer. Your phone can still use Direct Access with a computer once.</string>

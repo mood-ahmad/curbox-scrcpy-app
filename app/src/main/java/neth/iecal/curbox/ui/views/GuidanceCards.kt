@@ -51,12 +51,46 @@ object GuidanceCards {
         onCheckAgain: () -> Unit
     ): List<Card> {
         val context = container.context
-        val cards = DirectAccessGuidance.evaluate(context, extra)
+        val expanded = container.getTag(R.id.guidanceContainer) == true
+        val cards = DirectAccessGuidance.evaluate(context, extra, deepChecks = expanded)
         container.removeAllViews()
-        container.visibility = if (cards.isEmpty()) View.GONE else View.VISIBLE
         for (card in cards) {
             container.addView(buildCard(context, card, onCheckAgain))
         }
+        // Nothing failed: keep the screen clean, with one small entry that
+        // runs the full checks on demand.
+        val supported = DirectAccessGuidance.group() !=
+            DirectAccessGuidance.Group.LEGACY_NO_WIRELESS_DEBUGGING
+        if (cards.isEmpty() && supported && !expanded) {
+            container.addView(
+                MaterialButton(
+                    context,
+                    null,
+                    com.google.android.material.R.attr.borderlessButtonStyle
+                ).apply {
+                    setText(R.string.guidance_need_help)
+                    isAllCaps = false
+                    setOnClickListener {
+                        container.setTag(R.id.guidanceContainer, true)
+                        onCheckAgain()
+                    }
+                }
+            )
+        } else if (cards.isEmpty() && expanded) {
+            container.addView(
+                TextView(context).apply {
+                    setText(R.string.guidance_all_clear)
+                    setPadding(0, dp(context, 8), 0, dp(context, 8))
+                    setTextColor(
+                        MaterialColors.getColor(
+                            this,
+                            com.google.android.material.R.attr.colorOnSurfaceVariant
+                        )
+                    )
+                }
+            )
+        }
+        container.visibility = if (container.childCount == 0) View.GONE else View.VISIBLE
         if (cards.isNotEmpty()) {
             NavLog.log(
                 context,

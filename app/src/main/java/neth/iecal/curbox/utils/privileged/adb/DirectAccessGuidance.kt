@@ -51,7 +51,11 @@ object DirectAccessGuidance {
      * first. [extra] adds cards that only the pairing flow knows about, for
      * example a failed connect after a successful pairing.
      */
-    fun evaluate(context: Context, extra: Set<Card> = emptySet()): List<Card> {
+    fun evaluate(
+        context: Context,
+        extra: Set<Card> = emptySet(),
+        deepChecks: Boolean = false
+    ): List<Card> {
         val app = context.applicationContext
         val cards = linkedSetOf<Card>()
 
@@ -60,10 +64,16 @@ object DirectAccessGuidance {
             return cards.toList()
         }
 
-        if (!developerOptionsEnabled(app)) cards.add(Card.DEVELOPER_OPTIONS_OFF)
+        // Wi-Fi is the one condition that is both reliable and a hard
+        // blocker, so it is always checked. The rest are checked only when
+        // something already failed or the user asked for help, so a working
+        // setup never sees a card.
         if (!onWifi(app)) cards.add(Card.WIFI_NEEDED)
-        if (!accessibilityEnabled(app)) cards.add(Card.ACCESSIBILITY_OFF)
-        if (notificationsBlocked(app)) cards.add(Card.NOTIFICATIONS_BLOCKED)
+        if (deepChecks || extra.isNotEmpty()) {
+            if (!developerOptionsEnabled(app)) cards.add(Card.DEVELOPER_OPTIONS_OFF)
+            if (!accessibilityEnabled(app)) cards.add(Card.ACCESSIBILITY_OFF)
+            if (notificationsBlocked(app)) cards.add(Card.NOTIFICATIONS_BLOCKED)
+        }
         cards.addAll(extra)
         return cards.toList()
     }
@@ -89,19 +99,41 @@ object DirectAccessGuidance {
         true
     }
 
+    /**
+     * True when the service is on by any of three views of the same fact, so
+     * a vendor that writes the component name differently is not mistaken
+     * for "off".
+     */
     private fun accessibilityEnabled(context: Context): Boolean = try {
-        PermissionUtils.isAccessibilityServiceEnabled(context, AppBlockerService::class.java)
+        val strict = PermissionUtils.isAccessibilityServiceEnabled(context, AppBlockerService::class.java)
+        if (strict) {
+            true
+        } else {
+            val raw = Settings.Secure.getString(
+                context.contentResolver,
+                Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+            ).orEmpty()
+            val byName = raw.split(':').any {
+                it.startsWith(context.packageName + "/", ignoreCase = true) &&
+                    it.endsWith("AppBlockerService", ignoreCase = true)
+            }
+            val am = context.getSystemService(Context.ACCESSIBILITY_SERVICE)
+                as? android.view.accessibility.AccessibilityManager
+            val byManager = am?.getEnabledAccessibilityServiceList(
+                android.accessibilityservice.AccessibilityServiceInfo.FEEDBACK_ALL_MASK
+            )?.any {
+                it.resolveInfo?.serviceInfo?.packageName == context.packageName &&
+                    it.resolveInfo?.serviceInfo?.name?.endsWith("AppBlockerService") == true
+            } == true
+            byName || byManager
+        }
     } catch (_: Throwable) {
         true
     }
 
-    private fun notificationsBlocked(context: Context): Boolean {
-        if (Build.VERSION.SDK_INT < 33) return false
-        return try {
-            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
-                PackageManager.PERMISSION_GRANTED
-        } catch (_: Throwable) {
-            false
-        }
+    private fun notificationsBlocked(context: Context): Boolean = try {
+        !androidx.core.app.NotificationManagerCompat.from(context).areNotificationsEnabled()
+    } catch (_: Throwable) {
+        false
     }
 }
