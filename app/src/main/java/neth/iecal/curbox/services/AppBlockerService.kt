@@ -217,6 +217,24 @@ class AppBlockerService : BaseBlockingService() {
             android.os.Looper.getMainLooper()
         )
 
+    /**
+     * While the navigator is armed, ask the system to include views it
+     * marks "not important for accessibility" too, so every Settings row is
+     * in the tree we read. Restored when the navigator disarms.
+     */
+    private fun setNavigatorFullTree(on: Boolean) {
+        try {
+            val info = serviceInfo ?: return
+            val flag = android.accessibilityservice.AccessibilityServiceInfo.FLAG_INCLUDE_NOT_IMPORTANT_VIEWS
+            val has = (info.flags and flag) != 0
+            if (has != on) {
+                info.flags = if (on) info.flags or flag else info.flags and flag.inv()
+                serviceInfo = info
+            }
+        } catch (_: Throwable) {
+        }
+    }
+
     private val navigatorTick =
         object : Runnable {
             override fun run() {
@@ -224,8 +242,10 @@ class AppBlockerService : BaseBlockingService() {
                     !AdbWirelessDebuggingAccessibilityNavigator
                         .isArmed()
                 ) {
+                    setNavigatorFullTree(false)
                     return
                 }
+                setNavigatorFullTree(true)
 
                 if (AdbWirelessDebuggingAccessibilityNavigator.enableOnly &&
                     !neth.iecal.curbox.utils.privileged.adb.WirelessEnableRequest
