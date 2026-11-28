@@ -705,8 +705,37 @@ class FragmentActivity : AppCompatActivity() {
      * more opaque there so it stays readable without blur.
      */
     private fun setupNavGlass() {
-        // Readability first: the pill is a near-opaque glass fill (no live blur
-        // layer, which painted an opaque blob over the items on some screens).
+        // Readability first: the pill is an opaque fill (no live blur layer,
+        // which painted an opaque blob over the items on some screens).
+        //
+        // Children are clipped to the pill's rounded shape. The selected tab
+        // highlight has its own, smaller corner radius, so without this it
+        // paints past the pill's rounded ends and shows as a coloured block
+        // at the edge of the bar.
+        val nav =
+            findViewById<android.view.View>(R.id.bottom_nav)
+                ?: return
+
+        val radius =
+            34 * resources.displayMetrics.density
+
+        nav.outlineProvider =
+            object : android.view.ViewOutlineProvider() {
+                override fun getOutline(
+                    view: android.view.View,
+                    outline: android.graphics.Outline
+                ) {
+                    outline.setRoundRect(
+                        0,
+                        0,
+                        view.width,
+                        view.height,
+                        radius
+                    )
+                }
+            }
+
+        nav.clipToOutline = true
     }
 
     private val navClearancePx: Int

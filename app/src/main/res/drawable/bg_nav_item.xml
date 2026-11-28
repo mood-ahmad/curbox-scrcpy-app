@@ -3,10 +3,10 @@
     android:enterFadeDuration="220"
     android:exitFadeDuration="220">
     <item android:state_checked="true">
-        <inset android:insetLeft="1dp" android:insetTop="4dp" android:insetRight="1dp" android:insetBottom="4dp">
+        <inset android:insetLeft="6dp" android:insetTop="6dp" android:insetRight="6dp" android:insetBottom="6dp">
             <shape android:shape="rectangle">
                 <solid android:color="?attr/colorSecondaryContainer" />
-                <corners android:radius="26dp" />
+                <corners android:radius="22dp" />
             </shape>
         </inset>
     </item>

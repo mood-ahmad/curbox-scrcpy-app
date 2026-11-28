@@ -1,0 +1,150 @@
+package neth.iecal.curbox.ui.views
+
+import android.animation.ValueAnimator
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Matrix
+import android.graphics.Paint
+import android.graphics.RadialGradient
+import android.graphics.RectF
+import android.graphics.Shader
+import android.view.View
+import android.view.animation.DecelerateInterpolator
+import androidx.core.content.ContextCompat
+import neth.iecal.curbox.R
+
+/**
+ * Paints a switch the way iOS draws one: a 51x31dp pill track, a 27dp white
+ * thumb with a soft shadow, a spring slide, and a thumb that stretches while
+ * it is held.
+ *
+ * Material's switch draws its own thumb and track and cannot be told to do
+ * any of that, so both switch views here share this painter and skip the
+ * Material drawing entirely. Touch handling, checked state, listeners and
+ * accessibility stay with the CompoundButton underneath.
+ */
+internal class IosSwitchPainter(private val view: View) {
+
+    private val density = view.resources.displayMetrics.density
+
+    private val trackWidth = 51f * density
+    private val trackHeight = 31f * density
+    private val thumbDiameter = 27f * density
+    private val thumbInset = 2f * density
+    private val shadowSpread = 3.5f * density
+    private val shadowOffset = 1.5f * density
+
+    val measuredWidth: Int = (trackWidth + 2f * shadowSpread).toInt()
+    val measuredHeight: Int = (trackHeight + 2f * shadowSpread).toInt()
+
+    private val onColor = ContextCompat.getColor(view.context, R.color.ios_track_on)
+    private val offColor = ContextCompat.getColor(view.context, R.color.ios_track_off)
+
+    private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val thumbPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+    private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val shadowMatrix = Matrix()
+    private val shadowShader = RadialGradient(
+        0f,
+        0f,
+        shadowSpread + thumbDiameter / 2f,
+        intArrayOf(0x3D000000, 0x1A000000, 0x00000000),
+        floatArrayOf(0.70f, 0.88f, 1f),
+        Shader.TileMode.CLAMP
+    )
+
+    private val trackRect = RectF()
+    private val thumbRect = RectF()
+
+    private var progress = 0f
+    private var stretch = 1f
+    private var slideAnimator: ValueAnimator? = null
+    private var stretchAnimator: ValueAnimator? = null
+
+    init {
+        shadowPaint.shader = shadowShader
+    }
+
+    fun setCheckedImmediately(checked: Boolean) {
+        slideAnimator?.cancel()
+        progress = if (checked) 1f else 0f
+        view.invalidate()
+    }
+
+    fun animateTo(checked: Boolean) {
+        val target = if (checked) 1f else 0f
+        if (progress == target) return
+        slideAnimator?.cancel()
+        slideAnimator = ValueAnimator.ofFloat(progress, target).apply {
+            duration = 300L
+            interpolator = SpringInterpolator()
+            addUpdateListener {
+                progress = it.animatedValue as Float
+                view.invalidate()
+            }
+            start()
+        }
+    }
+
+    fun setPressed(pressed: Boolean) {
+        val target = if (pressed) 1.10f else 1f
+        if (stretch == target) return
+        stretchAnimator?.cancel()
+        stretchAnimator = ValueAnimator.ofFloat(stretch, target).apply {
+            duration = if (pressed) 130L else 220L
+            interpolator = DecelerateInterpolator()
+            addUpdateListener {
+                stretch = it.animatedValue as Float
+                view.invalidate()
+            }
+            start()
+        }
+    }
+
+    fun draw(canvas: Canvas) {
+        val width = view.width.toFloat()
+        val height = view.height.toFloat()
+        val left = (width - trackWidth) / 2f
+        val top = (height - trackHeight) / 2f
+        val corner = trackHeight / 2f
+
+        trackRect.set(left, top, left + trackWidth, top + trackHeight)
+        trackPaint.color = blend(offColor, onColor, progress)
+        trackPaint.alpha = scaledAlpha(trackPaint.color)
+        canvas.drawRoundRect(trackRect, corner, corner, trackPaint)
+
+        val travel = trackWidth - thumbDiameter - 2f * thumbInset
+        val centerX = left + thumbInset + thumbDiameter / 2f + travel * progress
+        val centerY = height / 2f
+        val radiusX = thumbDiameter / 2f * stretch
+        val radiusY = thumbDiameter / 2f * (1f - (stretch - 1f) * 0.35f)
+
+        shadowMatrix.setTranslate(centerX, centerY + shadowOffset)
+        shadowShader.setLocalMatrix(shadowMatrix)
+        canvas.drawCircle(
+            centerX,
+            centerY + shadowOffset,
+            shadowSpread + thumbDiameter / 2f,
+            shadowPaint
+        )
+
+        thumbPaint.alpha = scaledAlpha(Color.WHITE)
+        thumbRect.set(centerX - radiusX, centerY - radiusY, centerX + radiusX, centerY + radiusY)
+        canvas.drawOval(thumbRect, thumbPaint)
+    }
+
+    private fun scaledAlpha(color: Int): Int {
+        val base = Color.alpha(color)
+        return if (view.isEnabled) base else base * 110 / 255
+    }
+
+    private fun blend(from: Int, to: Int, fraction: Float): Int {
+        val f = fraction.coerceIn(0f, 1f)
+        return Color.argb(
+            (Color.alpha(from) + (Color.alpha(to) - Color.alpha(from)) * f).toInt(),
+            (Color.red(from) + (Color.red(to) - Color.red(from)) * f).toInt(),
+            (Color.green(from) + (Color.green(to) - Color.green(from)) * f).toInt(),
+            (Color.blue(from) + (Color.blue(to) - Color.blue(from)) * f).toInt()
+        )
+    }
+}

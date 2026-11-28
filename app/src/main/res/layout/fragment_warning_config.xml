@@ -525,7 +525,7 @@
                             android:layout_height="wrap_content" />
                     </com.google.android.material.textfield.TextInputLayout>
 
-                    <com.google.android.material.switchmaterial.SwitchMaterial
+                    <neth.iecal.curbox.ui.views.IosSwitchCompat
                         android:id="@+id/switch_on_each_open"
                         style="@style/TextAppearance.Material3.TitleSmall"
                         android:layout_width="match_parent"
@@ -534,7 +534,7 @@
                         android:text="@string/warning_show_on_each_open"
                         android:visibility="gone" />
 
-                    <com.google.android.material.switchmaterial.SwitchMaterial
+                    <neth.iecal.curbox.ui.views.IosSwitchCompat
                         android:id="@+id/focus_goal_requirement_switch"
                         style="@style/TextAppearance.Material3.TitleSmall"
                         android:layout_width="match_parent"
@@ -599,7 +599,7 @@
                             android:valueTo="1440.0" />
                     </LinearLayout>
 
-                    <com.google.android.material.switchmaterial.SwitchMaterial
+                    <neth.iecal.curbox.ui.views.IosSwitchCompat
                         android:id="@+id/proceed_limit_switch"
                         style="@style/TextAppearance.Material3.TitleSmall"
                         android:layout_width="match_parent"
@@ -684,7 +684,7 @@
                             android:valueTo="60.0" />
                     </LinearLayout>
 
-                    <com.google.android.material.switchmaterial.SwitchMaterial
+                    <neth.iecal.curbox.ui.views.IosSwitchCompat
                         android:id="@+id/switch_vibrate_brightness"
                         style="@style/TextAppearance.Material3.TitleSmall"
                         android:layout_width="match_parent"

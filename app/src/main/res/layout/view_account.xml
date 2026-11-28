@@ -548,13 +548,13 @@
             android:text="@string/account_what_syncs"
             android:textAppearance="?attr/textAppearanceLabelLarge" />
 
-        <com.google.android.material.materialswitch.MaterialSwitch
+        <neth.iecal.curbox.ui.views.IosSwitch
             android:id="@+id/switch_sync_usage"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/account_sync_usage_stats" />
 
-        <com.google.android.material.materialswitch.MaterialSwitch
+        <neth.iecal.curbox.ui.views.IosSwitch
             android:id="@+id/switch_sync_configs"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

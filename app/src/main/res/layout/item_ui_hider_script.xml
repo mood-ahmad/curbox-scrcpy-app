@@ -58,7 +58,7 @@
                 android:textColor="?attr/colorOnSurfaceVariant" />
         </LinearLayout>
 
-        <com.google.android.material.materialswitch.MaterialSwitch
+        <neth.iecal.curbox.ui.views.IosSwitch
             android:id="@+id/switch_script_enabled"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content" />

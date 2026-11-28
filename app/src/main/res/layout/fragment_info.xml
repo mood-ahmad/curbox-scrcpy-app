@@ -219,7 +219,7 @@
                     android:textColor="?attr/colorOnSurfaceVariant"
                     style="@style/TextAppearance.Material3.BodyMedium" />
 
-                <com.google.android.material.materialswitch.MaterialSwitch
+                <neth.iecal.curbox.ui.views.IosSwitch
                     android:id="@+id/switch_app_usage_tracking"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -227,7 +227,7 @@
                     android:minHeight="56dp"
                     android:text="@string/app_usage_tracking" />
 
-                <com.google.android.material.materialswitch.MaterialSwitch
+                <neth.iecal.curbox.ui.views.IosSwitch
                     android:id="@+id/switch_website_usage_tracking"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

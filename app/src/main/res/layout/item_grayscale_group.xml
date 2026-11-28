@@ -59,7 +59,7 @@
                 android:textSize="14sp" />
         </LinearLayout>
 
-        <com.google.android.material.switchmaterial.SwitchMaterial
+        <neth.iecal.curbox.ui.views.IosSwitchCompat
             android:id="@+id/switch_active"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

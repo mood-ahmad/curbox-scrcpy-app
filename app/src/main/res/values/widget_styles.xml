@@ -145,21 +145,23 @@
         <item name="trackTint">@color/ios_track</item>
     </style>
 
-    <!-- iOS-style slider: thin rounded track, round white thumb, no stop dots. -->
+    <!-- iOS-style slider: 4dp track, 28dp round white thumb, no value label. -->
     <style name="Widget.Curbox.Slider" parent="Widget.Material3.Slider">
         <item name="trackHeight">4dp</item>
+        <item name="thumbWidth">28dp</item>
+        <item name="thumbHeight">28dp</item>
+        <item name="thumbCornerSize">14dp</item>
         <item name="thumbRadius">14dp</item>
-        <item name="thumbElevation">4dp</item>
+        <item name="thumbElevation">3dp</item>
         <item name="thumbTrackGapSize">0dp</item>
         <item name="trackStopIndicatorSize">0dp</item>
         <item name="trackInsideCornerSize">2dp</item>
-        <item name="thumbColor">@color/ios_thumb</item>
-        <item name="thumbStrokeColor">#26000000</item>
-        <item name="thumbStrokeWidth">0.5dp</item>
+        <item name="thumbColor">@color/ios_thumb_white</item>
         <item name="trackColorActive">@color/ios_track_on</item>
         <item name="trackColorInactive">@color/ios_track_off</item>
         <item name="tickVisible">false</item>
-        <item name="haloColor">#1F8E8E93</item>
-        <item name="haloRadius">18dp</item>
+        <item name="labelBehavior">gone</item>
+        <item name="haloRadius">0dp</item>
+        <item name="haloColor">@android:color/transparent</item>
     </style>
 </resources>

@@ -92,7 +92,7 @@
                         android:textSize="13sp" />
                 </LinearLayout>
 
-                <com.google.android.material.materialswitch.MaterialSwitch
+                <neth.iecal.curbox.ui.views.IosSwitch
                     android:id="@+id/switch_change_delay"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -139,7 +139,7 @@
                         android:textSize="13sp" />
                 </LinearLayout>
 
-                <com.google.android.material.materialswitch.MaterialSwitch
+                <neth.iecal.curbox.ui.views.IosSwitch
                     android:id="@+id/switch_tamper_lock"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
