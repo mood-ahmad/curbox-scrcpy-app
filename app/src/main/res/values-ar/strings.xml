@@ -822,4 +822,40 @@
     <string name="no_time_group">لا توجد مجموعة زمنية (طوال اليوم)</string>
     <string name="linked_time_group">المجموعة الزمنية: %1$s</string>
     <string name="linked_warning_managed">تتم إدارة شاشة التحذير بواسطة مجموعة الاستخدام المرتبطة</string>
+
+    <!-- Direct Access guidance cards -->
+    <string name="guidance_check_again">تحقق مرة أخرى</string>
+    <string name="guidance_copied">تم نسخ الأمر</string>
+    <string name="guidance_legacy_title">إصدار أندرويد ده مفيهوش Wireless debugging</string>
+    <string name="guidance_legacy_step1">Wireless debugging محتاج أندرويد 11 أو أحدث. تقدر تستخدم الوصول المباشر بكمبيوتر مرة واحدة.</string>
+    <string name="guidance_legacy_step2">وصّل الموبايل بالكمبيوتر بكابل USB ونفّذ الأمر المنسوخ: adb tcpip 5555</string>
+    <string name="guidance_legacy_step3">أو ثبّت Shizuku واستخدم خيار Shizuku تحت.</string>
+    <string name="guidance_legacy_button">انسخ الأمر</string>
+    <string name="guidance_devopts_title">شغّل خيارات المطوّر</string>
+    <string name="guidance_devopts_step1">افتح الإعدادات ثم حول الهاتف (أو معلومات البرنامج).</string>
+    <string name="guidance_devopts_step2">اضغط على رقم الإصدار 7 مرات، وادخل قفل الشاشة لو طلب.</string>
+    <string name="guidance_devopts_step3">ارجع لتطبيق Horus واضغط تحقق مرة أخرى.</string>
+    <string name="guidance_open_about">افتح معلومات الجهاز</string>
+    <string name="guidance_wifi_title">اتصل بشبكة Wi-Fi</string>
+    <string name="guidance_wifi_step1">Wireless debugging بيشتغل بس لما الموبايل يكون على شبكة Wi-Fi.</string>
+    <string name="guidance_wifi_step2">اتصل بالـ Wi-Fi وارجع واضغط تحقق مرة أخرى.</string>
+    <string name="guidance_open_wifi">افتح إعدادات Wi-Fi</string>
+    <string name="guidance_accessibility_title">شغّل خدمة إمكانية الوصول لـ Horus</string>
+    <string name="guidance_accessibility_step1">افتح إعدادات إمكانية الوصول وادخل على التطبيقات المثبّتة أو المحمّلة وابحث عن Horus.</string>
+    <string name="guidance_accessibility_step2">شغّل Horus ووافق على الإذن.</string>
+    <string name="guidance_accessibility_restricted">لو المفتاح رمادي: افتح Horus من معلومات التطبيق، اضغط النقاط التلاتة، اختار السماح بالإعدادات المقيّدة، وجرّب تاني.</string>
+    <string name="guidance_open_accessibility">افتح إعدادات إمكانية الوصول</string>
+    <string name="guidance_notifications_title">اسمح بإشعارات Horus</string>
+    <string name="guidance_notifications_step1">الاقتران بيستخدم إشعار لاستلام كود الاقتران.</string>
+    <string name="guidance_notifications_step2">شغّل الإشعارات لـ Horus وارجع واضغط تحقق مرة أخرى.</string>
+    <string name="guidance_open_notifications">افتح إعدادات الإشعارات</string>
+    <string name="guidance_manual_title">اقتران يدوي</string>
+    <string name="guidance_manual_step1">افتح خيارات المطوّر وشغّل Wireless debugging. اضغط على اسمه (مش المفتاح).</string>
+    <string name="guidance_manual_step2">اضغط على إقران الجهاز باستخدام كود الإقران.</string>
+    <string name="guidance_manual_step3">اكتب الكود المكوّن من 6 أرقام في Horus واضغط إقران.</string>
+    <string name="guidance_open_developer">افتح خيارات المطوّر</string>
+    <string name="guidance_connect_title">تم الاقتران لكن لسه مفيش اتصال</string>
+    <string name="guidance_connect_step1">افتح خيارات المطوّر وقفّل Wireless debugging وشغّله تاني.</string>
+    <string name="guidance_connect_step2">خلّي الموبايل على نفس شبكة Wi-Fi.</string>
+    <string name="guidance_connect_step3">ارجع لـ Horus واضغط إعادة الاتصال. مش محتاج تقترن تاني.</string>
 </resources>

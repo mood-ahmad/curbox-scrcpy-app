@@ -7,9 +7,9 @@
     android:clipToPadding="false"
     android:fillViewport="true"
     android:overScrollMode="never"
-    android:paddingStart="24dp"
+    android:paddingStart="@dimen/direct_access_h_padding"
     android:paddingTop="24dp"
-    android:paddingEnd="24dp"
+    android:paddingEnd="@dimen/direct_access_h_padding"
     android:paddingBottom="100dp"
     android:scrollbars="none">
  
@@ -117,6 +117,13 @@
  
         </com.google.android.material.card.MaterialCardView>
  
+        <LinearLayout
+            android:id="@+id/guidanceContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone" />
+
         <TextView
             style="@style/TextAppearance.Material3.LabelLarge"
             android:layout_width="match_parent"

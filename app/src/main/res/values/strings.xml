@@ -1793,4 +1793,40 @@
     <string name="removal_request_failed">Could not send the request. Check the connection and try again.</string>
     <string name="anti_uninstall_summary_remote">Turns off only after you request removal and it is approved.</string>
     <string name="anti_uninstall_remote_hint">Use "Request protection removal" on the Reducers screen.</string>
+
+    <!-- Direct Access guidance cards -->
+    <string name="guidance_check_again">Check again</string>
+    <string name="guidance_copied">Command copied</string>
+    <string name="guidance_legacy_title">This Android version has no Wireless debugging</string>
+    <string name="guidance_legacy_step1">Wireless debugging needs Android 11 or newer. Your phone can still use Direct Access with a computer once.</string>
+    <string name="guidance_legacy_step2">Connect the phone to a computer with a USB cable and run the copied command: adb tcpip 5555</string>
+    <string name="guidance_legacy_step3">Or install Shizuku and use the Shizuku option below.</string>
+    <string name="guidance_legacy_button">Copy the command</string>
+    <string name="guidance_devopts_title">Turn on Developer options</string>
+    <string name="guidance_devopts_step1">Open Settings, then About phone (or Software information).</string>
+    <string name="guidance_devopts_step2">Tap Build number 7 times, then enter your screen lock if asked.</string>
+    <string name="guidance_devopts_step3">Come back to Horus and tap Check again.</string>
+    <string name="guidance_open_about">Open device info</string>
+    <string name="guidance_wifi_title">Connect to Wi-Fi</string>
+    <string name="guidance_wifi_step1">Wireless debugging only works while the phone is on a Wi-Fi network.</string>
+    <string name="guidance_wifi_step2">Connect to Wi-Fi, then come back and tap Check again.</string>
+    <string name="guidance_open_wifi">Open Wi-Fi settings</string>
+    <string name="guidance_accessibility_title">Turn on the Horus accessibility service</string>
+    <string name="guidance_accessibility_step1">Open Accessibility settings and find Horus in the installed or downloaded apps list.</string>
+    <string name="guidance_accessibility_step2">Turn Horus on and allow it.</string>
+    <string name="guidance_accessibility_restricted">If the switch is greyed out: open Horus in App info, tap the three dots, choose Allow restricted settings, then try again.</string>
+    <string name="guidance_open_accessibility">Open Accessibility settings</string>
+    <string name="guidance_notifications_title">Allow Horus notifications</string>
+    <string name="guidance_notifications_step1">Pairing uses a notification to receive the pairing code.</string>
+    <string name="guidance_notifications_step2">Turn notifications on for Horus, then come back and tap Check again.</string>
+    <string name="guidance_open_notifications">Open notification settings</string>
+    <string name="guidance_manual_title">Pair by hand</string>
+    <string name="guidance_manual_step1">Open Developer options and turn on Wireless debugging. Tap its name (not the switch).</string>
+    <string name="guidance_manual_step2">Tap Pair device with pairing code.</string>
+    <string name="guidance_manual_step3">Type the 6 digit code into Horus and tap Pair.</string>
+    <string name="guidance_open_developer">Open Developer options</string>
+    <string name="guidance_connect_title">Paired, but not connected yet</string>
+    <string name="guidance_connect_step1">Open Developer options and turn Wireless debugging off, then on again.</string>
+    <string name="guidance_connect_step2">Keep the phone on the same Wi-Fi network.</string>
+    <string name="guidance_connect_step3">Come back to Horus and tap Retry connection. You do not need to pair again.</string>
 </resources>

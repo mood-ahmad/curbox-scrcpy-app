@@ -218,6 +218,7 @@ class DirectAccessSetupFragment : Fragment() {
 
         updateWirelessDebuggingStatus()
         updateShizukuState()
+        refreshGuidance()
 
         when {
             orchestrator
@@ -247,6 +248,7 @@ class DirectAccessSetupFragment : Fragment() {
 
         updateWirelessDebuggingStatus()
         updateShizukuState()
+        refreshGuidance()
 
         resumeAfterAccessibilityEnable()
     }
@@ -1026,6 +1028,8 @@ class DirectAccessSetupFragment : Fragment() {
                 cause =
                     cause?.message
             )
+
+        refreshGuidance()
     }
 
     private fun handleAutomaticPairingFailure(
@@ -1362,6 +1366,27 @@ class DirectAccessSetupFragment : Fragment() {
                 cause =
                     cause?.message
             )
+
+        refreshGuidance()
+    }
+
+    /**
+     * Shows the guidance cards that match what the device needs right now.
+     * Conditions are probed from system state, never from Settings text.
+     */
+    private fun refreshGuidance() {
+        val currentBinding = _binding ?: return
+        val extra = mutableSetOf<neth.iecal.curbox.utils.privileged.adb.DirectAccessGuidance.Card>()
+        if (retryConnectionVisible) {
+            extra.add(neth.iecal.curbox.utils.privileged.adb.DirectAccessGuidance.Card.PAIRED_NOT_CONNECTED)
+        }
+        if (manualFallbackVisible) {
+            extra.add(neth.iecal.curbox.utils.privileged.adb.DirectAccessGuidance.Card.MANUAL_PAIRING)
+        }
+        neth.iecal.curbox.ui.views.GuidanceCards.render(
+            currentBinding.guidanceContainer,
+            extra
+        ) { refreshGuidance() }
     }
 
     private fun buildErrorMessage(
