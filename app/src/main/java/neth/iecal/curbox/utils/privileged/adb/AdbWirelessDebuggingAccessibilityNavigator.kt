@@ -52,6 +52,9 @@ object AdbWirelessDebuggingAccessibilityNavigator {
         /** Reopens Android's Developer options when the user wandered off. */
         fun openDeveloperOptions(): Boolean = false
 
+        /** Developer options asking Settings to scroll to the Wireless debugging row. */
+        fun openDeveloperOptionsAtWireless(): Boolean = false
+
         /** Direct jump to the Wireless debugging page (no labels needed). */
         fun openWirelessDebugging(): Boolean = false
 
@@ -67,6 +70,8 @@ object AdbWirelessDebuggingAccessibilityNavigator {
     @Volatile private var scrollCount = 0
     @Volatile private var lastScrollAt = 0L
     @Volatile private var cycles = 0
+    @Volatile private var routeStage = 0
+    @Volatile private var lastRouteAt = 0L
     @Volatile private var stallCount = 0
     @Volatile private var lastSignature = 0
     @Volatile private var switchClicks = 0
@@ -150,6 +155,8 @@ object AdbWirelessDebuggingAccessibilityNavigator {
         scrollCount = 0
         lastScrollAt = 0L
         cycles = 0
+        routeStage = 0
+        lastRouteAt = 0L
         stallCount = 0
         lastSignature = 0
         switchClicks = 0
@@ -338,6 +345,25 @@ object AdbWirelessDebuggingAccessibilityNavigator {
             if (DEVELOPER_OPTIONS_LABELS.any { matcher.normalize(it) == own } &&
                 activate(devEntry, "developer-options-entry")
             ) {
+                return true
+            }
+        }
+
+        // 5a. Row not visible on the Developer options list: try the direct
+        // routes first (no swipes), each once, each logged, then fall back to
+        // scrolling. Chain: (1) Settings highlight-key jump, (2) direct
+        // Wireless debugging activity, (3) small gesture swipes, (4) node
+        // scroll actions on the list.
+        if (cls == "DEVLIST" && wdNode == null && routeStage < 2 && now - lastRouteAt > 3_500L) {
+            lastRouteAt = now
+            val stage = routeStage++
+            val ok = try {
+                if (stage == 0) host?.openDeveloperOptionsAtWireless() == true
+                else host?.openWirelessDebugging() == true
+            } catch (_: Throwable) { false }
+            note("route ${stage + 1}/4 ${if (stage == 0) "settings-highlight-key" else "direct-activity"} launched=$ok")
+            if (ok) {
+                lastScrollAt = now
                 return true
             }
         }
@@ -564,8 +590,9 @@ object AdbWirelessDebuggingAccessibilityNavigator {
         // consecutive screens overlap by roughly 78% and no row can pass
         // unseen. The page-sized accessibility scroll is used only when the
         // gesture could not be dispatched at all.
-        val useGesture = true
-        val ok = if (host?.swipeSmall(forward) == true) {
+        // After two full round trips of gestures, alternate to node scroll actions.
+        val useGesture = cycles < 2 || scrollCount % 2 == 0
+        val ok = if (useGesture && host?.swipeSmall(forward) == true) {
             true
         } else if (forward) {
             scrollable?.scrollForward() == true

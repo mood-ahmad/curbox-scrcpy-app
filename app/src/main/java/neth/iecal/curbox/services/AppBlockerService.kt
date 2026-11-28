@@ -400,6 +400,10 @@ class AppBlockerService : BaseBlockingService() {
                 neth.iecal.curbox.utils.privileged.adb.SettingsLauncher
                     .openDeveloperOptions(this@AppBlockerService)
 
+            override fun openDeveloperOptionsAtWireless(): Boolean =
+                neth.iecal.curbox.utils.privileged.adb.SettingsLauncher
+                    .openDeveloperOptionsAtWireless(this@AppBlockerService)
+
             override fun openWirelessDebugging(): Boolean =
                 neth.iecal.curbox.utils.privileged.adb.SettingsLauncher
                     .openWirelessDebugging(this@AppBlockerService)
