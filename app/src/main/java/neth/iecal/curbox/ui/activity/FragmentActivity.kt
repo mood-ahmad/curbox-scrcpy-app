@@ -753,6 +753,22 @@ class FragmentActivity : AppCompatActivity() {
      * floating bar clearance, without clipping to it.
      */
     private fun applyNavClearance(root: android.view.View) {
+        // A screen whose own layout already ends in a pinned row (buttons
+        // under a scrolling output) asks for the padding on its root, so the
+        // row clears the bar instead of sitting under it.
+        if (root.tag == "navClearanceRoot" && root is android.view.ViewGroup) {
+            val applied = root.getTag(R.id.main) as? Int ?: 0
+            val base = root.paddingBottom - applied
+            root.clipToPadding = false
+            root.setPadding(
+                root.paddingLeft,
+                root.paddingTop,
+                root.paddingRight,
+                base + navClearancePx
+            )
+            root.setTag(R.id.main, navClearancePx)
+            return
+        }
         var handled = false
         fun visit(v: android.view.View, insideScroller: Boolean) {
             val isScroller =
