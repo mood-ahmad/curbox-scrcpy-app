@@ -126,4 +126,38 @@
         <item name="strokeColor">@color/glass_stroke</item>
         <item name="strokeWidth">1dp</item>
     </style>
+
+    <!-- iOS-style switch: pill track, round white thumb, no icon, no outline. -->
+    <style name="Widget.Curbox.Switch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="thumbTint">@color/ios_thumb</item>
+        <item name="trackTint">@color/ios_track</item>
+        <item name="trackDecorationTint">@android:color/transparent</item>
+        <item name="thumbIcon">@null</item>
+        <item name="thumbIconTint">@android:color/transparent</item>
+        <item name="android:thumb">@drawable/ios_thumb_round</item>
+    </style>
+
+    <style name="Widget.Curbox.SwitchMaterial" parent="Widget.Material3.CompoundButton.Switch">
+        <item name="useMaterialThemeColors">false</item>
+        <item name="thumbTint">@color/ios_thumb</item>
+        <item name="trackTint">@color/ios_track</item>
+    </style>
+
+    <!-- iOS-style slider: thin rounded track, round white thumb, no stop dots. -->
+    <style name="Widget.Curbox.Slider" parent="Widget.Material3.Slider">
+        <item name="trackHeight">4dp</item>
+        <item name="thumbRadius">14dp</item>
+        <item name="thumbElevation">4dp</item>
+        <item name="thumbTrackGapSize">0dp</item>
+        <item name="trackStopIndicatorSize">0dp</item>
+        <item name="trackInsideCornerSize">2dp</item>
+        <item name="thumbColor">@color/ios_thumb</item>
+        <item name="thumbStrokeColor">#26000000</item>
+        <item name="thumbStrokeWidth">0.5dp</item>
+        <item name="trackColorActive">@color/ios_track_on</item>
+        <item name="trackColorInactive">@color/ios_track_off</item>
+        <item name="tickVisible">false</item>
+        <item name="haloColor">#1F8E8E93</item>
+        <item name="haloRadius">18dp</item>
+    </style>
 </resources>

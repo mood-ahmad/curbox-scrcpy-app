@@ -55,6 +55,9 @@
         <item name="materialCardViewElevatedStyle">@style/Widget.Curbox.Card.Elevated</item>
         <item name="materialCardViewFilledStyle">@style/Widget.Curbox.Card.Filled</item>
         <item name="materialCardViewOutlinedStyle">@style/Widget.Curbox.Card.Outlined</item>
+        <item name="materialSwitchStyle">@style/Widget.Curbox.Switch</item>
+        <item name="switchStyle">@style/Widget.Curbox.SwitchMaterial</item>
+        <item name="sliderStyle">@style/Widget.Curbox.Slider</item>
         <item name="popupMenuStyle">@style/Widget.Curbox.PopupMenu</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.Curbox.Dialog</item>
         <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.Curbox.Small</item>

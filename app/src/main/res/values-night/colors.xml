@@ -154,4 +154,7 @@
     <color name="glass_sheen_bottom">#00FFFFFF</color>
     <color name="glass_popup_fill">#F5242424</color>
     <color name="nav_unselected">#B4BAC4</color>
+    <color name="ios_track_on">#5B82C4</color>
+    <color name="ios_track_off">#3A3A3F</color>
+    <color name="ios_thumb_white">#FFFFFF</color>
 </resources>
