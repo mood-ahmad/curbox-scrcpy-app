@@ -724,14 +724,19 @@ class FragmentActivity : AppCompatActivity() {
      * floating bar clearance, without clipping to it.
      */
     private fun applyNavClearance(root: android.view.View) {
+        var handled = false
         fun visit(v: android.view.View, insideScroller: Boolean) {
             val isScroller =
                 (v is androidx.core.widget.NestedScrollView) ||
                     (v is android.widget.ScrollView) ||
                     (v is androidx.recyclerview.widget.RecyclerView) ||
                     (v is android.widget.ListView)
-            if (v.tag == "noNavClearance") return
+            if (v.tag == "noNavClearance") {
+                handled = true
+                return
+            }
             if (isScroller && !insideScroller) {
+                handled = true
                 val tag = v.getTag(R.id.main) as? Int ?: 0
                 val base = v.paddingBottom - tag
                 (v as? android.view.ViewGroup)?.clipToPadding = false
@@ -744,5 +749,13 @@ class FragmentActivity : AppCompatActivity() {
             }
         }
         visit(root, false)
+        // Screens without any scroller (plain stacked views): pad the root itself.
+        if (!handled && root is android.view.ViewGroup) {
+            val tag = root.getTag(R.id.main) as? Int ?: 0
+            val base = root.paddingBottom - tag
+            root.clipToPadding = false
+            root.setPadding(root.paddingLeft, root.paddingTop, root.paddingRight, base + navClearancePx)
+            root.setTag(R.id.main, navClearancePx)
+        }
     }
 }

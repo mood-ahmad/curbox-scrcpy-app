@@ -155,6 +155,7 @@
     <color name="glass_popup_fill">#F5242424</color>
     <color name="nav_unselected">#B4BAC4</color>
     <color name="ios_track_on">#5B82C4</color>
-    <color name="ios_track_off">#3A3A3F</color>
+    <color name="ios_track_off">#38383A</color>
     <color name="ios_thumb_white">#FFFFFF</color>
+    <color name="widget_glass_fill">#CC121218</color>
 </resources>

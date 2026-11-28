@@ -15,7 +15,7 @@
             android:id="@+id/widget_ascii_art"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:alpha="0.35"
+            android:alpha="0.10"
             android:breakStrategy="simple"
             android:ellipsize="none"
             android:fontFamily="monospace"
@@ -72,9 +72,11 @@
             android:fontFamily="@font/coolvetica_rg"
             android:includeFontPadding="false"
             android:singleLine="true"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="20sp"
+            android:autoSizeMaxTextSize="38sp"
             android:text="@string/value_zero_time"
             android:textColor="?android:attr/textColorPrimary"
-            android:textSize="38sp"
             android:textStyle="bold" />
 
         <LinearLayout
