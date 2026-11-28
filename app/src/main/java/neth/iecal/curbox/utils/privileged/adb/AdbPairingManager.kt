@@ -233,6 +233,15 @@ class AdbPairingManager(
                             pairingCode
                     )
 
+                NavLog.log(
+                    appContext,
+                    "pairing: pair() at " + endpoint.host + ":" + endpoint.port + " -> " +
+                        (if (result.isFailure)
+                            "failed " + (result.exceptionOrNull()?.javaClass?.simpleName ?: "?") +
+                                " " + (result.exceptionOrNull()?.message ?: "")
+                        else "ok")
+                )
+
                 if (!isCurrent()) {
                     return@Thread
                 }
@@ -295,6 +304,14 @@ class AdbPairingManager(
                 Stage.CONNECTING
             )
 
+            NavLog.log(
+                appContext,
+                "pairing: connecting to " + endpoint.host + ":" + endpoint.port
+            )
+            val startedAt = System.currentTimeMillis()
+            val resultHolder =
+                java.util.concurrent.atomic.AtomicReference<Result<Unit>?>(null)
+
             Thread {
                 val result =
                     AdbChannelManager.connect(
@@ -303,23 +320,65 @@ class AdbPairingManager(
                         port =
                             endpoint.port
                     )
+                resultHolder.set(result)
+            }.start()
 
-                if (!isCurrent()) {
-                    return@Thread
-                }
-
-                if (result.isFailure) {
-                    finishWithError(
-                        result.exceptionOrNull()
-                            ?: IllegalStateException(
-                                "ADB connection failed after pairing."
+            // Watchdog: the connect call has no timeout of its own. Poll for
+            // its result, accept a connection another path already made, and
+            // give up after a fixed budget so the screen never spins forever.
+            Thread {
+                val deadline = startedAt + 25_000L
+                while (isCurrent() && System.currentTimeMillis() < deadline) {
+                    val result = resultHolder.get()
+                    if (result != null) {
+                        if (!isCurrent()) return@Thread
+                        if (result.isFailure) {
+                            NavLog.log(
+                                appContext,
+                                "pairing: connect failed after " +
+                                    (System.currentTimeMillis() - startedAt) + " ms: " +
+                                    (result.exceptionOrNull()?.javaClass?.simpleName ?: "?") + " " +
+                                    (result.exceptionOrNull()?.message ?: "")
                             )
-                    )
-
-                    return@Thread
+                            finishWithError(
+                                result.exceptionOrNull()
+                                    ?: IllegalStateException(
+                                        "ADB connection failed after pairing."
+                                    )
+                            )
+                        } else {
+                            NavLog.log(
+                                appContext,
+                                "pairing: connected after " + (System.currentTimeMillis() - startedAt) + " ms"
+                            )
+                            finishConnected()
+                        }
+                        return@Thread
+                    }
+                    if (AdbChannelManager.isConnected()) {
+                        NavLog.log(
+                            appContext,
+                            "pairing: channel already connected after " +
+                                (System.currentTimeMillis() - startedAt) + " ms, finishing"
+                        )
+                        finishConnected()
+                        return@Thread
+                    }
+                    try {
+                        Thread.sleep(300)
+                    } catch (_: InterruptedException) {
+                        return@Thread
+                    }
                 }
-
-                finishConnected()
+                if (isCurrent()) {
+                    NavLog.log(
+                        appContext,
+                        "pairing: connect timed out after " + (System.currentTimeMillis() - startedAt) + " ms"
+                    )
+                    finishWithError(
+                        IllegalStateException("ADB connection timed out after pairing.")
+                    )
+                }
             }.start()
         }
 
@@ -330,6 +389,7 @@ class AdbPairingManager(
                 return
             }
 
+            NavLog.log(appContext, "pairing stage: " + stage)
             listener.onStageChanged(
                 stage
             )
@@ -350,6 +410,10 @@ class AdbPairingManager(
         private fun finishWithError(
             error: Throwable
         ) {
+            NavLog.log(
+                appContext,
+                "pairing: error " + error.javaClass.simpleName + " " + (error.message ?: "")
+            )
             if (!finishOnce()) {
                 return
             }
