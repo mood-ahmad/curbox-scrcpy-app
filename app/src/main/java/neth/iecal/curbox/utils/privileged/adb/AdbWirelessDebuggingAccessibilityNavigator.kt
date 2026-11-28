@@ -76,6 +76,8 @@ object AdbWirelessDebuggingAccessibilityNavigator {
     @Volatile private var lastGuidedAt = 0L
     @Volatile private var lastRouteAt = 0L
     @Volatile private var stallCount = 0
+    @Volatile private var noMoveCount = 0
+    @Volatile private var blindSwipes = 0
     @Volatile private var lastSignature = 0
     @Volatile private var switchClicks = 0
     @Volatile private var hintCount = 0
@@ -98,6 +100,8 @@ object AdbWirelessDebuggingAccessibilityNavigator {
     private fun resetAttempts(reason: String) {
         scrollCount = 0
         stallCount = 0
+        noMoveCount = 0
+        blindSwipes = 0
         lastSignature = 0
         rowAttempts = 0
         structuralPairClicks = 0
@@ -161,6 +165,8 @@ object AdbWirelessDebuggingAccessibilityNavigator {
         routeStage = 0
         lastRouteAt = 0L
         stallCount = 0
+        noMoveCount = 0
+        blindSwipes = 0
         lastSignature = 0
         switchClicks = 0
         rowAttempts = 0
@@ -578,7 +584,15 @@ object AdbWirelessDebuggingAccessibilityNavigator {
 
     private fun scrollStep(root: UiNode, now: Long): Boolean {
         val signature = WirelessDebuggingNodeMatcher.signature(root)
-        stallCount = if (signature == lastSignature && scrollCount > 0) stallCount + 1 else 0
+        val movedSinceLastScroll = signature != lastSignature
+        if (movedSinceLastScroll) {
+            stallCount = 0
+            noMoveCount = 0
+            blindSwipes = 0
+        } else if (scrollCount > 0) {
+            stallCount++
+            noMoveCount++
+        }
         lastSignature = signature
 
         if (now - armedAt > HINT_AFTER_MS && now - lastHintAt > HINT_AFTER_MS && hintCount < 3) {
@@ -587,11 +601,29 @@ object AdbWirelessDebuggingAccessibilityNavigator {
             host?.toast("Scroll down and tap \"Wireless debugging\"")
         }
 
+        // Nothing moved after a scroll: either the list ends here or the
+        // screen does not scroll at all. Try the other direction once, then
+        // stop. Swiping over a screen that never changes is what the user
+        // sees as the app scrolling on nothing.
+        if (noMoveCount >= 2) {
+            if (cycles == 0 && !reversed) {
+                cycles++
+                reversed = true
+                stallCount = 0
+                noMoveCount = 0
+                note("nothing moved on scroll: trying the other direction once")
+            } else {
+                logOnce("screen did not move on scroll, stopping the scroll search")
+                guided(now)
+                return false
+            }
+        }
+
         if (stallCount >= 3) {
             // End of the list in this direction without the row: turn around
-            // and walk back in small steps, up to two full round trips.
+            // and walk back in small steps, one round trip at most.
             cycles++
-            if (cycles > 4) {
+            if (cycles > 1) {
                 logOnce("list exhausted without the row after $cycles turns")
                 guided(now)
                 return false
@@ -607,8 +639,20 @@ object AdbWirelessDebuggingAccessibilityNavigator {
             return false
         }
 
-        scrollCount++
         val scrollable = WirelessDebuggingNodeMatcher.bestScrollable(root)
+
+        // No scrollable container on this screen. One blind swipe to be sure,
+        // then stop instead of swiping a static page over and over.
+        if (scrollable == null) {
+            if (blindSwipes >= 1) {
+                logOnce("no scrollable content on this screen, stopping the scroll search")
+                guided(now)
+                return false
+            }
+            blindSwipes++
+        }
+
+        scrollCount++
         val forward = !reversed
         // Small gesture steps first (a page-sized scroll can jump over the
         // row); the accessibility scroll action only as a fallback.
