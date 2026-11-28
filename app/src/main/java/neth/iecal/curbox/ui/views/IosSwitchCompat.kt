@@ -16,37 +16,52 @@ class IosSwitchCompat @JvmOverloads constructor(
     defStyleAttr: Int = com.google.android.material.R.attr.switchStyle
 ) : SwitchMaterial(context, attrs, defStyleAttr) {
 
-    private val painter by lazy(LazyThreadSafetyMode.NONE) { IosSwitchPainter(this) }
+    // The base class constructor already calls drawableStateChanged() and
+    // setChecked() before this class's fields exist, so every use below is
+    // null-safe and the painter is only created at the end of init.
+    private var painter: IosSwitchPainter? = null
     private var ready = false
 
     init {
         background = null
         foreground = null
-        painter.setCheckedImmediately(isChecked)
+        val created = IosSwitchPainter(this)
+        // The host switch keeps doing layout, the label, touch and
+        // accessibility. Its own thumb and track become invisible
+        // placeholders of the right size; the painter draws the real ones.
+        setThumbDrawable(placeholder(created.hostThumbPx, created.trackHeightPx))
+        setTrackDrawable(placeholder(created.trackWidthPx, created.trackHeightPx))
+        setThumbTintList(null)
+        setTrackTintList(null)
+        created.setCheckedImmediately(isChecked)
+        painter = created
         ready = true
     }
 
-    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        setMeasuredDimension(
-            resolveSize(painter.measuredWidth, widthMeasureSpec),
-            resolveSize(painter.measuredHeight, heightMeasureSpec)
-        )
-    }
-
     override fun onDraw(canvas: Canvas) {
-        painter.draw(canvas)
+        super.onDraw(canvas)
+        val p = painter ?: return
+        val slot = trackDrawable?.bounds ?: return
+        if (slot.isEmpty) return
+        p.draw(canvas, slot)
     }
 
     override fun setChecked(checked: Boolean) {
         val changed = checked != isChecked
         super.setChecked(checked)
         if (changed && ready) {
-            painter.animateTo(checked)
+            painter?.animateTo(checked)
         }
     }
 
     override fun drawableStateChanged() {
         super.drawableStateChanged()
-        painter.setPressed(isPressed)
+        painter?.setPressed(isPressed)
     }
+
+    private fun placeholder(width: Int, height: Int): android.graphics.drawable.Drawable =
+        android.graphics.drawable.GradientDrawable().apply {
+            setColor(android.graphics.Color.TRANSPARENT)
+            setSize(width, height)
+        }
 }

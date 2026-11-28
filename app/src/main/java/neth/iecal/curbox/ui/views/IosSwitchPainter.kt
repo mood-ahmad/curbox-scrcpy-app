@@ -34,8 +34,12 @@ internal class IosSwitchPainter(private val view: View) {
     private val shadowSpread = 3.5f * density
     private val shadowOffset = 1.5f * density
 
-    val measuredWidth: Int = (trackWidth + 2f * shadowSpread).toInt()
-    val measuredHeight: Int = (trackHeight + 2f * shadowSpread).toInt()
+    /** Size the host view must reserve for the switch (the track). */
+    val trackWidthPx: Int = trackWidth.toInt()
+    val trackHeightPx: Int = trackHeight.toInt()
+
+    /** Transparent thumb is narrower than half the track so the track sets the width. */
+    val hostThumbPx: Int = (24f * density).toInt()
 
     private val onColor = ContextCompat.getColor(view.context, R.color.ios_track_on)
     private val offColor = ContextCompat.getColor(view.context, R.color.ios_track_off)
@@ -101,11 +105,10 @@ internal class IosSwitchPainter(private val view: View) {
         }
     }
 
-    fun draw(canvas: Canvas) {
-        val width = view.width.toFloat()
-        val height = view.height.toFloat()
-        val left = (width - trackWidth) / 2f
-        val top = (height - trackHeight) / 2f
+    /** [slot] is where the host switch placed its track, in view coordinates. */
+    fun draw(canvas: Canvas, slot: android.graphics.Rect) {
+        val left = slot.exactCenterX() - trackWidth / 2f
+        val top = slot.exactCenterY() - trackHeight / 2f
         val corner = trackHeight / 2f
 
         trackRect.set(left, top, left + trackWidth, top + trackHeight)
@@ -115,7 +118,7 @@ internal class IosSwitchPainter(private val view: View) {
 
         val travel = trackWidth - thumbDiameter - 2f * thumbInset
         val centerX = left + thumbInset + thumbDiameter / 2f + travel * progress
-        val centerY = height / 2f
+        val centerY = top + trackHeight / 2f
         val radiusX = thumbDiameter / 2f * stretch
         val radiusY = thumbDiameter / 2f * (1f - (stretch - 1f) * 0.35f)
 
