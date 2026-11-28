@@ -163,4 +163,14 @@
         <item name="haloRadius">0dp</item>
         <item name="haloColor">@android:color/transparent</item>
     </style>
+
+    <!-- Header bar that never paints its own band behind rounded cards. -->
+    <style name="Widget.Curbox.AppBarLayout" parent="Widget.Material3.AppBarLayout">
+        <item name="android:background">@android:color/transparent</item>
+        <item name="liftOnScroll">false</item>
+        <item name="liftOnScrollColor">@android:color/transparent</item>
+        <item name="statusBarForeground">@null</item>
+        <item name="elevation">0dp</item>
+        <item name="android:elevation">0dp</item>
+    </style>
 </resources>

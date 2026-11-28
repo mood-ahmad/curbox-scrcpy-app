@@ -69,9 +69,19 @@ object WirelessDebuggingNodeMatcher {
      * Exact or contained label first, then a loose any-language fallback:
      * a row title that mentions both a wireless/Wi-Fi word and a debug word.
      */
+    /** Which rule matched last, for the Event Log. */
+    @Volatile var lastRule: String = "none"
+
+    val wirelessSummaryLabels = listOf(
+        "debug mode when wi-fi is connected",
+        "debug mode when wifi is connected",
+        "debug mode when wi‑fi is connected"
+    )
+
     fun findWirelessRow(root: UiNode?): UiNode? {
-        findByLabels(root, wirelessDebuggingLabels)?.let { return it }
+        findByLabels(root, wirelessDebuggingLabels)?.let { lastRule = "title"; return it }
         if (root == null) return null
+        findByLabels(root, wirelessSummaryLabels)?.let { lastRule = "summary"; return it }
         val wireless = listOf("wireless", "wi-fi", "wifi", "wlan", "لاسلك", "اللاسلك", "sans fil", "inalámb", "kablosuz", "无线", "無線", "ワイヤレス", "무선", "беспровод")
         val debug = listOf("debug", "تصحيح", "أخطاء", "الأخطاء", "débogage", "depuración", "hata ayıkla", "调试", "偵錯", "デバッグ", "디버깅", "отладк")
         var found: UiNode? = null
@@ -79,6 +89,7 @@ object WirelessDebuggingNodeMatcher {
             if (n == null || d > MAX_DEPTH || found != null) return
             for (v in labelsOf(n)) {
                 if (v.length <= 60 && wireless.any { v.contains(it) } && debug.any { v.contains(it) }) {
+                    lastRule = "loose-words"
                     found = n
                     return
                 }
@@ -216,6 +227,18 @@ object WirelessDebuggingNodeMatcher {
      * Picks the list to scroll: the largest enabled scrollable node, with list
      * classes preferred over other scrollables of similar size.
      */
+    /** True when any node's view id contains [part] (page detection without text). */
+    fun hasViewId(root: UiNode?, part: String): Boolean {
+        var found = false
+        fun visit(n: UiNode?, d: Int) {
+            if (n == null || d > MAX_DEPTH || found) return
+            if (n.viewId?.contains(part, ignoreCase = true) == true) { found = true; return }
+            for (i in 0 until n.childCount) visit(n.child(i), d + 1)
+        }
+        visit(root, 0)
+        return found
+    }
+
     fun bestScrollable(root: UiNode?): UiNode? {
         if (root == null) return null
         var best: UiNode? = null

@@ -163,6 +163,9 @@ object AdbWirelessDebuggingAccessibilityNavigator {
     fun arm() {
         enableOnly = false
         scrollCount = 0
+        gapTaps = 0
+        keyJumps = 0
+        lastGapTapAt = 0L
         lastScrollAt = 0L
         cycles = 0
         routeStage = 0
@@ -216,10 +219,14 @@ object AdbWirelessDebuggingAccessibilityNavigator {
     ): Boolean {
         if (!armed.get()) return false
 
-        val currentPackage = packageName?.toString() ?: return false
+        // The package must come from the window whose tree we read. The event
+        // package can name Settings while rootInActiveWindow is still Horus,
+        // and Horus's own "Wireless Debugging is enabled." text then looked
+        // like the row (the tap landed inside Horus).
+        val currentPackage = (root?.packageName ?: packageName)?.toString() ?: return false
 
         if (currentPackage !in allowedSettingsPackages) {
-            logOnce("ignored package=$currentPackage")
+            logOnce("ignored package=$currentPackage (armed, waiting for Settings)")
             return false
         }
 
@@ -290,6 +297,7 @@ object AdbWirelessDebuggingAccessibilityNavigator {
         }
         if (cls != screenClass) {
             note("screen $screenClass -> $cls")
+            dumpTree(root, "screen=$cls")
             screenClass = cls
             lastProgressAt = now
             lastRowTapAt = 0L
@@ -345,6 +353,12 @@ object AdbWirelessDebuggingAccessibilityNavigator {
         // 3. The Wireless debugging row (Developer options). Once it is
         // visible, never scroll again: keep trying to open it.
         val wdNode = matcher.findWirelessRow(root)
+        if (wdNode != null && passCount <= 40) {
+            note("match: wireless row by rule=${matcher.lastRule} node=[${describe(wdNode)}]")
+        } else if (wdNode == null && passCount <= 40) {
+            note("no match for wireless row cls=$cls; nearest labels=" +
+                matcher.allTexts(root).filter { it.contains("debug", true) || it.contains("wireless", true) || it.contains("wi-fi", true) }.take(8))
+        }
         if (wdNode == null && cls == "SUB") {
             if (enableOnSubPage(root, now)) return true
             if (structuralPairRow(root, now)) return true
@@ -374,9 +388,13 @@ object AdbWirelessDebuggingAccessibilityNavigator {
         // scrolling. Chain: (1) Settings highlight-key jump, (2) direct
         // Wireless debugging activity, (3) small gesture swipes, (4) node
         // scroll actions on the list.
-        if (cls == "DEVLIST" && wdNode == null && routeStage < 2 && now - lastRouteAt > 3_500L) {
+        if (cls == "DEVLIST" && wdNode == null && routeStage < 2 && now - lastRouteAt > 4_500L) {
             lastRouteAt = now
-            val stage = routeStage++
+            // The key jump is tried up to 3 times (each time Settings gets
+            // time to scroll and highlight the row by itself) before the
+            // direct activity route is tried.
+            val stage = if (keyJumps < 3) { keyJumps++; 0 } else routeStage++
+            if (stage == 0 && keyJumps >= 3) routeStage = 1
             val ok = try {
                 if (stage == 0) host?.openDeveloperOptionsAtWireless() == true
                 else host?.openWirelessDebugging() == true
@@ -386,6 +404,30 @@ object AdbWirelessDebuggingAccessibilityNavigator {
                 lastScrollAt = now
                 return true
             }
+        }
+
+        // The Wireless debugging row can be missing from the accessibility
+        // tree (hidden or data-sensitive rows). Its neighbours are not: the
+        // row sits directly above "Disable adb authorisation timeout". When
+        // that anchor is visible, tap the middle of the gap above it.
+        if (cls == "DEVLIST" && wdNode == null && gapTaps < 3 && now - lastGapTapAt > 2_500L) {
+            val tap = gapRowTap(root)
+            if (tap != null) {
+                gapTaps++
+                lastGapTapAt = now
+                val ok = host?.tap(tap[0], tap[1]) == true
+                note("gap tap: wireless row missing from tree, tapped gap above adb timeout row at ${tap[0]},${tap[1]} ok=$ok (try $gapTaps)")
+                if (ok) return true
+            }
+        }
+
+        // The debug app picker is never where we want to be.
+        if (cls == "OTHER" && matcher.allTexts(root).any { matcher.normalize(it) == "select debug app" } &&
+            now - lastRecoveryAt > 3_000L
+        ) {
+            note("on the debug app picker by mistake, going back to Developer options")
+            recoverToDeveloperOptions(root, now)
+            return true
         }
 
         // Nothing matched on the developer options list: dump what the list
@@ -406,13 +448,47 @@ object AdbWirelessDebuggingAccessibilityNavigator {
             settleSig = sigNow
             settleSince = now
         }
-        if (now - lastScrollAt < 450L) return false
-        if (now - settleSince < 300L && now - lastScrollAt < 1_500L) return false
+        if (now - lastScrollAt < 450L) { logOnce("waiting: scroll lock (${now - lastScrollAt} ms since last scroll)"); return false }
+        if (now - settleSince < 300L && now - lastScrollAt < 1_500L) { logOnce("waiting: screen still changing"); return false }
         val scrolled = scrollStep(root, now)
         if (!scrolled && (scrollCount >= MAX_SCROLLS || stallCount >= 3)) {
             recoverToDeveloperOptions(root, now)
         }
         return scrolled
+    }
+
+    @Volatile private var gapTaps = 0
+    @Volatile private var keyJumps = 0
+    @Volatile private var lastGapTapAt = 0L
+
+    /** Centre of the empty gap above the adb authorisation timeout row, or null. */
+    private fun gapRowTap(root: UiNode): IntArray? {
+        val m = WirelessDebuggingNodeMatcher
+        val rootB = root.bounds()
+        data class T(val top: Int, val bottom: Int, val left: Int, val right: Int, val text: String)
+        val items = ArrayList<T>()
+        fun visit(n: UiNode?, d: Int) {
+            if (n == null || d > 48) return
+            val t = n.text?.trim().orEmpty()
+            if (t.isNotEmpty()) {
+                val b = n.bounds()
+                if (b[2] > b[0] && b[3] > b[1] && b[0] >= 0 && b[2] <= rootB[2]) {
+                    items.add(T(b[1], b[3], b[0], b[2], m.normalize(t)))
+                }
+            }
+            for (i in 0 until n.childCount) visit(n.child(i), d + 1)
+        }
+        visit(root, 0)
+        val anchor = items.firstOrNull {
+            it.text.startsWith("disable adb author") && it.text.contains("timeout")
+        } ?: return null
+        val prevBottom = items.filter { it.bottom <= anchor.top && it.top > rootB[1] + 400 }
+            .maxOfOrNull { it.bottom } ?: return null
+        val gap = anchor.top - prevBottom
+        if (gap < 60) return null
+        val y = (prevBottom + anchor.top) / 2
+        val x = (rootB[0] + rootB[2]) / 2
+        return intArrayOf(x, y)
     }
 
     @Volatile private var rowAttempts = 0
@@ -513,7 +589,8 @@ object AdbWirelessDebuggingAccessibilityNavigator {
                 var clicked = false
                 var depth = 0
                 while (current != null && depth <= WirelessDebuggingNodeMatcher.MAX_DEPTH) {
-                    if (current.click()) {
+                    // A checkable node is the on/off switch: never click it here.
+                    if (!current.isCheckable && current.click()) {
                         clicked = true
                         break
                     }
@@ -606,6 +683,29 @@ object AdbWirelessDebuggingAccessibilityNavigator {
      * an OEM build are almost always a structure difference, and this is the
      * evidence that names it.
      */
+    /** Full node dump (class, text, desc, id, flags, bounds), in chunks of 12 lines. */
+    private fun dumpTree(root: UiNode, tag: String) {
+        val rows = ArrayList<String>()
+        fun visit(node: UiNode?, depth: Int) {
+            if (node == null || depth > 30 || rows.size >= 90) return
+            val text = node.text?.trim().orEmpty()
+            val desc = node.contentDescription?.trim().orEmpty()
+            val interesting = text.isNotEmpty() || desc.isNotEmpty() || node.isClickable || node.isScrollable
+            if (interesting) {
+                rows.add(
+                    "d$depth ${node.className?.toString()?.substringAfterLast('.')} " +
+                        "t=${text.ifEmpty { "-" }} c=${desc.ifEmpty { "-" }} " +
+                        "id=${node.viewId?.substringAfter("id/") ?: "-"} " +
+                        "clk=${node.isClickable} en=${node.isEnabled} scr=${node.isScrollable} " +
+                        node.bounds().joinToString(",")
+                )
+            }
+            for (i in 0 until node.childCount) visit(node.child(i), depth + 1)
+        }
+        visit(root, 0)
+        rows.chunked(12).forEachIndexed { i, c -> note("tree dump $tag part ${i + 1}: " + c.joinToString(" ; ")) }
+    }
+
     private fun dumpRows(root: UiNode, cls: String) {
         if (rowDumpedFor == cls) return
         rowDumpedFor = cls
@@ -745,14 +845,10 @@ object AdbWirelessDebuggingAccessibilityNavigator {
         // unseen. The page-sized accessibility scroll is used only when the
         // gesture could not be dispatched at all.
         // After two full round trips of gestures, alternate to node scroll actions.
-        val useGesture = cycles < 2 || scrollCount % 2 == 0
-        val ok = if (useGesture && host?.swipeSmall(forward) == true) {
-            true
-        } else if (forward) {
-            scrollable?.scrollForward() == true
-        } else {
-            scrollable?.scrollBackward() == true
-        }
+        // Accessibility scroll action first (no coordinates, works in any
+        // size, density, orientation); a gesture only when the action fails.
+        val nodeOk = if (forward) scrollable?.scrollForward() == true else scrollable?.scrollBackward() == true
+        val ok = if (nodeOk) true else host?.swipeSmall(forward) == true
         lastScrollAt = now
 
         note(

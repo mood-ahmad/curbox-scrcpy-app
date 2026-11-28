@@ -105,6 +105,35 @@ internal class IosSwitchPainter(private val view: View) {
         }
     }
 
+    /**
+     * The rectangle the switch is drawn in. A switch without a label is
+     * centred in its own content box, so it never depends on where the host
+     * placed its (invisible) drawables. With a label the host slot is kept.
+     */
+    fun slotFor(v: android.widget.CompoundButton, hostSlot: android.graphics.Rect?): android.graphics.Rect {
+        val hasLabel = !v.text.isNullOrEmpty()
+        if (hasLabel && hostSlot != null && !hostSlot.isEmpty) return hostSlot
+        val availW = v.width - v.paddingLeft - v.paddingRight
+        val availH = v.height - v.paddingTop - v.paddingBottom
+        if (availW <= 0 || availH <= 0) return android.graphics.Rect()
+        val l = v.paddingLeft + (availW - trackWidthPx) / 2
+        val t = v.paddingTop + (availH - trackHeightPx) / 2
+        return android.graphics.Rect(l, t, l + trackWidthPx, t + trackHeightPx)
+    }
+
+    /** Draws nothing and cannot be tinted; only reports its size. */
+    class EmptyDrawable(private val w: Int, private val h: Int) : android.graphics.drawable.Drawable() {
+        override fun draw(canvas: Canvas) {}
+        override fun setAlpha(alpha: Int) {}
+        override fun setColorFilter(colorFilter: android.graphics.ColorFilter?) {}
+        @Suppress("OVERRIDE_DEPRECATION")
+        override fun getOpacity(): Int = android.graphics.PixelFormat.TRANSPARENT
+        override fun getIntrinsicWidth(): Int = w
+        override fun getIntrinsicHeight(): Int = h
+        override fun setTintList(tint: android.content.res.ColorStateList?) {}
+        override fun setTintMode(tintMode: android.graphics.PorterDuff.Mode?) {}
+    }
+
     /** [slot] is where the host switch placed its track, in view coordinates. */
     fun draw(canvas: Canvas, slot: android.graphics.Rect) {
         val left = slot.exactCenterX() - trackWidth / 2f

@@ -41,7 +41,7 @@ class IosSwitchCompat @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val p = painter ?: return
-        val slot = trackDrawable?.bounds ?: return
+        val slot = p.slotFor(this, trackDrawable?.bounds)
         if (slot.isEmpty) return
         p.draw(canvas, slot)
     }
@@ -59,9 +59,16 @@ class IosSwitchCompat @JvmOverloads constructor(
         painter?.setPressed(isPressed)
     }
 
+    // The host re-applies its theme tints on state changes, so the
+    // placeholders draw nothing at all and ignore every tint.
     private fun placeholder(width: Int, height: Int): android.graphics.drawable.Drawable =
-        android.graphics.drawable.GradientDrawable().apply {
-            setColor(android.graphics.Color.TRANSPARENT)
-            setSize(width, height)
-        }
+        IosSwitchPainter.EmptyDrawable(width, height)
+
+    override fun setThumbTintList(tint: android.content.res.ColorStateList?) {
+        super.setThumbTintList(null)
+    }
+
+    override fun setTrackTintList(tint: android.content.res.ColorStateList?) {
+        super.setTrackTintList(null)
+    }
 }
