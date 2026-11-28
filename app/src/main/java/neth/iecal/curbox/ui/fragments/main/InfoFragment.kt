@@ -131,6 +131,11 @@ class InfoFragment : Fragment() {
                 val lp = card.layoutParams
                 lp.height = cardPx
                 card.layoutParams = lp
+                binding.creatorScrim.let { sc ->
+                    val sl = sc.layoutParams
+                    sl.height = cardPx + (32f * density).toInt()
+                    sc.layoutParams = sl
+                }
             }
             if (photoPx != lastPhoto) {
                 lastPhoto = photoPx

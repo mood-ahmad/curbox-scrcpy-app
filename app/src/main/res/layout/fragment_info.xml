@@ -345,7 +345,14 @@
 
     </androidx.core.widget.NestedScrollView>
 
-                <com.google.android.material.card.MaterialCardView
+    <!-- Opaque backdrop behind the pinned creator card: no scrolled text shows through or beside it. -->
+    <View
+        android:id="@+id/creator_scrim"
+        android:layout_width="match_parent"
+        android:layout_height="192dp"
+        android:background="?attr/colorSurface" />
+
+    <com.google.android.material.card.MaterialCardView
             android:id="@+id/card_credit"
             style="?attr/materialCardViewOutlinedStyle"
             android:layout_width="match_parent"
@@ -353,7 +360,7 @@
             android:layout_marginHorizontal="16dp"
             android:layout_marginTop="16dp"
             app:cardElevation="0dp"
-            app:cardBackgroundColor="?attr/colorSurfaceContainer"
+            app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
             app:cardCornerRadius="28dp"
             app:strokeColor="?attr/colorOutlineVariant">
 
@@ -395,7 +402,7 @@
                         android:autoSizeMinTextSize="9sp"
                         android:autoSizeMaxTextSize="14sp"
                         android:text="@string/credit_email"
-                        android:textColor="?attr/colorPrimary"
+                        android:textColor="?attr/colorOnSurfaceVariant"
                         style="@style/TextAppearance.Material3.BodyMedium" />
                 </LinearLayout>
                 <ImageView
