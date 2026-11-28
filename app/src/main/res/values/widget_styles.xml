@@ -150,7 +150,6 @@
         <item name="trackHeight">4dp</item>
         <item name="thumbWidth">28dp</item>
         <item name="thumbHeight">28dp</item>
-        <item name="thumbCornerSize">14dp</item>
         <item name="thumbRadius">14dp</item>
         <item name="thumbElevation">3dp</item>
         <item name="thumbTrackGapSize">0dp</item>
