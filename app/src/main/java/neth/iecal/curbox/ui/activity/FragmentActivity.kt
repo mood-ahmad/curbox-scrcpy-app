@@ -709,19 +709,8 @@ class FragmentActivity : AppCompatActivity() {
      * more opaque there so it stays readable without blur.
      */
     private fun setupNavGlass() {
-        if (android.os.Build.VERSION.SDK_INT < 31) return
-        try {
-            val blur = findViewById<eightbitlab.com.blurview.BlurView>(R.id.nav_blur) ?: return
-            val target = findViewById<eightbitlab.com.blurview.BlurTarget>(R.id.blur_target) ?: return
-            val tv = android.util.TypedValue()
-            theme.resolveAttribute(com.google.android.material.R.attr.colorSurface, tv, true)
-            blur.setOutlineProvider(android.view.ViewOutlineProvider.BACKGROUND)
-            blur.clipToOutline = true
-            blur.setupWith(target)
-                .setFrameClearDrawable(android.graphics.drawable.ColorDrawable(tv.data))
-                .setBlurRadius(24f)
-        } catch (_: Throwable) {
-        }
+        // Readability first: the pill is a near-opaque glass fill (no live blur
+        // layer, which painted an opaque blob over the items on some screens).
     }
 
     private val navClearancePx: Int
