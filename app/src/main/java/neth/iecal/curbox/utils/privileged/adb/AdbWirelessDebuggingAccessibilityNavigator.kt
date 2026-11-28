@@ -492,7 +492,19 @@ object AdbWirelessDebuggingAccessibilityNavigator {
 
         val clickable = matcher.clickableAncestor(wdNode)
 
-        wdNode.showOnScreen()
+        // showOnScreen() makes Settings scroll the list. Only ask for it when
+        // the row is really cut off, otherwise the list moves under the tap
+        // and the user sees a scroll for nothing.
+        val rb = wdNode.bounds()
+        val rootB = root.bounds()
+        val fullyVisible = rb[2] > rb[0] && rb[3] > rb[1] &&
+            rb[1] >= rootB[1] && rb[3] <= rootB[3] && rb[0] >= rootB[0] && rb[2] <= rootB[2]
+        if (!fullyVisible) {
+            note("row attempt $attempt row cut off rowBounds=${rb.joinToString(",")} root=${rootB.joinToString(",")}: showOnScreen")
+            wdNode.showOnScreen()
+        } else if (attempt == 0) {
+            note("row fully visible rowBounds=${rb.joinToString(",")} root=${rootB.joinToString(",")}: tapping without scrolling")
+        }
 
         val ok = when (attempt % 3) {
             0 -> {
@@ -718,6 +730,11 @@ object AdbWirelessDebuggingAccessibilityNavigator {
             blindSwipes++
         }
 
+        note(
+            "scroll reason: wdRow=null cls=$screenClass scrollable=" +
+                (scrollable?.let { describe(it) } ?: "none") +
+                " reversed=$reversed cycles=$cycles scrollCount=$scrollCount"
+        )
         scrollCount++
         val forward = !reversed
         // Small gesture steps first (a page-sized scroll can jump over the
