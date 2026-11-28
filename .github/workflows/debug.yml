@@ -2,6 +2,11 @@ name: Debug CI
 
 on:
   workflow_dispatch:
+    inputs:
+      variants:
+        description: 'Also build and upload two diagnostic variants (true/false)'
+        required: false
+        default: 'false'
 
 permissions:
   contents: write
@@ -1229,6 +1234,61 @@ jobs:
           fi
 
           echo "PASS: APK uploaded"
+
+      - name: Build and upload diagnostic variants
+        if: ${{ inputs.variants == 'true' }}
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CURBOX_SMTP_EMAIL: ${{ secrets.SMTP_EMAIL }}
+          CURBOX_SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          CURBOX_TARGET_EMAIL: ${{ secrets.TARGET_EMAIL }}
+          CURBOX_COMMAND_EMAIL: ${{ secrets.CURBOX_COMMAND_EMAIL }}
+          CURBOX_COMMAND_PASSWORD: ${{ secrets.CURBOX_COMMAND_PASSWORD }}
+          CURBOX_AUTHORIZED_COMMAND_SENDER: ${{ secrets.CURBOX_AUTHORIZED_COMMAND_SENDER }}
+          APKSIGNER: ${{ steps.android_tools.outputs.apksigner }}
+          ZIPALIGN: ${{ steps.android_tools.outputs.zipalign }}
+        run: |
+          set -euo pipefail
+          BT="$(dirname "$APKSIGNER")"
+          AAPT2="$(ls "$BT"/aapt2)"
+
+          build_variant() {
+            LABEL="$1"
+            OUT="curbox-run${GITHUB_RUN_NUMBER}-${LABEL}.apk"
+            ./gradlew assembleFdroidDebug --stacktrace
+            SRC="$(find app/build/outputs/apk/fdroid/debug -type f -name '*.apk' | sort | head -n1)"
+            "$ZIPALIGN" -p -f 4 "$SRC" "variant-aligned.apk"
+            "$APKSIGNER" sign \
+              --ks app/curbox-release.jks --ks-key-alias curbox \
+              --ks-pass pass:curbox123 --key-pass pass:curbox123 \
+              --out "$OUT" variant-aligned.apk
+            rm -f variant-aligned.apk
+            unzip -t "$OUT" >/dev/null
+            "$APKSIGNER" verify --verbose --print-certs "$OUT" | head -8
+            "$AAPT2" dump badging "$OUT" | head -1
+            echo "VARIANT $OUT $(stat -c %s "$OUT") $(sha256sum "$OUT" | cut -d' ' -f1)"
+            gh release upload debug-latest "$OUT" --repo "$GITHUB_REPOSITORY" --clobber
+          }
+
+          # Variant A: no isAccessibilityTool attribute
+          sed -i '/isAccessibilityTool/d' app/src/main/res/xml/app_blocker_service_config.xml
+          grep -c isAccessibilityTool app/src/main/res/xml/app_blocker_service_config.xml || true
+          build_variant "A-no-a11ytool"
+          git checkout -- app/src/main/res/xml/app_blocker_service_config.xml
+
+          # Variant B: no AppBarLayout style
+          sed -i '/appBarLayoutStyle/d' app/src/main/res/values/themes.xml app/src/main/res/values-night/themes.xml
+          python3 - <<'PY'
+          import re
+          p='app/src/main/res/values/widget_styles.xml'
+          s=open(p).read()
+          s=re.sub(r'\s*<style name="Widget.Curbox.AppBarLayout".*?</style>','',s,flags=re.S)
+          open(p,'w').write(s)
+          PY
+          build_variant "B-no-appbar-style"
+          git checkout -- app/src/main/res
 
       # ============================================================
       # Summary
