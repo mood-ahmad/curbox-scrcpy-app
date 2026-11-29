@@ -123,7 +123,6 @@
     <string name="focus_pomodoro_intervals">Số vòng tập trung</string>
     <string name="focus_pomodoro_focus_progress">%1$s • Tập trung %2$d/%3$d</string>
     <string name="focus_pomodoro_break_progress">%1$s • Nghỉ sau lần tập trung %2$d/%3$d</string>
-    <string name="screen_time">Thời gian màn hình</string>
     <string name="autodnd_help_popup">Tự động tắt tiếng thông báo trong các phiên tập trung của bạn.</string>
     <string name="total_this_week">TỔNG TUẦN NÀY</string>
     <string name="total_for_period">TỔNG · %1$s</string>
@@ -148,7 +147,6 @@
     <string name="reel_counter_position">Vị trí bộ đếm</string>
     <string name="reel_counter_position_hint">Kéo bộ đếm đến nơi bạn muốn nó xuất hiện.</string>
     <string name="set_reel_counter_position">Đặt vị trí bộ đếm</string>
-    <string name="blocking_service_channel_name">Dịch vụ chặn</string>
     <string name="notification_title_pomodoro_break">Nghỉ Pomodoro</string>
     <string name="sync_paywall_feature_devices">✓ Đồng bộ mọi điện thoại và trình duyệt của bạn</string>
     <string name="sync_paywall_feature_private">✓ Giữ dữ liệu riêng tư bằng cụm mật khẩu của riêng bạn</string>
