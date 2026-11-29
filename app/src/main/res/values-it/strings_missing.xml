@@ -1019,4 +1019,5 @@
     <string name="guidance_connect_step1">Apri Opzioni sviluppatore, disattiva il debug wireless e riattivalo.</string>
     <string name="guidance_connect_step2">Tieni il telefono sulla stessa rete Wi-Fi.</string>
     <string name="guidance_connect_step3">Torna su Horus e tocca Riprova la connessione. Non serve associare di nuovo.</string>
+    <string name="dax_090">Salta per ora</string>
 </resources>

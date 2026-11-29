@@ -216,6 +216,14 @@ class DirectAccessSetupFragment : Fragment() {
                 parent?.goToNextPage()
             }
 
+        // Direct access is optional. A failed pairing or connection must
+        // never trap someone on this screen.
+        binding
+            .skipButton
+            .setOnClickListener {
+                (parentFragment as? OnboardingFragment)?.goToNextPage()
+            }
+
         updateWirelessDebuggingStatus()
         updateShizukuState()
         refreshGuidance()

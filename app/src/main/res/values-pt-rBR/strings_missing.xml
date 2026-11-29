@@ -346,4 +346,5 @@
     <string name="guidance_connect_step1">Abra as Opções do desenvolvedor, desative a depuração sem fio e ative de novo.</string>
     <string name="guidance_connect_step2">Mantenha o celular na mesma rede Wi-Fi.</string>
     <string name="guidance_connect_step3">Volte ao Horus e toque em Tentar conectar de novo. Você não precisa parear outra vez.</string>
+    <string name="dax_090">Pular por enquanto</string>
 </resources>

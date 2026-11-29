@@ -346,4 +346,5 @@
     <string name="guidance_connect_step1">Откройте «Для разработчиков», выключите отладку по Wi-Fi и включите снова.</string>
     <string name="guidance_connect_step2">Оставайтесь в той же сети Wi-Fi.</string>
     <string name="guidance_connect_step3">Вернитесь в Horus и нажмите «Повторить подключение». Повторное сопряжение не нужно.</string>
+    <string name="dax_090">Пока пропустить</string>
 </resources>

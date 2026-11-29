@@ -346,4 +346,5 @@
     <string name="guidance_connect_step1">打开开发者选项，先关闭无线调试，再重新开启。</string>
     <string name="guidance_connect_step2">让手机保持在同一个 Wi-Fi 网络中。</string>
     <string name="guidance_connect_step3">返回 Horus，点按“重试连接”。无需重新配对。</string>
+    <string name="dax_090">暂时跳过</string>
 </resources>
