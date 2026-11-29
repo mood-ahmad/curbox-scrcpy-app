@@ -1194,6 +1194,24 @@ class AppBlockerService : BaseBlockingService() {
     @SuppressLint(
         "UnspecifiedRegisterReceiverFlag"
     )
+    private fun safeSetup(name: String, block: () -> Unit) {
+        try {
+            block()
+        } catch (t: Throwable) {
+            try {
+                neth.iecal.curbox.remotecontrol.EventLogger.log(
+                    "SERVICE_SETUP",
+                    "FAILED " + name + ": " + t.javaClass.simpleName + " " + (t.message ?: "")
+                )
+            } catch (_: Throwable) {
+            }
+            try {
+                if (::crashLogger.isInitialized) crashLogger.logNonFatalError(Exception(t))
+            } catch (_: Throwable) {
+            }
+        }
+    }
+
     override fun onServiceConnected() {
         try {
             val filter = android.content.IntentFilter("neth.iecal.curbox.action.RETURN_TO_APP")
@@ -1227,83 +1245,119 @@ class AppBlockerService : BaseBlockingService() {
             scheduleReturnToCurbox(500L)
         }
 
+        // Usage tracking first: a failure in any later setup must never
+        // leave it uninitialised (that silently empties the Usage tab).
+        safeSetup("appUsageTracker.setup") {
+        appUsageTracker
+            .setup(
+                this
+            )
+        }
+
+        safeSetup("appBlocker.setupAppBlocker") {
         appBlocker
             .setupAppBlocker(
                 this
             )
+        }
 
+        safeSetup("focusModeBlocker.setupFocusMode") {
         focusModeBlocker
             .setupFocusMode(
                 this
             )
+        }
 
+        safeSetup("autoDnd.setup") {
         autoDnd
             .setup(
                 this
             )
+        }
 
+        safeSetup("reelBlocker.setupBlocker") {
         reelBlocker
             .setupBlocker(
                 this
             )
+        }
 
+        safeSetup("reelScriptRunner.setup") {
         reelScriptRunner
             .setup(
                 this
             )
+        }
 
+        safeSetup("keywordBlocker.setupBlocker") {
         keywordBlocker
             .setupBlocker(
                 this
             )
+        }
 
+        safeSetup("grayScaleFilter.setup") {
         grayScaleFilter
             .setup(
                 this
             )
+        }
 
         if (
             BuildConfig
                 .SUPPORTS_UI_HIDER
         ) {
+            safeSetup("uiHider.setupBlocker") {
             uiHider
                 .setupBlocker(
                     this
                 )
+            }
 
+            safeSetup("nodePicker.setupBlocker") {
             nodePicker
                 .setupBlocker(
                     this
                 )
+            }
         }
 
         if (
             BuildConfig
                 .SUPPORTS_ANTI_UNINSTALL
         ) {
+            safeSetup("antiUninstallBlocker.setupBlocker") {
             antiUninstallBlocker
                 .setupBlocker(
                     this
                 )
+            }
         }
 
+        safeSetup("reelUsageTracker.setup") {
         reelUsageTracker
             .setup(
                 this
             )
+        }
 
+        safeSetup("reelsCountTracker.setup") {
         reelsCountTracker
             .setup(
                 this,
                 reelsOverlayManager,
                 reelUsageTracker::onReelCounted
             )
+        }
 
+        safeSetup("mindfulMessage.setup") {
         mindfulMessage
             .setup(
                 this
             )
+        }
 
+        safeSetup("websiteUsageTracker.setup") {
         websiteUsageTracker
             .setup(
                 this
@@ -1313,46 +1367,62 @@ class AppBlockerService : BaseBlockingService() {
                         observation
                     )
             }
+        }
 
-        appUsageTracker
-            .setup(
-                this
-            )
+        
 
-        neth.iecal.curbox.utils
-            .UsageStatsCleaner
-            .watch(
-                this
-            )
+        safeSetup("UsageStatsCleaner.watch") {
+            neth.iecal.curbox.utils
+                .UsageStatsCleaner
+                .watch(
+                    this
+                )
+        }
 
+        safeSetup("focusModeBlocker.setupReceivers") {
         focusModeBlocker
             .setupReceivers()
+        }
 
+        safeSetup("appBlocker.setupReceivers") {
         appBlocker
             .setupReceivers()
+        }
 
+        safeSetup("reelBlocker.setupReceivers") {
         reelBlocker
             .setupReceivers()
+        }
 
+        safeSetup("keywordBlocker.setupReceivers") {
         keywordBlocker
             .setupReceivers()
+        }
 
+        safeSetup("grayScaleFilter.setupReceivers") {
         grayScaleFilter
             .setupReceivers()
+        }
 
         if (
             BuildConfig
                 .SUPPORTS_UI_HIDER
         ) {
+            safeSetup("uiHider.setupReceivers") {
             uiHider
                 .setupReceivers()
+            }
 
+            safeSetup("nodePicker.setupReceivers") {
             nodePicker
                 .setupReceivers()
+            }
         }
 
+        safeSetup("reelsCountTracker.setupReceivers") {
         reelsCountTracker
             .setupReceivers()
+        }
 
         /*
          * Do not open Overlay Settings here.

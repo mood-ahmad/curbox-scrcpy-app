@@ -257,6 +257,20 @@ class AllAppsUsageViewModel(application: Application) : AndroidViewModel(applica
         val appStats = AppUsageAggregator.appStats(days.map { it.apps })
         val websiteStats = AppUsageAggregator.websiteStats(days.map { it.websites })
         val reelStats = AppUsageAggregator.reelStats(days.map { it.reels })
+        try {
+            val rawToday = usageStatsHelper.getForegroundStatsByDay(today)
+            neth.iecal.curbox.remotecontrol.EventLogger.log(
+                "USAGE_LOAD",
+                "period=" + period.start + ".." + period.endInclusive +
+                    " apps=" + appStats.size + " websites=" + websiteStats.size +
+                    " totalMs=" + appStats.sumOf { it.totalTime } +
+                    " todayRowsInDb=" + rawToday.size +
+                    " todayDbTotalMs=" + rawToday.sumOf { it.totalTime } +
+                    " ignored=" + ignoredPackages.size +
+                    " accessibilityOn=" + neth.iecal.curbox.utils.privileged.adb.AccessibilityServiceStatus.isAppBlockerServiceEnabled(getApplication())
+            )
+        } catch (_: Throwable) {
+        }
         preloadAppMetadata(appStats.map { it.packageName })
 
         val sublabel = when {

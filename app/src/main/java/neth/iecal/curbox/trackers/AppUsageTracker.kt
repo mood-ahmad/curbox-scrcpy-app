@@ -45,6 +45,26 @@ class AppUsageTracker {
     private var screenOn = true
     @Volatile private var trackingEnabled = true
 
+    private var eventsSeen = 0L
+    private var switches = 0L
+    private var rowsWritten = 0L
+    private var ignoredNoPkg = 0L
+    private var ignoredOwnOrSystem = 0L
+    private var ignoredScreenOff = 0L
+    private var warnedUninitialised = false
+
+    private fun diag(message: String) {
+        try {
+            neth.iecal.curbox.remotecontrol.EventLogger.log("USAGE_TRACKER", message)
+        } catch (_: Throwable) {
+        }
+    }
+
+    private fun summary(): String =
+        "events=" + eventsSeen + " switches=" + switches + " rowsWritten=" + rowsWritten +
+            " ignored(noPkg=" + ignoredNoPkg + ", own/system=" + ignoredOwnOrSystem +
+            ", screenOff=" + ignoredScreenOff + ") current=" + currentPackage
+
     fun setup(service: BaseBlockingService) {
         this.service = service
         this.ownPackage = service.packageName
@@ -52,28 +72,39 @@ class AppUsageTracker {
         val powerManager = service.getSystemService(Context.POWER_SERVICE) as PowerManager
         screenOn = powerManager.isInteractive
         registerScreenReceiver()
+        diag("setup done, screenOn=" + screenOn)
+
         scope.launch {
             service.dataStoreManager.settings.collect { settings ->
                 val enabled = settings.isAppUsageTrackingEnabled
                 trackingEnabled = enabled
+                diag("tracking enabled=" + enabled)
                 if (!enabled) mainHandler.post { discardCurrentSession() }
             }
         }
     }
 
     fun onEvent(event: AccessibilityEvent?) {
+        if (!::service.isInitialized || !::dao.isInitialized) {
+            if (!warnedUninitialised) {
+                warnedUninitialised = true
+                diag("onEvent before setup: usage tracking is NOT running")
+            }
+            return
+        }
         if (!trackingEnabled) return
         if (event == null || event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
-        if (!screenOn) return
+        if (!screenOn) { ignoredScreenOff++; return }
 
         val activePackage = try {
             service.rootInActiveWindow?.packageName?.toString()
         } catch (_: Exception) {
             null
         }
-        val foreground = activePackage ?: event.packageName?.toString() ?: return
+        eventsSeen++
+        val foreground = activePackage ?: event.packageName?.toString() ?: run { ignoredNoPkg++; return }
 
-        if (foreground.isEmpty() || foreground == ownPackage || foreground in IGNORED_PACKAGES) return
+        if (foreground.isEmpty() || foreground == ownPackage || foreground in IGNORED_PACKAGES) { ignoredOwnOrSystem++; return }
         if (foreground == currentPackage) return
 
         switchTo(foreground)
@@ -84,6 +115,8 @@ class AppUsageTracker {
         endCurrentSession()
 
         val nowElapsed = SystemClock.elapsedRealtime()
+        switches++
+        if (switches <= 5L || switches % 25L == 0L) diag("switch #" + switches + " -> " + packageName + " | " + summary())
         currentPackage = packageName
         sessionStartElapsed = nowElapsed
         sessionStartWall = System.currentTimeMillis()
@@ -144,6 +177,8 @@ class AppUsageTracker {
         val existing = dao.get(date, packageName)
         val hourly = parseHourly(existing?.hourlyUsage)
         hourly[hour] += durationMs
+        rowsWritten++
+        if (rowsWritten <= 3L || rowsWritten % 20L == 0L) diag("wrote " + durationMs + " ms to " + packageName + " date=" + date + " hour=" + hour + " | " + summary())
         dao.upsert(
             AppUsageEntity(
                 date = date,
