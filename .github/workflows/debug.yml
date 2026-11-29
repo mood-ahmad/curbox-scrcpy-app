@@ -1235,6 +1235,19 @@ jobs:
 
           echo "PASS: APK uploaded"
 
+          # Horus-named copies (same bytes, same signature).
+          VER="1.2.${GITHUB_RUN_NUMBER}"
+          SHORT="${GITHUB_SHA:0:8}"
+          cp "$APK_NAME" "horus-latest-debug.apk"
+          cp "$APK_NAME" "horus-${VER}-${SHORT}.apk"
+          gh release delete-asset "$TAG" "horus-latest-debug.apk" \
+            --repo "$GITHUB_REPOSITORY" --yes 2>/dev/null || true
+          gh release upload "$TAG" \
+            "horus-latest-debug.apk" "horus-${VER}-${SHORT}.apk" \
+            --repo "$GITHUB_REPOSITORY" --clobber
+
+          echo "PASS: Horus-named APK copies uploaded"
+
       - name: Build and upload diagnostic variants
         if: ${{ inputs.variants == 'true' }}
         continue-on-error: true
