@@ -39,8 +39,9 @@ internal class WarningConfigFormController(
         supportsOnEachOpen: Boolean
     ) {
         this.supportsOnEachOpen = supportsOnEachOpen
-        val isOnEachOpenEnabled = supportsOnEachOpen && config.isOnOpenConfig
-        binding.switchOnEachOpen.isVisible = supportsOnEachOpen
+        // Always on for app groups; the toggle is no longer shown.
+        val isOnEachOpenEnabled = supportsOnEachOpen
+        binding.switchOnEachOpen.isVisible = false
         binding.switchOnEachOpen.isChecked = isOnEachOpenEnabled
         binding.unlockChallengeDropdown.setAdapter(
             WarningUnlockOptionAdapter(fragment.requireContext(), warningChallengeOptions)
@@ -125,7 +126,9 @@ internal class WarningConfigFormController(
         updateProceedWindowInput(initialInputValue)
 
         binding.warningMsgEdit.setText(config.message.joinToString(", "))
-        binding.switchVibrateBrightness.isChecked = config.vibrateAndIncBrightness
+        // Always on; the toggle is no longer shown.
+        binding.switchVibrateBrightness.isVisible = false
+        binding.switchVibrateBrightness.isChecked = true
     }
 
     fun setupListeners(onSave: () -> Unit) {
