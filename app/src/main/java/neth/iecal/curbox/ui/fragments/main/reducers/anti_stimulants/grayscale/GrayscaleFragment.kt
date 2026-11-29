@@ -59,7 +59,7 @@ class GrayscaleFragment : Fragment() {
         }
 
         binding.btnHelp.setOnClickListener {
-            ViewUtils.showHelpPopup(it, "Reduce visual stimulation by turning your screen grayscale for specific apps.", "https://github.com/mood-ahmad/curbox-scrcpy-app#readme")
+            ViewUtils.showHelpPopup(it, "Reduce visual stimulation by turning your screen grayscale for specific apps.", "https://github.com/mood-ahmad/horus-app#readme")
         }
 
         binding.rvGrayscaleGroups.layoutManager = LinearLayoutManager(requireContext())

@@ -131,7 +131,7 @@ class AntiUninstallFragment : Fragment() {
             ViewUtils.showHelpPopup(
                 it,
                 getString(R.string.anti_uninstall_help_popup),
-                "https://github.com/mood-ahmad/curbox-scrcpy-app#readme"
+                "https://github.com/mood-ahmad/horus-app#readme"
             )
         }
 

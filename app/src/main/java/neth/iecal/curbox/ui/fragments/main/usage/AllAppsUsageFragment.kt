@@ -321,7 +321,7 @@ class AllAppsUsageFragment : Fragment() {
                             ViewUtils.showHelpPopup(
                                 binding.openMenu,
                                 getString(neth.iecal.curbox.R.string.hx_usage_intro),
-                                "https://github.com/mood-ahmad/curbox-scrcpy-app#readme"
+                                "https://github.com/mood-ahmad/horus-app#readme"
                             )
                             true
                         }
@@ -353,11 +353,11 @@ class AllAppsUsageFragment : Fragment() {
             binding.welcomeState.visibility = View.VISIBLE
             binding.welcomeAscii.text = getString(R.string.ascii_hello)
             binding.btnReadDocs.setOnClickListener {
-                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/mood-ahmad/curbox-scrcpy-app#readme")))
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/mood-ahmad/horus-app#readme")))
             }
 
             binding.btnStarRepo.setOnClickListener {
-                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/mood-ahmad/curbox-scrcpy-app")))
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/mood-ahmad/horus-app")))
             }
 
             binding.btnJoinDiscord.visibility = View.GONE

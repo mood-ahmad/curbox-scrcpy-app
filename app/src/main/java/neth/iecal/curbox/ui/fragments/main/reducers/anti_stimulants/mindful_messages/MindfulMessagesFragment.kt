@@ -68,7 +68,7 @@ class MindfulMessagesFragment : Fragment() {
 
         binding.toolbar.setOnMenuItemClickListener { item ->
             if (item.itemId == R.id.menu_help) {
-                val url = "https://github.com/mood-ahmad/curbox-scrcpy-app#readme"
+                val url = "https://github.com/mood-ahmad/horus-app#readme"
                 try {
                     val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
                     startActivity(intent)

@@ -127,7 +127,7 @@ jobs:
       # PREFLIGHT 1: Required secrets
       # ============================================================
 
-      - name: Verify required CurBox secrets
+      - name: Verify required Horus secrets
         shell: bash
         env:
           BINARIES_TOKEN: ${{ secrets.BINARIES_TOKEN }}
@@ -539,7 +539,7 @@ jobs:
       # Prepare original v0.4.1 runtime
       # ============================================================
 
-      - name: Prepare verified CurBox runtime assets
+      - name: Prepare verified Horus runtime assets
         shell: bash
         run: |
           set -euo pipefail
@@ -654,7 +654,7 @@ jobs:
           echo "PASS: runtime matches expected v0.4.1 binary sizes"
           echo "PASS: no recovered-baseline marker detected"
 
-      - name: Verify prepared CurBox runtime assets
+      - name: Verify prepared Horus runtime assets
         shell: bash
         run: |
           set -euo pipefail

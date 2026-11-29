@@ -45,7 +45,7 @@ class AutoDndFragment : Fragment() {
         }
 
         binding.btnHelp.setOnClickListener {
-            ViewUtils.showHelpPopup(it, getString(R.string.autodnd_help_popup), "https://github.com/mood-ahmad/curbox-scrcpy-app#readme")
+            ViewUtils.showHelpPopup(it, getString(R.string.autodnd_help_popup), "https://github.com/mood-ahmad/horus-app#readme")
         }
 
         binding.rvAutodndGroups.layoutManager = LinearLayoutManager(requireContext())
