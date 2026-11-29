@@ -145,6 +145,25 @@ class FragmentActivity : AppCompatActivity() {
             ).apply { addRule(android.widget.RelativeLayout.ALIGN_PARENT_TOP) }
         )
 
+        // Thin soft fade in the gap around the nav pill (under the pill).
+        val bottomFade = neth.iecal.curbox.ui.views.BottomFadeView(this)
+        run {
+            val main = findViewById<android.view.ViewGroup>(R.id.main)
+            val nav = findViewById<android.view.View>(R.id.bottom_nav)
+            main.addView(
+                bottomFade,
+                main.indexOfChild(nav),
+                android.widget.RelativeLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    bottomFade.heightFor((12 * resources.displayMetrics.density).toInt())
+                ).apply { addRule(android.widget.RelativeLayout.ALIGN_PARENT_BOTTOM) }
+            )
+            nav.viewTreeObserver.addOnPreDrawListener {
+                bottomFade.visibility = nav.visibility
+                true
+            }
+        }
+
         ViewCompat.setOnApplyWindowInsetsListener(
             findViewById(
                 R.id.main
@@ -197,6 +216,10 @@ class FragmentActivity : AppCompatActivity() {
                         systemBars.bottom
                     bottomNav.layoutParams = lp
                 }
+
+            bottomFade.setGap(
+                (12 * density).toInt() + systemBars.bottom
+            )
 
             // Content runs full height, under the floating bar: the bar's own
             // rounded shape is its only edge. Scrollers get bottom padding

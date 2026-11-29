@@ -188,3 +188,77 @@ object TopFade {
         return found
     }
 }
+
+/**
+ * Thin soft fade at the very bottom, in the gap around the floating nav pill.
+ * Content scrolling under the pill dissolves into the surface colour instead
+ * of showing through. It is short on purpose: opaque only below the pill, then
+ * a smooth run of [RAMP_DP] above the pill's bottom edge. It never reaches the
+ * cards above the pill.
+ */
+class BottomFadeView(context: Context) : View(context) {
+
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val density = resources.displayMetrics.density
+    private var gapPx = 0
+    private val surface = MaterialColors.getColor(
+        context,
+        com.google.android.material.R.attr.colorSurface,
+        Color.BLACK
+    )
+
+    init {
+        isClickable = false
+        isFocusable = false
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
+
+    /** [gap] = space between the pill's bottom edge and the screen bottom. */
+    fun setGap(gap: Int) {
+        gapPx = gap
+        val h = heightFor(gap)
+        val lp = layoutParams
+        if (lp != null && lp.height != h) {
+            lp.height = h
+            layoutParams = lp
+        }
+        rebuild()
+    }
+
+    fun heightFor(gap: Int): Int = gap + (RAMP_DP * density).toInt()
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        rebuild()
+    }
+
+    private fun rebuild() {
+        val h = height
+        if (h <= 0) return
+        val rgb = surface and 0x00FFFFFF
+        // Fully transparent at the top, easing in to solid at the pill's
+        // bottom edge, solid below it.
+        val solidStart = ((h - gapPx).toFloat() / h).coerceIn(0.05f, 1f)
+        val steps = 8
+        val colors = IntArray(steps + 2)
+        val stops = FloatArray(steps + 2)
+        for (k in 0..steps) {
+            val t = k / steps.toFloat()
+            val eased = t * t * (3f - 2f * t)
+            colors[k] = rgb or ((eased * 235f).toInt().coerceIn(0, 255) shl 24)
+            stops[k] = solidStart * t
+        }
+        colors[steps + 1] = rgb or (235 shl 24)
+        stops[steps + 1] = 1f
+        paint.shader = LinearGradient(0f, 0f, 0f, h.toFloat(), colors, stops, Shader.TileMode.CLAMP)
+        invalidate()
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
+    }
+
+    companion object {
+        const val RAMP_DP = 22
+    }
+}
