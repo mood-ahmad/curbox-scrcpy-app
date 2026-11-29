@@ -200,7 +200,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 android:gravity="center"
-                android:text="The permissions above are reviewed here. If notification permission is still required, Android will ask for it when you continue."
+                android:text="@string/hx_perm_review_note"
                 android:textColor="?attr/colorOnSurfaceVariant" />
 
             <com.google.android.material.button.MaterialButton

@@ -320,7 +320,7 @@ class AllAppsUsageFragment : Fragment() {
                         R.id.action_help -> {
                             ViewUtils.showHelpPopup(
                                 binding.openMenu,
-                                "Track your application usage statistics to understand your digital habits better.",
+                                getString(neth.iecal.curbox.R.string.hx_usage_intro),
                                 "https://github.com/mood-ahmad/curbox-scrcpy-app#readme"
                             )
                             true

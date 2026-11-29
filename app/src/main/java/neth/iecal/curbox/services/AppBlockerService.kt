@@ -754,8 +754,8 @@ class AppBlockerService : BaseBlockingService() {
             }
             val n = androidx.core.app.NotificationCompat.Builder(this, "horus_return")
                 .setSmallIcon(neth.iecal.curbox.R.drawable.icon)
-                .setContentTitle("Horus is ready")
-                .setContentText("Tap to return to Horus")
+                .setContentTitle(getString(neth.iecal.curbox.R.string.hx_return_title))
+                .setContentText(getString(neth.iecal.curbox.R.string.hx_return_text))
                 .setPriority(androidx.core.app.NotificationCompat.PRIORITY_HIGH)
                 .setAutoCancel(true)
                 .setContentIntent(pi)

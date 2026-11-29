@@ -90,4 +90,9 @@
     <string name="dax_087">Continue</string>
     <string name="dax_088">Horus can use it to prepare privileged access.</string>
     <string name="dax_089">Use it</string>
+    <string name="hx_group_name_required">Please enter a group name</string>
+    <string name="hx_return_title">Horus is ready</string>
+    <string name="hx_return_text">Tap to return to Horus</string>
+    <string name="hx_usage_intro">Track your application usage statistics to understand your digital habits better.</string>
+    <string name="hx_perm_review_note">The permissions above are reviewed here. If notification permission is still required, Android will ask for it when you continue.</string>
 </resources>
