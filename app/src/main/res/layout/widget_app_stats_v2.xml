@@ -12,6 +12,8 @@
         android:background="@drawable/widget_background">
 
         <TextView
+        android:layoutDirection="ltr"
+        android:textDirection="ltr"
             android:id="@+id/widget_ascii_art"
             android:layout_width="match_parent"
             android:layout_height="match_parent"

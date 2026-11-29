@@ -15,6 +15,7 @@
             android:layout_height="wrap_content">
 
             <HorizontalScrollView
+                android:layoutDirection="ltr"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:overScrollMode="never"
@@ -23,6 +24,8 @@
                 app:layout_constraintTop_toTopOf="parent">
 
                 <TextView
+        android:layoutDirection="ltr"
+        android:textDirection="ltr"
                     android:id="@+id/ascii_meditate"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"

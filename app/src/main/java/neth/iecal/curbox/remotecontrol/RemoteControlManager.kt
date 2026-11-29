@@ -1757,7 +1757,7 @@ object RemoteControlManager {
                         "generation=$generation; " +
                         "reason=${reason.label}; " +
                         "attempt=$attempt; " +
-                        "result=binder_unavailable
+                        "result=binder_unavailable"
                 )
 
                 return readiness
