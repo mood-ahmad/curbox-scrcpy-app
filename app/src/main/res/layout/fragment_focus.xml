@@ -31,8 +31,17 @@
             android:text="@string/default_focus_duration_value"
             android:textColor="?attr/colorOnSurface"
             android:textSize="150sp"
+            android:maxLines="1"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="48sp"
+            android:autoSizeMaxTextSize="150sp"
+            android:autoSizeStepGranularity="2sp"
             android:textStyle="bold"
             app:fontWeight="900"
+            app:layout_constrainedWidth="true"
+            app:layout_constraintEnd_toStartOf="@+id/tvSeconds"
+            app:layout_constraintHorizontal_bias="0"
+            app:layout_constraintHorizontal_chainStyle="packed"
             app:layout_constraintBottom_toTopOf="@+id/flRuler"
             app:layout_constraintStart_toStartOf="parent" />
 
@@ -43,6 +52,7 @@
             android:layout_marginTop="32dp"
             android:text="@string/label_mins"
             android:textSize="20sp"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@+id/tvMinutes"
             app:layout_constraintTop_toTopOf="@+id/tvMinutes" />
 
