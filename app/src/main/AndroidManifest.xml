@@ -21,7 +21,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 
-    <!-- Required for ScrcpyOverWebRTC and Direct ADB network access. -->
+    <!-- Required for Horus Eye and Direct ADB network access. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Required for monitoring Wi-Fi and network state changes. -->
