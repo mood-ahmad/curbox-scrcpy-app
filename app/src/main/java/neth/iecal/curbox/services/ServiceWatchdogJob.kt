@@ -118,7 +118,7 @@ class ServiceWatchdogJob : JobService() {
                 val notification: Notification = NotificationCompat.Builder(context, CHANNEL_ID)
                     .setContentTitle(context.getString(R.string.service_protection_down_title))
                     .setContentText(context.getString(R.string.service_protection_down_text))
-                    .setSmallIcon(R.drawable.icon)
+                    .setSmallIcon(R.drawable.ic_stat_horus)
                     .setContentIntent(pending)
                     .setAutoCancel(true)
                     .setOnlyAlertOnce(true)

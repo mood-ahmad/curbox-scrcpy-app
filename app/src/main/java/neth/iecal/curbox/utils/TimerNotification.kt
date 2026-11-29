@@ -34,7 +34,7 @@ class TimerNotification(
 
     private val notificationBuilder by lazy {
         NotificationCompat.Builder(context.applicationContext, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_dialog_info) // Swap for your actual app icon
+            .setSmallIcon(neth.iecal.curbox.R.drawable.ic_stat_horus)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setOngoing(true)
             .setOnlyAlertOnce(true)

@@ -740,7 +740,7 @@ class AppBlockerService : BaseBlockingService() {
                 )
             }
             val n = androidx.core.app.NotificationCompat.Builder(this, "horus_return")
-                .setSmallIcon(neth.iecal.curbox.R.drawable.icon)
+                .setSmallIcon(neth.iecal.curbox.R.drawable.ic_stat_horus)
                 .setContentTitle(getString(neth.iecal.curbox.R.string.hx_return_title))
                 .setContentText(getString(neth.iecal.curbox.R.string.hx_return_text))
                 .setPriority(androidx.core.app.NotificationCompat.PRIORITY_HIGH)
