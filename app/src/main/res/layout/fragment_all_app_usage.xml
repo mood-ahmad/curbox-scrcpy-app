@@ -178,11 +178,11 @@
         android:id="@+id/welcome_content"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center"
+        android:gravity="center_horizontal"
         android:orientation="vertical"
-        android:paddingHorizontal="40dp"
-        android:paddingTop="24dp"
-        android:paddingBottom="24dp">
+        android:paddingHorizontal="32dp"
+        android:paddingTop="40dp"
+        android:paddingBottom="140dp">
 
         <TextView
         android:layoutDirection="ltr"
@@ -190,7 +190,7 @@
             android:id="@+id/welcome_ascii"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:alpha="0.6"
+            android:alpha="0.9"
             android:breakStrategy="simple"
             android:ellipsize="none"
             android:fontFamily="monospace"
@@ -199,7 +199,7 @@
             android:lineSpacingMultiplier="0.85"
             android:singleLine="false"
             android:text="@string/ascii_hello"
-            android:textSize="4sp" />
+            android:textSize="5sp" />
 
         <TextView
             android:layout_width="match_parent"
@@ -209,7 +209,7 @@
             android:gravity="center"
             android:text="@string/usage_welcome_title"
             android:textColor="?attr/colorOnSurface"
-            android:textSize="48sp"
+            android:textSize="40sp"
             android:textStyle="bold" />
 
         <TextView

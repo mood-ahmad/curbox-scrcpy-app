@@ -465,13 +465,13 @@ class InfoFragment : Fragment() {
             .text =
             when {
                 connected ->
-                    "Connected. Direct ADB is ready."
+                    getString(neth.iecal.curbox.R.string.dax_064)
 
                 recoveryEnabled ->
-                    "Configured. Automatic recovery is enabled."
+                    getString(neth.iecal.curbox.R.string.dax_065)
 
                 else ->
-                    "Not configured. Tap to set up Direct Access."
+                    getString(neth.iecal.curbox.R.string.dax_066)
             }
     }
 

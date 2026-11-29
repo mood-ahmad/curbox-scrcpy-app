@@ -103,7 +103,7 @@ class DirectAccessSetupFragment : Fragment() {
                     binding
                         .statusText
                         .text =
-                        "Permission was not granted. Please try Direct ADB again."
+                        getString(neth.iecal.curbox.R.string.dax_067)
                 }
             }
         }
@@ -314,7 +314,7 @@ class DirectAccessSetupFragment : Fragment() {
             binding
                 .statusText
                 .text =
-                "Enable Horus in Accessibility settings, then return here."
+                getString(neth.iecal.curbox.R.string.dax_038)
 
             return
         }
@@ -375,7 +375,7 @@ class DirectAccessSetupFragment : Fragment() {
         binding
             .statusText
             .text =
-            "Restoring Direct Access…"
+            getString(neth.iecal.curbox.R.string.dax_027)
 
         currentOrchestrator.ensureConnected(
             createListener(
@@ -388,7 +388,7 @@ class DirectAccessSetupFragment : Fragment() {
                     binding
                         .statusText
                         .text =
-                        "The stored Direct ADB identity could not be restored. Start automatic pairing to repair it."
+                        getString(neth.iecal.curbox.R.string.dax_025)
                 }
             )
         )
@@ -426,12 +426,12 @@ class DirectAccessSetupFragment : Fragment() {
         binding
             .pairButton
             .text =
-            "Automatic pairing"
+            getString(neth.iecal.curbox.R.string.dax_018)
 
         binding
             .statusText
             .text =
-            "Preparing automatic pairing…"
+            getString(neth.iecal.curbox.R.string.dax_019)
 
         currentOrchestrator.startAutoPairing(
             createListener(
@@ -463,7 +463,7 @@ class DirectAccessSetupFragment : Fragment() {
                     binding
                         .statusText
                         .text =
-                        "Enable Wireless Debugging, then return to Horus and start automatic pairing again."
+                        getString(neth.iecal.curbox.R.string.dax_022)
 
                     updateWirelessDebuggingStatus()
 
@@ -518,12 +518,12 @@ class DirectAccessSetupFragment : Fragment() {
         binding
             .pairButton
             .text =
-            "Retry connection"
+            getString(neth.iecal.curbox.R.string.dax_017)
 
         binding
             .statusText
             .text =
-            "Horus is already paired. Retrying the Direct ADB connection…"
+            getString(neth.iecal.curbox.R.string.dax_023)
 
         currentOrchestrator.ensureConnected(
             createListener(
@@ -536,7 +536,7 @@ class DirectAccessSetupFragment : Fragment() {
                     binding
                         .statusText
                         .text =
-                        "The saved Direct ADB pairing could not be restored. Start automatic pairing to repair it."
+                        getString(neth.iecal.curbox.R.string.dax_024)
                 }
             )
         )
@@ -581,7 +581,7 @@ class DirectAccessSetupFragment : Fragment() {
             binding
                 .pairingCodeLayout
                 .error =
-                "Enter the 6-digit pairing code."
+                getString(neth.iecal.curbox.R.string.dax_028)
 
             return
         }
@@ -598,7 +598,7 @@ class DirectAccessSetupFragment : Fragment() {
         binding
             .statusText
             .text =
-            "Pairing manually…"
+            getString(neth.iecal.curbox.R.string.dax_029)
 
         currentOrchestrator.pairAndConnect(
             pairingCode =
@@ -634,7 +634,7 @@ class DirectAccessSetupFragment : Fragment() {
             binding
                 .statusText
                 .text =
-                "Privileged access is not available. Please use Direct ADB."
+                getString(neth.iecal.curbox.R.string.dax_068)
 
             return
         }
@@ -658,7 +658,7 @@ class DirectAccessSetupFragment : Fragment() {
         binding
             .statusText
             .text =
-            "Preparing Direct ADB access…"
+            getString(neth.iecal.curbox.R.string.dax_069)
 
         if (
             PermissionUtils
@@ -685,7 +685,7 @@ class DirectAccessSetupFragment : Fragment() {
                 .text =
                 buildErrorMessage(
                     prefix =
-                        "Horus could not request Direct ADB permission.",
+                        getString(neth.iecal.curbox.R.string.dax_070),
                     cause =
                         error.message
                 )
@@ -708,7 +708,7 @@ class DirectAccessSetupFragment : Fragment() {
         binding
             .statusText
             .text =
-            "Direct ADB connected. Applying Horus privileges…"
+            getString(neth.iecal.curbox.R.string.dax_031)
 
         PersistentPrivilegesManager.apply(
             context =
@@ -731,7 +731,7 @@ class DirectAccessSetupFragment : Fragment() {
                             if (result.success) {
                                 showPrivilegedAccessReady(
                                     message =
-                                        "Direct ADB access is ready."
+                                        getString(neth.iecal.curbox.R.string.dax_071)
                                 )
                             } else {
                                 privilegedAccessReady =
@@ -747,7 +747,7 @@ class DirectAccessSetupFragment : Fragment() {
                                     .text =
                                     buildErrorMessage(
                                         prefix =
-                                            "Direct ADB is available, but Horus could not apply persistent privileges.",
+                                            getString(neth.iecal.curbox.R.string.dax_072),
                                         cause =
                                             result.error
                                     )
@@ -776,7 +776,7 @@ class DirectAccessSetupFragment : Fragment() {
         binding
             .statusText
             .text =
-            "Direct ADB connected. Applying Horus privileges…"
+            getString(neth.iecal.curbox.R.string.dax_031)
 
         PersistentPrivilegesManager.apply(
             context =
@@ -810,7 +810,7 @@ class DirectAccessSetupFragment : Fragment() {
                                     .text =
                                     buildErrorMessage(
                                         prefix =
-                                            "Direct ADB connected, but Horus could not apply persistent privileges.",
+                                            getString(neth.iecal.curbox.R.string.dax_033),
                                         cause =
                                             result.error
                                     )
@@ -1007,7 +1007,7 @@ class DirectAccessSetupFragment : Fragment() {
         binding
             .pairButton
             .text =
-            "Retry connection"
+            getString(neth.iecal.curbox.R.string.dax_017)
 
         binding
             .openWirelessDebuggingButton
@@ -1024,7 +1024,7 @@ class DirectAccessSetupFragment : Fragment() {
             .text =
             buildErrorMessage(
                 prefix =
-                    "Horus paired successfully, but the Direct ADB connection is not ready yet. Retry the connection without pairing again.",
+                    getString(neth.iecal.curbox.R.string.dax_035),
                 cause =
                     cause?.message
             )
@@ -1075,7 +1075,7 @@ class DirectAccessSetupFragment : Fragment() {
             binding
                 .pairButton
                 .text =
-                "Start automatic pairing"
+                getString(neth.iecal.curbox.R.string.dax_008)
 
             binding
                 .openWirelessDebuggingButton
@@ -1090,7 +1090,7 @@ class DirectAccessSetupFragment : Fragment() {
             binding
                 .statusText
                 .text =
-                "Enable Horus in Accessibility settings. Automatic pairing will continue when you return."
+                getString(neth.iecal.curbox.R.string.dax_037)
 
             openAccessibilitySettings()
 
@@ -1113,7 +1113,7 @@ class DirectAccessSetupFragment : Fragment() {
             binding
                 .statusText
                 .text =
-                "Horus Accessibility is enabled, but the service did not become ready. Tap Start automatic pairing to retry."
+                getString(neth.iecal.curbox.R.string.dax_073)
 
             return
         }
@@ -1157,56 +1157,56 @@ class DirectAccessSetupFragment : Fragment() {
             .text =
             when (state) {
                 DirectAccessOrchestrator.State.IDLE ->
-                    "Direct Access is not connected yet."
+                    getString(neth.iecal.curbox.R.string.dax_074)
 
                 DirectAccessOrchestrator.State.INITIALIZING ->
-                    "Preparing Direct Access…"
+                    getString(neth.iecal.curbox.R.string.dax_039)
 
                 DirectAccessOrchestrator.State.ENABLING_WIRELESS_DEBUGGING ->
-                    "Enabling Wireless Debugging…"
+                    getString(neth.iecal.curbox.R.string.dax_040)
 
                 DirectAccessOrchestrator.State.WIRELESS_DEBUGGING_REQUIRED ->
-                    "Wireless Debugging requires your attention."
+                    getString(neth.iecal.curbox.R.string.dax_041)
 
                 DirectAccessOrchestrator.State.DISCOVERING ->
-                    "Looking for the Wireless ADB connection…"
+                    getString(neth.iecal.curbox.R.string.dax_042)
 
                 DirectAccessOrchestrator.State.PAIRING_REQUIRED ->
-                    "Pairing is required."
+                    getString(neth.iecal.curbox.R.string.dax_075)
 
                 DirectAccessOrchestrator.State.WAITING_FOR_ACCESSIBILITY ->
-                    "Preparing automatic pairing. Waiting for Accessibility to become ready."
+                    getString(neth.iecal.curbox.R.string.dax_044)
 
                 DirectAccessOrchestrator.State.WAITING_FOR_PAIRING_DIALOG ->
-                    "Accessibility is ready. Opening Android's Wireless Debugging setup…"
+                    getString(neth.iecal.curbox.R.string.dax_045)
 
                 DirectAccessOrchestrator.State.DISCOVERING_PAIRING ->
-                    "Pairing code captured. Waiting for the pairing service…"
+                    getString(neth.iecal.curbox.R.string.dax_047)
 
                 DirectAccessOrchestrator.State.PAIRING ->
-                    "Pairing Horus automatically…"
+                    getString(neth.iecal.curbox.R.string.dax_048)
 
                 DirectAccessOrchestrator.State.PAIRED ->
-                    "Horus is paired. Preparing the Direct ADB connection…"
+                    getString(neth.iecal.curbox.R.string.dax_049)
 
                 DirectAccessOrchestrator.State.DISCOVERING_CONNECTION ->
-                    "Horus is paired. Looking for the Direct ADB connection…"
+                    getString(neth.iecal.curbox.R.string.dax_050)
 
                 DirectAccessOrchestrator.State.CONNECTING ->
-                    "Horus is paired. Connecting to Direct ADB…"
+                    getString(neth.iecal.curbox.R.string.dax_051)
 
                 DirectAccessOrchestrator.State.CONNECTED ->
-                    "Direct ADB connected."
+                    getString(neth.iecal.curbox.R.string.dax_052)
 
                 DirectAccessOrchestrator.State.ERROR ->
-                    "Direct Access operation failed."
+                    getString(neth.iecal.curbox.R.string.dax_053)
             }
     }
 
     private fun showConnectedState() {
         showPrivilegedAccessReady(
             message =
-                "Direct Access is ready."
+                getString(neth.iecal.curbox.R.string.dax_032)
         )
 
         binding
@@ -1297,7 +1297,7 @@ class DirectAccessSetupFragment : Fragment() {
         binding
             .pairButton
             .text =
-            "Start automatic pairing"
+            getString(neth.iecal.curbox.R.string.dax_008)
 
         binding
             .continueButton
@@ -1307,7 +1307,7 @@ class DirectAccessSetupFragment : Fragment() {
         binding
             .statusText
             .text =
-            "Set up Direct ADB to prepare privileged access."
+            getString(neth.iecal.curbox.R.string.dax_076)
 
         updateWirelessDebuggingStatus()
         updateShizukuState()
@@ -1345,7 +1345,7 @@ class DirectAccessSetupFragment : Fragment() {
         binding
             .pairButton
             .text =
-            "Pair manually"
+            getString(neth.iecal.curbox.R.string.dax_012)
 
         binding
             .openWirelessDebuggingButton
@@ -1362,7 +1362,7 @@ class DirectAccessSetupFragment : Fragment() {
             .text =
             buildErrorMessage(
                 prefix =
-                    "Automatic pairing could not complete. Manual pairing is available as a fallback.",
+                    getString(neth.iecal.curbox.R.string.dax_055),
                 cause =
                     cause?.message
             )
@@ -1474,9 +1474,9 @@ class DirectAccessSetupFragment : Fragment() {
             .wirelessDebuggingStatus
             .text =
             if (enabled) {
-                "Wireless Debugging is enabled."
+                getString(neth.iecal.curbox.R.string.dax_078)
             } else {
-                "Wireless Debugging is disabled."
+                getString(neth.iecal.curbox.R.string.dax_079)
             }
     }
 
@@ -1509,18 +1509,18 @@ class DirectAccessSetupFragment : Fragment() {
             .shizukuStatus
             .text =
             if (permissionGranted) {
-                "Direct ADB is available and Horus has permission."
+                getString(neth.iecal.curbox.R.string.dax_080)
             } else {
-                "Direct ADB is available. Horus permission is required."
+                getString(neth.iecal.curbox.R.string.dax_081)
             }
 
         currentBinding
             .shizukuButton
             .text =
             if (permissionGranted) {
-                "Use Direct ADB"
+                getString(neth.iecal.curbox.R.string.dax_082)
             } else {
-                "Allow Direct ADB access"
+                getString(neth.iecal.curbox.R.string.dax_083)
             }
 
         currentBinding

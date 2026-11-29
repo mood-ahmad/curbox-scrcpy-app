@@ -152,7 +152,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Direct Access"
+                    android:text="@string/dax_000"
                     style="@style/TextAppearance.Material3.TitleMedium" />
 
                 <TextView
@@ -160,7 +160,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Manage automatic pairing, privileged access, connection and recovery."
+                    android:text="@string/dax_015"
                     android:textColor="?attr/colorOnSurfaceVariant"
                     style="@style/TextAppearance.Material3.BodyMedium" />
 
@@ -175,7 +175,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Manage Direct Access"
+                        android:text="@string/dax_016"
                         android:textColor="?attr/colorPrimary"
                         style="@style/TextAppearance.Material3.LabelLarge" />
 

@@ -18,7 +18,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Direct Access"
+            android:text="@string/dax_000"
             android:textAppearance="@style/TextAppearance.Material3.HeadlineMedium"
             android:textStyle="bold" />
 
@@ -26,7 +26,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Manage Horus Direct ADB, automatic pairing, connection recovery, and repair."
+            android:text="@string/dax_001"
             android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
             android:textColor="?attr/colorOnSurfaceVariant" />
 
@@ -55,7 +55,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Direct Access status"
+                    android:text="@string/dax_002"
                     android:textAppearance="@style/TextAppearance.Material3.TitleMedium" />
 
                 <TextView
@@ -63,7 +63,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Checking…"
+                    android:text="@string/dax_003"
                     android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
                     android:textColor="?attr/colorPrimary" />
 
@@ -72,7 +72,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Wireless Debugging: Checking…"
+                    android:text="@string/dax_004"
                     android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                     android:textColor="?attr/colorOnSurfaceVariant" />
 
@@ -81,7 +81,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="Automatic recovery: Checking…"
+                    android:text="@string/dax_005"
                     android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                     android:textColor="?attr/colorOnSurfaceVariant" />
 
@@ -107,14 +107,14 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Automatic setup"
+                    android:text="@string/dax_006"
                     android:textAppearance="@style/TextAppearance.Material3.TitleMedium" />
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Horus can watch Android's Wireless Debugging pairing window, capture the temporary pairing code, discover the pairing service, and complete pairing automatically."
+                    android:text="@string/dax_007"
                     android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                     android:textColor="?attr/colorOnSurfaceVariant" />
 
@@ -123,7 +123,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
                     android:layout_marginTop="20dp"
-                    android:text="Start automatic pairing"
+                    android:text="@string/dax_008"
                     app:cornerRadius="16dp" />
 
                 <com.google.android.material.button.MaterialButton
@@ -132,7 +132,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
                     android:layout_marginTop="12dp"
-                    android:text="Open Wireless Debugging"
+                    android:text="@string/dax_009"
                     app:cornerRadius="16dp" />
 
             </LinearLayout>
@@ -152,7 +152,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="No Direct Access operation is running."
+            android:text="@string/dax_010"
             android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
 
         <com.google.android.material.button.MaterialButton
@@ -161,7 +161,7 @@
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:layout_marginTop="20dp"
-            android:text="Reconnect"
+            android:text="@string/dax_011"
             app:cornerRadius="16dp" />
 
         <com.google.android.material.textfield.TextInputLayout
@@ -190,7 +190,7 @@
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:layout_marginTop="12dp"
-            android:text="Pair manually"
+            android:text="@string/dax_012"
             android:visibility="gone"
             app:cornerRadius="16dp" />
 
@@ -204,7 +204,7 @@
             android:focusable="true"
             android:gravity="center"
             android:padding="12dp"
-            android:text="Having trouble? Use manual pairing"
+            android:text="@string/dax_013"
             android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
             android:textColor="?attr/colorPrimary" />
 
@@ -214,7 +214,7 @@
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:layout_marginTop="24dp"
-            android:text="Disconnect"
+            android:text="@string/dax_014"
             app:cornerRadius="16dp" />
 
 
