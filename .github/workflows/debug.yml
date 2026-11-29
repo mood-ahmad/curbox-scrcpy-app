@@ -437,7 +437,7 @@ jobs:
           path: /tmp/curbox-cache
           key: curbox-runtime-v041-cloudflared-android-2026.10.5-v2
 
-      - name: Download pinned Scrcpy runtime and signing key
+      - name: Download pinned Horus Eye runtime and signing key
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.BINARIES_TOKEN }}
@@ -453,14 +453,14 @@ jobs:
           mkdir -p "$SCRCPY_CACHE"
 
           if [ ! -s "$SCRCPY_ZIP" ]; then
-            echo "Downloading pinned Scrcpy runtime..."
+            echo "Downloading pinned Horus Eye runtime..."
 
             gh release download "$SCRCPY_RELEASE_TAG" \
               --repo "$BINARIES_REPOSITORY" \
               --pattern "cloudphone-binaries-v041.zip" \
               --dir "$SCRCPY_CACHE"
           else
-            echo "Using cached Scrcpy runtime."
+            echo "Using cached Horus Eye runtime."
           fi
 
           if [ ! -s "$KEYSTORE" ]; then
@@ -1270,7 +1270,7 @@ jobs:
             echo "- Gmail UNSEEN search"
             echo "- Gmail SMTP DNS/TLS"
             echo "- Gmail SMTP authentication"
-            echo "- Original ScrcpyOverWebRTC v0.4.1 runtime"
+            echo "- Horus Eye v0.4.1 runtime"
             echo "- Android cloudflared identity and SHA-256"
             echo "- Runtime presence inside APK"
             echo "- APK ZIP integrity"
