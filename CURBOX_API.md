@@ -1,6 +1,6 @@
-# Curbox API
+# Horus API
 
-Curbox exposes an API that lets other apps control it, much like Shizuku does: your app binds to a
+Horus exposes an API that lets other apps control it, much like Shizuku does: your app binds to a
 service, the user approves your app once, and after that you can run commands and read state. Access
 is per app and revocable, so the user stays in control.
 
@@ -13,8 +13,8 @@ of this repo; read its `MainActivity.kt` alongside this doc.
 
 - **Transport:** an exported AIDL bound service (`ICurboxApi`).
 - **Identity:** the calling app's verified UID, resolved to its package. No tokens.
-- **Permission:** the user approves your app from a dialog Curbox shows. They can remove access any
-  time under **Reducers → Curbox API → Connected apps**, or turn the whole API off with one switch.
+- **Permission:** the user approves your app from a dialog Horus shows. They can remove access any
+  time under **Reducers → Horus API → Connected apps**, or turn the whole API off with one switch.
 - **API version:** `2` (call `apiVersion()` to check).
 
 ---
@@ -50,7 +50,7 @@ android {
 
 ## 2. Declare package visibility
 
-On Android 11 (API 30) and above you must declare that you talk to Curbox, or you will not be able
+On Android 11 (API 30) and above you must declare that you talk to Horus, or you will not be able
 to see or bind the service. Add this to your `AndroidManifest.xml`:
 
 ```xml
@@ -73,7 +73,7 @@ to see or bind the service. Add this to your `AndroidManifest.xml`:
 | Bind the service | `neth.iecal.curbox.api.BIND` |
 | Ask the user for permission | `neth.iecal.curbox.api.REQUEST_PERMISSION` |
 
-> **Find Curbox by action, not by a hardcoded package.** Debug builds of Curbox use the application
+> **Find Horus by action, not by a hardcoded package.** Debug builds of Horus use the application
 > id `neth.iecal.curbox.debug`, release builds use `neth.iecal.curbox`. Resolve the package at
 > runtime with `PackageManager.resolveService(Intent(BIND_ACTION), 0)` and reuse that package name
 > for both binding and the permission request.
@@ -96,7 +96,7 @@ private val connection = object : ServiceConnection {
 
 fun connect() {
     val resolved = packageManager.resolveService(Intent("neth.iecal.curbox.api.BIND"), 0)
-        ?: return // Curbox not installed
+        ?: return // Horus not installed
     val curboxPackage = resolved.serviceInfo.packageName
     val intent = Intent("neth.iecal.curbox.api.BIND").setPackage(curboxPackage)
     bindService(intent, connection, Context.BIND_AUTO_CREATE)
@@ -106,7 +106,7 @@ fun connect() {
 ## 4. Request permission
 
 A binder cannot show UI, so the permission request goes through an activity instead. Launch it
-**for result** so Curbox can read your package reliably:
+**for result** so Horus can read your package reliably:
 
 ```kotlin
 private val permissionLauncher =
@@ -124,7 +124,7 @@ The user sees a dialog naming your app and finishes with Allow or Deny. You can 
 state any time with `api.isGranted` (false when the user has not allowed you, has removed you, or
 has turned the whole API off).
 
-> Binder calls run on a pool thread and may block briefly while Curbox writes its settings. Call
+> Binder calls run on a pool thread and may block briefly while Horus writes its settings. Call
 > `execute`, `query` and `list` off your main thread.
 
 ---
@@ -213,8 +213,8 @@ api?.query("FOCUS_ACTIVE")                         // confirm: {"active":"true",
 
 ## Notes
 
-- **Effects vs writes.** Commands always write Curbox's settings, but a visible effect (focus mode
-  actually blocking, DND flipping) only happens while Curbox's accessibility services are enabled.
+- **Effects vs writes.** Commands always write Horus's settings, but a visible effect (focus mode
+  actually blocking, DND flipping) only happens while Horus's accessibility services are enabled.
 - **Permission is per package.** If your app uses a shared UID, any package in that UID that the
   user allowed grants the whole UID.
 - **Be ready for `DENIED`/`null`.** The user can remove your app or switch the API off at any moment.
