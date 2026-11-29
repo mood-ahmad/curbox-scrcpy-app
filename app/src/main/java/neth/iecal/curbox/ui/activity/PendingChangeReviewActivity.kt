@@ -96,7 +96,7 @@ class PendingChangeReviewActivity : AppCompatActivity() {
             .setPositiveButton(R.string.change_delay_review_keep) { _, _ -> finish() }
             .setNegativeButton(R.string.change_delay_review_undo) { _, _ -> undoChange() }
             .setOnCancelListener { finish() }
-            .show()
+            .show().also { neth.iecal.curbox.utils.GlassDialog.apply(it) }
     }
 
     private fun undoChange() {

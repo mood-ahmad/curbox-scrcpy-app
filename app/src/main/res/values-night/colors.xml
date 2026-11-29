@@ -159,4 +159,7 @@
     <color name="ios_thumb_white">#FFFFFF</color>
     <color name="widget_glass_fill">#FF16161C</color>
     <color name="widget_stats_fill">#B8202024</color>
+    <color name="glass_dialog_fill">#F0141418</color>
+    <color name="glass_dialog_stroke">#33FFFFFF</color>
+    <color name="glass_button_fill">#33FFFFFF</color>
 </resources>

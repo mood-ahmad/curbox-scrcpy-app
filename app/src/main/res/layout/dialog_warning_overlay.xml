@@ -146,7 +146,7 @@
 
     <Button
         android:id="@+id/btn_proceed"
-        style="@style/Widget.Material3.Button.OutlinedButton"
+        style="@style/Widget.Curbox.Button.Glass"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="8dp"
@@ -156,11 +156,12 @@
 
     <Button
         android:id="@+id/btn_cancel"
+        style="@style/Widget.Curbox.Button.Glass"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="8dp"
         android:layout_marginBottom="16dp"
         android:text="@string/cancel"
-        android:textAllCaps="true" />
+        android:textAllCaps="false" />
 
 </LinearLayout>

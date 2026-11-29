@@ -50,7 +50,7 @@ class ApiPermissionActivity : AppCompatActivity() {
                 setResult(Activity.RESULT_CANCELED)
                 finish()
             }
-            .show()
+            .show().also { neth.iecal.curbox.utils.GlassDialog.apply(it) }
     }
 
     /** callingPackage is reliable when launched for result; referrer is the fallback. */
