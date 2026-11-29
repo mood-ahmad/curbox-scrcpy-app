@@ -289,7 +289,7 @@ class AdbPairingManager(
             if (attempt < 3) {
                 Thread {
                     try {
-                        Thread.sleep(6_000L)
+                        Thread.sleep(4_000L)
                     } catch (_: InterruptedException) {
                         return@Thread
                     }

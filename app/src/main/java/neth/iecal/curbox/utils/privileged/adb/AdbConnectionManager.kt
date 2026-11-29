@@ -170,6 +170,8 @@ class AdbConnectionManager(
 
         private val endpointSeen =
             java.util.concurrent.atomic.AtomicBoolean(false)
+        private val failedEndpoints = mutableSetOf<String>()
+        private var connectFailures = 0
 
         private fun discoverConnectionEndpoint() {
             discoverAttempt(0)
@@ -194,7 +196,7 @@ class AdbConnectionManager(
             if (attempt < 3) {
                 Thread {
                     try {
-                        Thread.sleep(6_000L)
+                        Thread.sleep(4_000L)
                     } catch (_: InterruptedException) {
                         return@Thread
                     }
@@ -210,7 +212,8 @@ class AdbConnectionManager(
             }
 
             discoveryManager.discoverConnection(
-                object :
+                exclude = failedEndpoints.toSet(),
+                listener = object :
                     AdbDiscoveryManager.Listener {
 
                     override fun onEndpointFound(
@@ -271,13 +274,26 @@ class AdbConnectionManager(
                 }
 
                 if (result.isFailure) {
+                    NavLog.log(
+                        appContext,
+                        "reconnect: " + endpoint.host + ":" + endpoint.port + " failed: " +
+                            (result.exceptionOrNull()?.javaClass?.simpleName ?: "?") + " " +
+                            (result.exceptionOrNull()?.message ?: "")
+                    )
+                    failedEndpoints.add(endpoint.host + ":" + endpoint.port)
+                    connectFailures++
+                    if (connectFailures < 3) {
+                        Thread.sleep(400L)
+                        endpointSeen.set(false)
+                        discoverAttempt(0)
+                        return@Thread
+                    }
                     finishWithError(
                         result.exceptionOrNull()
                             ?: IllegalStateException(
                                 "Direct ADB connection failed."
                             )
                     )
-
                     return@Thread
                 }
 

@@ -35,6 +35,9 @@ class AdbAutoPairingCoordinator(
 
     companion object {
 
+        private const val CONNECT_ROUNDS = 4
+        private const val CONNECT_BUDGET_MS = 40_000L
+        private const val CONNECT_ATTEMPT_MS = 12_000L
         private const val ACCESSIBILITY_ACK_TIMEOUT_MS =
             5_000L
     }
@@ -762,19 +765,30 @@ class AdbAutoPairingCoordinator(
             Stage.PAIRED
         )
 
-        discoverConnectionEndpoint(
-            sessionId
+        NavLog.log(appContext, "coordinator: paired, starting connect rounds")
+
+        connectRound(
+            sessionId = sessionId,
+            round = 1,
+            failed = mutableSetOf(),
+            startedAt = System.currentTimeMillis()
         )
     }
 
-    private fun discoverConnectionEndpoint(
-        sessionId: String
+    /**
+     * One discovery + connect attempt after pairing. A failed connect does
+     * not end the flow: the endpoint that failed is excluded and discovery
+     * runs again, so a stale or not-yet-open port cannot send the user to
+     * "Retry" on the first miss. Gives up after [CONNECT_ROUNDS] rounds or
+     * [CONNECT_BUDGET_MS], whichever comes first.
+     */
+    private fun connectRound(
+        sessionId: String,
+        round: Int,
+        failed: MutableSet<String>,
+        startedAt: Long
     ) {
-        if (
-            !isCurrentSession(
-                sessionId
-            )
-        ) {
+        if (!isCurrentSession(sessionId)) {
             return
         }
 
@@ -782,53 +796,104 @@ class AdbAutoPairingCoordinator(
             Stage.DISCOVERING_CONNECTION
         )
 
-        discoveryManager.discoverConnection(
-            object :
-                AdbDiscoveryManager.Listener {
-
-                override fun onEndpointFound(
-                    endpoint:
-                        AdbDiscoveryManager.Endpoint
-                ) {
-                    if (
-                        !isCurrentSession(
-                            sessionId
-                        )
-                    ) {
-                        return
-                    }
-
-                    connect(
-                        sessionId =
-                            sessionId,
-                        endpoint =
-                            endpoint
-                    )
-                }
-
-                override fun onError(
-                    error: Throwable
-                ) {
-                    if (
-                        !isCurrentSession(
-                            sessionId
-                        )
-                    ) {
-                        return
-                    }
-
-                    fail(
-                        error
-                    )
-                }
-            }
+        NavLog.log(
+            appContext,
+            "connect round " + round + ": discovering (excluded=" + failed + ")"
         )
+
+        val roundStart = System.currentTimeMillis()
+
+        discoveryManager.discoverConnection(
+            exclude = failed.toSet(),
+            listener =
+                object :
+                    AdbDiscoveryManager.Listener {
+
+                    override fun onEndpointFound(
+                        endpoint:
+                            AdbDiscoveryManager.Endpoint
+                    ) {
+                        if (!isCurrentSession(sessionId)) {
+                            return
+                        }
+
+                        NavLog.log(
+                            appContext,
+                            "connect round " + round + ": endpoint " +
+                                endpoint.serviceName + " " + endpoint.host + ":" + endpoint.port +
+                                " found after " + (System.currentTimeMillis() - roundStart) + " ms"
+                        )
+
+                        connect(
+                            sessionId = sessionId,
+                            endpoint = endpoint,
+                            round = round,
+                            failed = failed,
+                            startedAt = startedAt
+                        )
+                    }
+
+                    override fun onError(
+                        error: Throwable
+                    ) {
+                        if (!isCurrentSession(sessionId)) {
+                            return
+                        }
+
+                        NavLog.log(
+                            appContext,
+                            "connect round " + round + ": discovery error after " +
+                                (System.currentTimeMillis() - roundStart) + " ms: " +
+                                error.javaClass.simpleName + " " + (error.message ?: "")
+                        )
+
+                        retryOrFail(
+                            sessionId, round, failed, startedAt, error
+                        )
+                    }
+                }
+        )
+    }
+
+    private fun retryOrFail(
+        sessionId: String,
+        round: Int,
+        failed: MutableSet<String>,
+        startedAt: Long,
+        error: Throwable
+    ) {
+        val elapsed = System.currentTimeMillis() - startedAt
+
+        if (round < CONNECT_ROUNDS && elapsed < CONNECT_BUDGET_MS) {
+            Thread {
+                try {
+                    Thread.sleep(400L)
+                } catch (_: InterruptedException) {
+                    return@Thread
+                }
+
+                connectRound(sessionId, round + 1, failed, startedAt)
+            }.start()
+
+            return
+        }
+
+        NavLog.log(
+            appContext,
+            "connect: giving up after " + round + " rounds, " + elapsed + " ms: " +
+                error.javaClass.simpleName + " " + (error.message ?: "")
+        )
+
+        fail(error)
     }
 
     private fun connect(
         sessionId: String,
         endpoint:
-            AdbDiscoveryManager.Endpoint
+            AdbDiscoveryManager.Endpoint,
+        round: Int,
+        failed: MutableSet<String>,
+        startedAt: Long
     ) {
         if (
             !isCurrentSession(
@@ -846,60 +911,78 @@ class AdbAutoPairingCoordinator(
 
         Thread(
             {
-                // The connect port can need a moment right after pairing.
-                // Retry a few times before reporting a failure.
-                var result =
-                    AdbChannelManager.connect(
-                        host =
-                            endpoint.host,
-                        port =
-                            endpoint.port
-                    )
+                val connectStart = System.currentTimeMillis()
+                val holder =
+                    java.util.concurrent.atomic.AtomicReference<Result<Unit>?>(null)
 
-                var attempt = 1
-                while (
-                    result.isFailure &&
-                    attempt < 3 &&
-                    isCurrentSession(sessionId)
-                ) {
-                    NavLog.log(
-                        appContext,
-                        "post-pair connect attempt $attempt failed: " +
-                            result.exceptionOrNull()
-                    )
-                    try {
-                        Thread.sleep(1500L)
-                    } catch (_: InterruptedException) {
-                        break
-                    }
-                    attempt++
-                    result =
+                val worker = Thread {
+                    holder.set(
                         AdbChannelManager.connect(
                             host =
                                 endpoint.host,
                             port =
                                 endpoint.port
                         )
+                    )
                 }
+
+                worker.start()
+
+                try {
+                    worker.join(CONNECT_ATTEMPT_MS)
+                } catch (_: InterruptedException) {
+                }
+
+                val result: Result<Unit> =
+                    holder.get()
+                        ?: Result.failure(
+                            IllegalStateException(
+                                "ADB connect to " + endpoint.host + ":" + endpoint.port +
+                                    " did not answer within " + CONNECT_ATTEMPT_MS + " ms."
+                            )
+                        )
 
                 if (
                     !isCurrentSession(
                         sessionId
                     )
                 ) {
+                    NavLog.log(
+                        appContext,
+                        "connect round " + round + ": session ended before result; channel connected=" +
+                            AdbChannelManager.isConnected()
+                    )
                     return@Thread
                 }
 
                 if (result.isFailure) {
-                    fail(
+                    val err =
                         result.exceptionOrNull()
                             ?: IllegalStateException(
                                 "Direct ADB connection failed after automatic pairing."
                             )
+
+                    NavLog.log(
+                        appContext,
+                        "connect round " + round + ": " + endpoint.host + ":" + endpoint.port +
+                            " failed after " + (System.currentTimeMillis() - connectStart) + " ms: " +
+                            err.javaClass.simpleName + " " + (err.message ?: "") +
+                            (err.cause?.let { " / cause " + it.javaClass.simpleName + " " + (it.message ?: "") } ?: "")
                     )
+
+                    failed.add(endpoint.host + ":" + endpoint.port)
+
+                    retryOrFail(sessionId, round, failed, startedAt, err)
 
                     return@Thread
                 }
+
+                NavLog.log(
+                    appContext,
+                    "connect round " + round + ": connected in " +
+                        (System.currentTimeMillis() - connectStart) + " ms (total " +
+                        (System.currentTimeMillis() - startedAt) + " ms)"
+                )
 
                 finishConnected(
                     sessionId

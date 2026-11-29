@@ -50,6 +50,9 @@ class AdbDiscoveryManager(
         private const val DISCOVERY_TIMEOUT_MS =
             25_000L
 
+        private const val CONNECT_DISCOVERY_TIMEOUT_MS =
+            14_000L
+
         private const val ADB_STLS_COMMAND = 0x534c5453
         private const val ADB_CNXN_COMMAND = 0x4e584e43
     }
@@ -115,13 +118,13 @@ class AdbDiscoveryManager(
     }
 
     fun discoverConnection(
-        listener: Listener
+        listener: Listener,
+        exclude: Set<String> = emptySet()
     ) {
         startDiscovery(
-            serviceType =
-                SERVICE_TYPE_TLS_CONNECT,
-            listener =
-                listener
+            serviceType = SERVICE_TYPE_TLS_CONNECT,
+            listener = listener,
+            exclude = exclude
         )
     }
 
@@ -145,16 +148,18 @@ class AdbDiscoveryManager(
      */
     private fun startDiscovery(
         serviceType: String,
-        listener: Listener
+        listener: Listener,
+        exclude: Set<String> = emptySet()
     ) {
         stop()
 
         val session =
             DiscoverySession(
-                serviceType =
-                    serviceType,
-                listener =
-                    listener
+                serviceType = serviceType,
+                listener = listener,
+                excludedPorts = exclude.mapNotNull {
+                    it.substringAfterLast(':').toIntOrNull()
+                }.toSet()
             )
 
         synchronized(lock) {
@@ -167,7 +172,8 @@ class AdbDiscoveryManager(
 
     private inner class DiscoverySession(
         private val serviceType: String,
-        private val listener: Listener
+        private val listener: Listener,
+        private val excludedPorts: Set<Int> = emptySet()
     ) {
 
         private val finished =
@@ -446,9 +452,13 @@ class AdbDiscoveryManager(
                                 return
                             }
 
+                            if (port in excludedPorts) {
+                                NavLog.log(appContext, "mDNS: skipping port " + port + " that already failed")
+                                releaseResolverAndContinue()
+                                return
+                            }
                             val hostAddress =
                                 host.hostAddress
-
                             if (
                                 hostAddress.isNullOrBlank()
                             ) {
@@ -605,7 +615,7 @@ class AdbDiscoveryManager(
                         // another source wins, or the budget is spent.
                         val loopStart = System.currentTimeMillis()
                         var pass = 0
-                        while (!finished.get() && System.currentTimeMillis() - loopStart < 22_000L) {
+                        while (!finished.get() && System.currentTimeMillis() - loopStart < 13_000L) {
                         pass++
                         if (pass > 1) {
                             NavLog.log(appContext, "ADB connect fallback: pass " + pass + " after " + (System.currentTimeMillis() - loopStart) + " ms")
@@ -618,9 +628,9 @@ class AdbDiscoveryManager(
                         var fromProp = readTlsPortProperty()
                         val hintPort = AdbConnectHint.port()
                         if (hintPort != null || fromProp != null) {
-                            val pollUntil = System.currentTimeMillis() + (if (pass == 1) 2_000L else 600L)
+                            val pollUntil = System.currentTimeMillis() + (if (pass == 1) 1_500L else 400L)
                             while (!finished.get()) {
-                                val candidates = listOfNotNull(AdbConnectHint.port(), fromProp).distinct()
+                                val candidates = listOfNotNull(AdbConnectHint.port(), fromProp).distinct().filter { it !in excludedPorts }
                                 var hit: Int? = null
                                 for (c in candidates) {
                                     if (isAdbTlsPort(c)) { hit = c; break }
@@ -631,13 +641,13 @@ class AdbDiscoveryManager(
                                     return@Thread
                                 }
                                 if (System.currentTimeMillis() >= pollUntil) break
-                                Thread.sleep(200)
+                                Thread.sleep(100)
                                 fromProp = readTlsPortProperty() ?: fromProp
                             }
                         }
                         if (fromProp != null) {
                             NavLog.log(appContext, "ADB connect fallback: service.adb.tls.port=" + fromProp)
-                            if (!finished.get() && isAdbTlsPort(fromProp)) {
+                            if (!finished.get() && fromProp !in excludedPorts && isAdbTlsPort(fromProp)) {
                                 NavLog.log(appContext, "ADB connect fallback: property port answers ADB TLS")
                                 finishWithAddress("local-property", "127.0.0.1", fromProp)
                                 return@Thread
@@ -655,7 +665,7 @@ class AdbDiscoveryManager(
                             for (port in listening) {
                                 if (finished.get()) return@Thread
                                 if (System.currentTimeMillis() > procDeadline) break
-                                if (isAdbTlsPort(port)) {
+                                if (port !in excludedPorts && isAdbTlsPort(port)) {
                                     NavLog.log(appContext, "ADB connect fallback: /proc/net port " + port + " answers ADB TLS after " + (System.currentTimeMillis() - startedAt) + " ms")
                                     finishWithAddress("local-proc", "127.0.0.1", port)
                                     return@Thread
@@ -676,6 +686,7 @@ class AdbDiscoveryManager(
                                 if (finished.get() || found.get() != 0) break
                                 pool.execute {
                                     if (finished.get() || found.get() != 0) return@execute
+                                    if (port in excludedPorts) return@execute
                                     if (!isPortOpen(port)) return@execute
                                     synchronized(this) { openCount++ }
                                     if (isAdbTlsPort(port) && found.compareAndSet(0, port)) {
@@ -700,7 +711,7 @@ class AdbDiscoveryManager(
                         pool.shutdownNow()
                         if (found.get() == 0 && !finished.get()) {
                             NavLog.log(appContext, "ADB connect fallback: no ADB TLS port on loopback (open ports=" + openCount + ")")
-                            Thread.sleep(800)
+                            Thread.sleep(250)
                         }
                         if (found.get() != 0) return@Thread
                         }
@@ -867,7 +878,7 @@ class AdbDiscoveryManager(
 
             mainHandler.postDelayed(
                 timeout,
-                DISCOVERY_TIMEOUT_MS
+                (if (serviceType == SERVICE_TYPE_TLS_CONNECT) CONNECT_DISCOVERY_TIMEOUT_MS else DISCOVERY_TIMEOUT_MS)
             )
         }
 
