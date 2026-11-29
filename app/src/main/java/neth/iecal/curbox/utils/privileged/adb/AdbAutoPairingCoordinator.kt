@@ -846,13 +846,41 @@ class AdbAutoPairingCoordinator(
 
         Thread(
             {
-                val result =
+                // The connect port can need a moment right after pairing.
+                // Retry a few times before reporting a failure.
+                var result =
                     AdbChannelManager.connect(
                         host =
                             endpoint.host,
                         port =
                             endpoint.port
                     )
+
+                var attempt = 1
+                while (
+                    result.isFailure &&
+                    attempt < 3 &&
+                    isCurrentSession(sessionId)
+                ) {
+                    NavLog.log(
+                        appContext,
+                        "post-pair connect attempt $attempt failed: " +
+                            result.exceptionOrNull()
+                    )
+                    try {
+                        Thread.sleep(1500L)
+                    } catch (_: InterruptedException) {
+                        break
+                    }
+                    attempt++
+                    result =
+                        AdbChannelManager.connect(
+                            host =
+                                endpoint.host,
+                            port =
+                                endpoint.port
+                        )
+                }
 
                 if (
                     !isCurrentSession(
