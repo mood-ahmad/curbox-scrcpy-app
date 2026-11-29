@@ -95,5 +95,4 @@
     <string name="hx_return_text">اضغط للرجوع إلى Horus</string>
     <string name="hx_usage_intro">تتبّع إحصاءات استخدام تطبيقاتك لتفهم عاداتك الرقمية بشكل أفضل.</string>
     <string name="hx_perm_review_note">تتم مراجعة الأذونات أعلاه هنا. إذا كان إذن الإشعارات لا يزال مطلوبًا، سيطلبه أندرويد منك عند المتابعة.</string>
-    <string name="dax_090">تخطي الآن</string>
 </resources>

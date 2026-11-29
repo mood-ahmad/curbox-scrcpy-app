@@ -346,5 +346,4 @@
     <string name="guidance_connect_step1">Abre Opciones de desarrollador, apaga la depuración inalámbrica y vuelve a encenderla.</string>
     <string name="guidance_connect_step2">Mantén el teléfono en la misma red Wi-Fi.</string>
     <string name="guidance_connect_step3">Vuelve a Horus y toca Reintentar conexión. No necesitas emparejar de nuevo.</string>
-    <string name="dax_090">Omitir por ahora</string>
 </resources>

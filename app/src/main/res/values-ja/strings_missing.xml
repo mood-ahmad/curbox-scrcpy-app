@@ -346,5 +346,4 @@
     <string name="guidance_connect_step1">開発者向けオプションを開き、ワイヤレスデバッグをオフにしてからもう一度オンにします。</string>
     <string name="guidance_connect_step2">スマートフォンを同じWi-Fiネットワークに接続したままにします。</string>
     <string name="guidance_connect_step3">Horusに戻って「接続を再試行」をタップします。ペア設定をやり直す必要はありません。</string>
-    <string name="dax_090">今はスキップ</string>
 </resources>

@@ -95,5 +95,4 @@
     <string name="hx_return_text">Tap to return to Horus</string>
     <string name="hx_usage_intro">Track your application usage statistics to understand your digital habits better.</string>
     <string name="hx_perm_review_note">The permissions above are reviewed here. If notification permission is still required, Android will ask for it when you continue.</string>
-    <string name="dax_090">Skip for now</string>
 </resources>

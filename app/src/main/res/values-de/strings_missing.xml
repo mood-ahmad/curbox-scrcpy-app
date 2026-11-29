@@ -214,5 +214,4 @@
     <string name="guidance_connect_step1">Öffne die Entwickleroptionen, schalte das kabellose Debugging aus und wieder ein.</string>
     <string name="guidance_connect_step2">Lass das Handy im selben WLAN.</string>
     <string name="guidance_connect_step3">Kehre zu Horus zurück und tippe auf „Verbindung erneut versuchen“. Du musst nicht neu koppeln.</string>
-    <string name="dax_090">Vorerst überspringen</string>
 </resources>
