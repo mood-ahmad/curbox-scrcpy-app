@@ -220,4 +220,8 @@
     <string name="guidance_connect_step1">Geliştirici seçeneklerini aç, kablosuz hata ayıklamayı kapat ve yeniden aç.</string>
     <string name="guidance_connect_step2">Telefonu aynı Wi-Fi ağında tut.</string>
     <string name="guidance_connect_step3">Horus\'a dön ve Bağlantıyı yeniden dene\'ye dokun. Yeniden eşleştirmen gerekmez.</string>
+    <plurals name="warning_math_retry_in">
+        <item quantity="one">%1$d saniye sonra tekrar dene</item>
+        <item quantity="other">%1$d saniye sonra tekrar dene</item>
+    </plurals>
 </resources>

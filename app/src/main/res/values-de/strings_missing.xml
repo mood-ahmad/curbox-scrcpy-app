@@ -158,7 +158,7 @@
     <string name="desc_earlier_weeks">Frühere Wochen</string>
     <string name="desc_later_weeks">Spätere Wochen</string>
     <string name="service_protection_remove_device_admin">Geräteadministrator deaktivieren</string>
-    <string name="service_protection_remove_device_admin_warning">Horus ist dann nicht mehr Geräteeigentümer oder Administrator. Dein Handy könnte Horus leichter stoppen oder entfernen.</string>
+    <string name="service_protection_remove_device_admin_warning">Horus ist dann nicht mehr Geräteeigentümer oder Geräteadministrator. Dein Handy kann Horus dann leichter stoppen oder entfernen.</string>
     <string name="service_protection_remove">Deaktivieren</string>
     <string name="service_protection_admin_locked">Deaktiviere zuerst den Manipulationsschutz.</string>
     <string name="service_protection_admin_removal_started">Geräteadministrator wird deaktiviert</string>
@@ -177,7 +177,7 @@
     <string name="removal_request_sent">Anfrage gesendet. Warte auf Genehmigung.</string>
     <string name="removal_request_failed">Die Anfrage konnte nicht gesendet werden. Prüfe die Verbindung und versuche es erneut.</string>
     <string name="anti_uninstall_summary_remote">Wird erst deaktiviert, nachdem du das Entfernen angefragt hast und es genehmigt wurde.</string>
-    <string name="anti_uninstall_remote_hint">Nutze „Entfernen des Schutzes anfragen“ auf dem Reducer-Bildschirm.</string>
+    <string name="anti_uninstall_remote_hint">Nutze „Entfernen des Schutzes anfragen“ auf dem Reduzierer-Bildschirm.</string>
     <string name="guidance_check_again">Erneut prüfen</string>
     <string name="guidance_need_help">Brauchst du Hilfe?</string>
     <string name="guidance_all_clear">Alles, was Horus prüfen kann, sieht gut aus.</string>
@@ -214,4 +214,8 @@
     <string name="guidance_connect_step1">Öffne die Entwickleroptionen, schalte das kabellose Debugging aus und wieder ein.</string>
     <string name="guidance_connect_step2">Lass das Handy im selben WLAN.</string>
     <string name="guidance_connect_step3">Kehre zu Horus zurück und tippe auf „Verbindung erneut versuchen“. Du musst nicht neu koppeln.</string>
+    <plurals name="warning_math_retry_in">
+        <item quantity="one">Versuche es in %1$d Sekunde erneut</item>
+        <item quantity="other">Versuche es in %1$d Sekunden erneut</item>
+    </plurals>
 </resources>

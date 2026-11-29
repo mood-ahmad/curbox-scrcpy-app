@@ -346,4 +346,23 @@
     <string name="guidance_connect_step1">打开开发者选项，先关闭无线调试，再重新开启。</string>
     <string name="guidance_connect_step2">让手机保持在同一个 Wi-Fi 网络中。</string>
     <string name="guidance_connect_step3">返回 Horus，点按“重试连接”。无需重新配对。</string>
+    <plurals name="focus_top_tag_sessions">
+        <item quantity="other">• %1$s（%2$d 次）</item>
+    </plurals>
+    <plurals name="warning_intent_min_length">
+        <item quantity="other">最少字符数：%1$d</item>
+    </plurals>
+    <plurals name="warning_intent_chars_needed">
+        <item quantity="other">至少输入 %1$d 个字符（还差 %2$d 个）</item>
+    </plurals>
+    <plurals name="warning_math_retry_in">
+        <item quantity="other">请在 %1$d 秒后重试</item>
+    </plurals>
+    <plurals name="warning_math_question_count">
+        <item quantity="other">所需题目数：%1$d</item>
+    </plurals>
+    <plurals name="warning_focus_goal_minutes">
+        <item quantity="other">所需专注时长：%1$d 分钟</item>
+    </plurals>
+    <string name="accessibility_permission_app_blocker">此功能需要“显示在其他应用上层”权限才能工作。请先开启该权限，再开启此功能。如果有功能停止工作，请重启应用。\n\n开启后，Horus 可以为你做这些事：\n1. 屏蔽应用\n2. 屏蔽短视频\n3. 屏蔽网站和关键词\n4. 专注模式\n5. 隐藏应用界面中让你分心的部分\n6. 查看你在每个应用上花费的时间\n7. 统计你刷过的短视频数量，并用悬浮窗显示\n8. 查看你访问了哪些网站以及停留多久\n\nHorus 需要无障碍权限来识别你正在使用的应用、网站或界面，才能按你的设置进行屏蔽并记录使用统计。没有它，以上功能都无法工作。\n\n未经你的许可，Horus 绝不会分享任何内容。\n\n</string>
 </resources>

@@ -1,19 +1,13 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="focus_mode">Chế độ lấy nét</string>
+    <string name="focus_mode">Chế độ tập trung</string>
     <string name="add">Thêm vào</string>
     <string name="save">Cứu</string>
     <string name="write_down_a_keyword">Viết ra một từ khóa</string>
     <string name="warning_message">Thông báo cảnh báo</string>
     <string name="minutes">phút</string>
     <string name="app_icon">biểu tượng ứng dụng</string>
-    <string name="accessibility_permission_app_blocker" translatable="false">
-        This feature needs the Display over other apps permission to work. Please turn that on first, then turn this on. If something stops working, restart the app.\n\n
-        Turning this on lets Curbox do these things for you:\n1. Block apps\n2. Block short form content\n3. Block websites and keywords\n4. Focus Mode\n5. Hide parts of an app\'s screen that distract you\n6. See how long you spend in each app\n7. Count how much short form content you scroll, and show the count in a floating overlay\n8. See which websites you visit and for how long\n\n
-        Curbox needs accessibility access to see which app, website, or screen you are on, so it can block it the way you set and keep your usage stats. Without this, none of it can work.\n\n
-        Curbox never shares anything without your permission.
-        \n\n
-    </string>
+    <string name="accessibility_permission_app_blocker">Tính năng này cần quyền Hiển thị trên các ứng dụng khác để hoạt động. Hãy bật quyền đó trước, rồi bật tính năng này. Nếu có gì ngừng hoạt động, hãy khởi động lại ứng dụng.\n\nKhi bật, Horus có thể làm những việc sau cho bạn:\n1. Chặn ứng dụng\n2. Chặn video dạng ngắn\n3. Chặn trang web và từ khóa\n4. Chế độ tập trung\n5. Ẩn những phần gây xao nhãng trên màn hình của ứng dụng\n6. Xem bạn dùng mỗi ứng dụng bao lâu\n7. Đếm số video ngắn bạn lướt và hiển thị số đếm trong một lớp phủ nổi\n8. Xem bạn truy cập trang web nào và trong bao lâu\n\nHorus cần quyền truy cập trợ năng để biết bạn đang ở ứng dụng, trang web hay màn hình nào, từ đó chặn theo cách bạn đặt và lưu thống kê sử dụng. Nếu không có quyền này, các tính năng trên sẽ không hoạt động.\n\nHorus không bao giờ chia sẻ bất cứ điều gì khi chưa có sự cho phép của bạn.\n\n</string>
     <string name="admin_permission_desc">Bảo vệ chống giả mạo Horus</string>
     <string name="close">Đóng</string>
     <string name="proceed">Tiếp tục</string>
@@ -26,7 +20,7 @@
     <string name="focus_subtitle_minimal">Chọn thời lượng, sau đó bắt đầu.</string>
     <string name="focus_start">Kiềm chế tôi</string>
     <string name="focus_create_group">Tạo nhóm tập trung</string>
-    <string name="focus_active">Chế độ lấy nét đang hoạt động</string>
+    <string name="focus_active">Chế độ tập trung đang hoạt động</string>
     <string name="focus_end_session">Kết thúc phiên</string>
     <string name="focus_group">Nhóm tập trung</string>
     <string name="focus_new_group">Tạo nhóm mới</string>
@@ -218,7 +212,7 @@
     <string name="blocking_mode">CHẾ ĐỘ CHẶN</string>
     <string name="configure_schedule">Định cấu hình lịch trình</string>
     <string name="exitable">Có thể thoát</string>
-    <string name="allow_focus_mode_to_be_exited">Cho phép thoát chế độ lấy nét theo cách thủ công</string>
+    <string name="allow_focus_mode_to_be_exited">Cho phép thoát chế độ tập trung theo cách thủ công</string>
     <string name="save_schedule">Lưu lịch trình</string>
     <string name="track_the_number_of_short_videos">Theo dõi số lượng video ngắn bạn cuộn</string>
     <string name="grayscale_filter_setup">Thiết lập bộ lọc thang độ xám</string>
@@ -283,7 +277,7 @@
     <string name="export_data_as_csv">Xuất dữ liệu dưới dạng CSV</string>
     <string name="usage">Cách sử dụng</string>
     <string name="focus">Tập trung</string>
-    <string name="reducers">Bộ giảm tốc</string>
+    <string name="reducers">Công cụ làm dịu</string>
     <string name="info">Thông tin</string>
     <string name="settings">Cài đặt</string>
     <string name="log_in">Đăng nhập</string>
@@ -294,7 +288,7 @@
     <string name="sync_is_on">Đồng bộ hóa đang bật</string>
     <string name="sync_is_on_pitch">Cài đặt và số liệu thống kê thời gian của bạn luôn được cập nhật trên mọi thiết bị. Nhấn để quản lý đồng bộ hóa hoặc đăng xuất.</string>
     <string name="manage_sync">Quản lý đồng bộ hóa</string>
-    <string name="this_app_is_currently_under_focus">Ứng dụng này hiện đang ở chế độ lấy nét</string>
+    <string name="this_app_is_currently_under_focus">Ứng dụng này hiện đang ở chế độ tập trung</string>
     <string name="blocked_keyword_word_was_found">Đã tìm thấy từ khóa -word bị chặn.</string>
     <string name="please_provide_draw_over_other_apps">Vui lòng cung cấp quyền \'Vẽ lên các ứng dụng khác\' để dịch vụ này hoạt động bình thường.</string>
     <string name="added_successfully">Đã thêm thành công</string>
@@ -310,7 +304,7 @@
     <string name="group_saved_successfully">Đã lưu nhóm thành công</string>
     <string name="warning_link_blocker_may_not_work">CẢNH BÁO: Trình chặn liên kết có thể không hoạt động ở mọi nơi.</string>
     <string name="active_reducers">Giảm hoạt động</string>
-    <string name="add_a_reducer">Thêm bộ giảm tốc</string>
+    <string name="add_a_reducer">Thêm công cụ làm dịu</string>
     <string name="mindful_messages">Tin nhắn chánh niệm</string>
     <string name="enable_mindful_messages">Kích hoạt tin nhắn chánh niệm</string>
     <string name="target_apps">ỨNG DỤNG MỤC TIÊU</string>
@@ -367,10 +361,10 @@
     <string name="dialog_title_select_export_range">Chọn phạm vi xuất</string>
     <string name="toast_unsupported_browser">Trình duyệt không được hỗ trợ</string>
     <string name="notification_title_remaining_usage">Mức sử dụng còn lại trước khi khóa</string>
-    <string name="notification_title_focus_mode_on">Chế độ lấy nét đang bật</string>
+    <string name="notification_title_focus_mode_on">Chế độ tập trung đang bật</string>
 
     <string name="nfc_focus_started">Đã bắt đầu tập trung: %1$s (%2$d phút)</string>
-    <string name="nfc_focus_stopped">Đã dừng lấy nét</string>
+    <string name="nfc_focus_stopped">Đã dừng chế độ tập trung</string>
     <string name="nfc_focus_no_group">Không tìm thấy nhóm tập trung nào để bắt đầu</string>
     <string name="nfc_focus_not_exitable">Phiên tập trung này không thể kết thúc sớm</string>
     <string name="nfc_tag_unrecognized">Thẻ NFC Horus không được nhận dạng</string>
@@ -451,18 +445,16 @@
     <string name="label_intent_auth">Độ dài mở khóa ý định</string>
     <string name="label_intent_min_desc">Tôi chọn số lượng ký tự mà ai đó phải viết trước khi họ có thể tiếp tục.</string>
     <plurals name="warning_intent_min_length">
-        <item quantity="one">Minimum character: %1$d</item>
-        <item quantity="other">Minimum characters: %1$d</item>
+        <item quantity="other">Số ký tự tối thiểu: %1$d</item>
     </plurals>
     <plurals name="warning_intent_chars_needed">
-        <item quantity="one">Write at least %1$d character (%2$d more to go)</item>
-        <item quantity="other">Write at least %1$d characters (%2$d more to go)</item>
+        <item quantity="other">Viết ít nhất %1$d ký tự (còn %2$d)</item>
     </plurals>
     <string name="label_limit_unlock_frequency">Giới hạn tần suất mở khóa</string>
     <string name="label_allowed_proceeds">Số tiền được phép: 3</string>
     <string name="label_time_window">Khoảng thời gian: 60 phút</string>
     <string name="label_vibrate_brightness">Rung \u0026 độ sáng tối đa khi cảnh báo</string>
-    <string name="label_reducer_analytics">Phân tích giảm tốc</string>
+    <string name="label_reducer_analytics">Phân tích công cụ làm dịu</string>
     <string name="label_logged_intents">Ý định được ghi lại</string>
     <string name="label_logged_intents_desc">Xem lại lý do mở khóa trước đây của bạn.</string>
     <string name="label_app_pause">Tạm dừng ứng dụng</string>
@@ -1232,7 +1224,7 @@
     <string name="label_automation">TỰ ĐỘNG</string>
     <string name="api_screen_title">API hộp giới hạn</string>
     <string name="api_card_subtitle">Cho phép các ứng dụng khác kiểm soát Horus</string>
-    <string name="api_screen_subtitle">Các ứng dụng khác có thể yêu cầu bắt đầu chế độ lấy nét, chặn lật và đọc số liệu thống kê của bạn. Bạn quyết định ai được vào.</string>
+    <string name="api_screen_subtitle">Các ứng dụng khác có thể yêu cầu bắt đầu chế độ tập trung, chặn lật và đọc số liệu thống kê của bạn. Bạn quyết định ai được vào.</string>
     <string name="api_enable_title">Cho phép các ứng dụng khác</string>
     <string name="api_enable_subtitle">Khi tính năng này tắt, không ứng dụng nào có thể kiểm soát Horus, ngay cả những ứng dụng bạn đã cho phép trước đó.</string>
     <string name="api_connected_title">Ứng dụng được kết nối</string>
@@ -1296,8 +1288,7 @@
 
     <string name="anti_uninstall_summary_password">Mật khẩu của bạn là cần thiết để tắt bảo vệ.</string>
     <plurals name="anti_uninstall_summary_timed">
-        <item quantity="one">After you request it, protection turns off in %1$d day.</item>
-        <item quantity="other">After you request it, protection turns off in %1$d days.</item>
+        <item quantity="other">Sau khi bạn yêu cầu, tính năng bảo vệ sẽ tắt sau %1$d ngày.</item>
     </plurals>
     <string name="anti_uninstall_summary_cooldown">Cần phải chờ một ngày để tắt tính năng bảo vệ. Yêu cầu có thể bị hủy bất cứ lúc nào.</string>
 
@@ -1328,8 +1319,7 @@
     <string name="anti_uninstall_wrong_password">Mật khẩu đó sai.</string>
 
     <plurals name="anti_uninstall_timed_confirm">
-        <item quantity="one">Protection will turn off on its own in %1$d day. Once the wait starts, it cannot be stopped.</item>
-        <item quantity="other">Protection will turn off on its own in %1$d days. Once the wait starts, it cannot be stopped.</item>
+        <item quantity="other">Tính năng bảo vệ sẽ tự tắt sau %1$d ngày. Khi đã bắt đầu chờ, bạn không thể dừng lại.</item>
     </plurals>
     <string name="anti_uninstall_cooldown_confirm">Tính năng bảo vệ sẽ tắt sau một ngày. Bạn có thể ngừng chờ đợi bất cứ lúc nào trước đó.</string>
 
@@ -1448,7 +1438,7 @@
     <string name="account_save_device_name">Lưu tên</string>
     <string name="account_what_syncs">ĐỒNG BỘ GÌ</string>
     <string name="account_sync_usage_stats">Số liệu thống kê sử dụng</string>
-    <string name="account_sync_reducer_configs">Cấu hình giảm tốc</string>
+    <string name="account_sync_reducer_configs">Cấu hình công cụ làm dịu</string>
     <string name="account_usage_shown_from">SỬ DỤNG ĐƯỢC HIỂN THỊ TỪ</string>
     <string name="account_usage_filter_desc">Chọn những thiết bị khác góp phần vào việc sử dụng kết hợp.</string>
     <string name="account_all_devices">Tất cả các thiết bị</string>
@@ -1537,7 +1527,7 @@
     <string name="warning_intent_min_length_input">Ký tự tối thiểu</string>
     <string name="warning_math_question_count_input">Câu hỏi bắt buộc</string>
     <string name="warning_math_starting_level_input">Cấp độ bắt đầu</string>
-    <string name="warning_focus_goal_minutes_input">Thời gian lấy nét cần thiết</string>
+    <string name="warning_focus_goal_minutes_input">Thời gian tập trung cần thiết</string>
     <string name="warning_allowed_proceeds_input">Số tiền được phép</string>
     <string name="warning_time_window_input">Cửa sổ thời gian</string>
     <string name="warning_numeric_value_minimum">Nhập %1$d trở lên.</string>
@@ -1588,18 +1578,16 @@
     <string name="warning_math_starting_level">Cấp độ bắt đầu: %1$d</string>
     <string name="label_adaptive_math_level_desc">Cấp độ 1 sử dụng số học đơn giản. Cấp độ 10 kết hợp số thập phân, phân số, căn, lũy thừa và thứ tự thực hiện các phép tính.</string>
     <plurals name="warning_math_question_count">
-        <item quantity="one">Question required: %1$d</item>
-        <item quantity="other">Questions required: %1$d</item>
+        <item quantity="other">Số câu hỏi cần trả lời: %1$d</item>
     </plurals>
     <string name="label_focus_goal_unlock">Yêu cầu tập trung hàng ngày</string>
-    <string name="label_focus_goal_unlock_desc">Việc mở khóa được cho phép sau khi thời gian lấy nét đã chọn hoàn tất hôm nay.</string>
+    <string name="label_focus_goal_unlock_desc">Việc mở khóa được cho phép sau khi thời gian tập trung đã chọn hoàn tất hôm nay.</string>
     <string name="hint_focus_group">Nhóm tập trung</string>
     <string name="warning_focus_goal_group_required">Chọn một nhóm tập trung</string>
     <plurals name="warning_focus_goal_minutes">
-        <item quantity="one">Required focus time: %1$d minute</item>
-        <item quantity="other">Required focus time: %1$d minutes</item>
+        <item quantity="other">Thời gian tập trung cần thiết: %1$d phút</item>
     </plurals>
-    <string name="warning_focus_goal_checking">Kiểm tra tiến trình lấy nét</string>
+    <string name="warning_focus_goal_checking">Kiểm tra tiến trình tập trung</string>
     <string name="warning_focus_goal_complete">Mục tiêu tập trung đã hoàn thành cho %1$s.</string>
     <string name="warning_focus_goal_not_met">Mục tiêu tập trung không được đáp ứng. %1$d phút còn lại trong %2$s.</string>
     <string name="warning_focus_goal_unavailable">Nhóm tiêu điểm đã chọn không có sẵn. Việc mở khóa bị hạn chế.</string>
@@ -1624,7 +1612,7 @@
     <string name="focus_nfc_unnamed_group">Nhóm không tên</string>
     <string name="focus_nfc_action_toggle">Chuyển đổi tiêu điểm</string>
     <string name="focus_nfc_action_start">Bắt đầu tập trung</string>
-    <string name="focus_nfc_action_stop">Dừng lấy nét</string>
+    <string name="focus_nfc_action_stop">Dừng tập trung</string>
     <string name="focus_nfc_duration_input_hint">Khoảng thời gian</string>
     <string name="focus_nfc_load_button">Tải từ thẻ</string>
     <string name="focus_nfc_load_title">Nhấn vào thẻ để tải</string>
@@ -1640,14 +1628,14 @@
 
     
     <string name="keyword_imported_count">Đã nhập %1$d từ khóa</string>
-    <string name="keyword_no_new_import">No new keywords to import</string>
+    <string name="keyword_no_new_import">Không có từ khóa mới để nhập</string>
     <string name="keyword_import_failed">Không thể nhập từ khóa</string>
-    <string name="keyword_export_success">Keywords exported successfully</string>
-    <string name="keyword_export_failed">Failed to export keywords</string>
+    <string name="keyword_export_success">Đã xuất từ khóa thành công</string>
+    <string name="keyword_export_failed">Xuất từ khóa thất bại</string>
     <string name="keyword_add_at_least_one">Thêm ít nhất một từ khóa</string>
 
     
-    <string name="usage_disable_everyday_granular">Disable everyday to add granular changes</string>
+    <string name="usage_disable_everyday_granular">Tắt “Mỗi ngày” để thay đổi chi tiết</string>
     <string name="time_disable_everyday_granular">Tắt hàng ngày để đặt phạm vi chi tiết</string>
     <string name="time_overnight_split">Phạm vi qua đêm chia làm hai (đến nửa đêm và từ nửa đêm)</string>
     <string name="uihider_enter_package">Nhập tên gói</string>
@@ -1656,18 +1644,18 @@
     <string name="intent_unlocked_for">Đã mở khóa trong %1$d phút</string>
 
     
-    <string name="usage_export_daily_breakdown">Daily Breakdown (Time Series)</string>
-    <string name="usage_export_total_summary">Tổng hợp tóm tắt</string>
+    <string name="usage_export_daily_breakdown">Chi tiết theo ngày (chuỗi thời gian)</string>
+    <string name="usage_export_total_summary">Tổng quan</string>
     <string name="usage_export_both">Cả hai</string>
     <string name="usage_export_format_title">Chọn định dạng dữ liệu</string>
     <string name="usage_widget_screentime">Thống kê thời gian sàng lọc</string>
     <string name="usage_widget_reels">Thống kê cuộn</string>
-    <string name="usage_short_form_videos_scrolled">Short form videos scrolled • %1$d</string>
+    <string name="usage_short_form_videos_scrolled">Video ngắn đã cuộn • %1$d</string>
     <string name="usage_short_form_video_duration">Thời lượng • %1$s</string>
-    <string name="usage_short_form_video_average_attention">Average attention span • %1$s</string>
+    <string name="usage_short_form_video_average_attention">Thời gian chú ý trung bình • %1$s</string>
     <string name="usage_widget_pin_title">Chọn tiện ích để ghim</string>
     <string name="usage_ignore_title">Thêm vào các gói bị bỏ qua?</string>
-    <string name="usage_ignore_message">This action will cause the tracker to not display any stats from this app.</string>
+    <string name="usage_ignore_message">Sau thao tác này, bộ theo dõi sẽ không hiển thị thống kê của ứng dụng này nữa.</string>
     <string name="rule_type_app_blocker">Trình chặn ứng dụng</string>
     <string name="rule_type_grayscale">Thang độ xám</string>
     <string name="create_new_rule_title">Tạo quy tắc mới</string>
@@ -1684,8 +1672,8 @@
     <string name="app_category_social">Xã hội</string>
     <string name="app_category_video">Băng hình</string>
     <string name="app_category_undefined">Không xác định</string>
-    <string name="select_apps_auto_select">Auto Select %1$s</string>
-    <string name="select_apps_category_fallback">Category %1$d</string>
+    <string name="select_apps_auto_select">Tự động chọn %1$s</string>
+    <string name="select_apps_category_fallback">Danh mục %1$d</string>
     <string name="select_apps_add_custom_menu">Thêm gói Android tùy chỉnh</string>
     <string name="select_apps_import_from_group">── Nhập từ nhóm ──</string>
     <string name="select_apps_custom_hint">com.real.android.app</string>

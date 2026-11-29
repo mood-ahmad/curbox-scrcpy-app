@@ -1017,4 +1017,38 @@
     <string name="guidance_connect_step1">Apri Opzioni sviluppatore, disattiva il debug wireless e riattivalo.</string>
     <string name="guidance_connect_step2">Tieni il telefono sulla stessa rete Wi-Fi.</string>
     <string name="guidance_connect_step3">Torna su Horus e tocca Riprova la connessione. Non serve associare di nuovo.</string>
+    <plurals name="focus_top_tag_sessions">
+        <item quantity="one">• %1$s (%2$d sessione)</item>
+        <item quantity="other">• %1$s (%2$d sessioni)</item>
+    </plurals>
+    <plurals name="warning_intent_min_length">
+        <item quantity="one">Numero minimo di caratteri: %1$d</item>
+        <item quantity="other">Numero minimo di caratteri: %1$d</item>
+    </plurals>
+    <plurals name="warning_intent_chars_needed">
+        <item quantity="one">Scrivi almeno %1$d carattere (ne mancano %2$d)</item>
+        <item quantity="other">Scrivi almeno %1$d caratteri (ne mancano %2$d)</item>
+    </plurals>
+    <plurals name="warning_math_retry_in">
+        <item quantity="one">Riprova tra %1$d secondo</item>
+        <item quantity="other">Riprova tra %1$d secondi</item>
+    </plurals>
+    <plurals name="warning_math_question_count">
+        <item quantity="one">Domande richieste: %1$d</item>
+        <item quantity="other">Domande richieste: %1$d</item>
+    </plurals>
+    <plurals name="warning_focus_goal_minutes">
+        <item quantity="one">Tempo di concentrazione richiesto: %1$d minuto</item>
+        <item quantity="other">Tempo di concentrazione richiesto: %1$d minuti</item>
+    </plurals>
+    <plurals name="anti_uninstall_summary_timed">
+        <item quantity="one">Dopo la richiesta, la protezione si disattiva dopo %1$d giorno.</item>
+        <item quantity="other">Dopo la richiesta, la protezione si disattiva dopo %1$d giorni.</item>
+    </plurals>
+    <plurals name="anti_uninstall_timed_confirm">
+        <item quantity="one">La protezione si disattiverà da sola tra %1$d giorno. Una volta iniziata l\'attesa, non si può fermare.</item>
+        <item quantity="other">La protezione si disattiverà da sola tra %1$d giorni. Una volta iniziata l\'attesa, non si può fermare.</item>
+    </plurals>
+    <string name="accessibility_permission_app_blocker">Questa funzione richiede l\'autorizzazione «Mostra sopra le altre app» per funzionare. Attivala prima, poi attiva questa. Se qualcosa smette di funzionare, riavvia l\'app.\n\nAttivandola, Horus può fare queste cose per te:\n1. Bloccare le app\n2. Bloccare i contenuti video brevi\n3. Bloccare siti web e parole chiave\n4. Modalità Focus\n5. Nascondere le parti della schermata di un\'app che ti distraggono\n6. Vedere quanto tempo passi in ogni app\n7. Contare quanti contenuti brevi scorri e mostrare il conteggio in una sovrapposizione mobile\n8. Vedere quali siti web visiti e per quanto tempo\n\nHorus ha bisogno dell\'accesso all\'accessibilità per vedere in quale app, sito web o schermata ti trovi, così da bloccarlo come hai impostato e tenere le statistiche di utilizzo. Senza questo, niente di tutto ciò può funzionare.\n\nHorus non condivide mai nulla senza il tuo permesso.\n\n</string>
+    <string name="share_curbox_message">Uso Horus per riprendere il controllo del mio tempo sullo schermo. È gratis, provalo: https://github.com/mood-ahmad/curbox-scrcpy-app#readme</string>
 </resources>

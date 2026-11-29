@@ -346,4 +346,23 @@
     <string name="guidance_connect_step1">開発者向けオプションを開き、ワイヤレスデバッグをオフにしてからもう一度オンにします。</string>
     <string name="guidance_connect_step2">スマートフォンを同じWi-Fiネットワークに接続したままにします。</string>
     <string name="guidance_connect_step3">Horusに戻って「接続を再試行」をタップします。ペア設定をやり直す必要はありません。</string>
+    <plurals name="focus_top_tag_sessions">
+        <item quantity="other">• %1$s（%2$d回）</item>
+    </plurals>
+    <plurals name="warning_intent_min_length">
+        <item quantity="other">最小文字数：%1$d</item>
+    </plurals>
+    <plurals name="warning_intent_chars_needed">
+        <item quantity="other">%1$d文字以上入力してください（あと%2$d文字）</item>
+    </plurals>
+    <plurals name="warning_math_retry_in">
+        <item quantity="other">%1$d秒後にもう一度お試しください</item>
+    </plurals>
+    <plurals name="warning_math_question_count">
+        <item quantity="other">必要な問題数：%1$d</item>
+    </plurals>
+    <plurals name="warning_focus_goal_minutes">
+        <item quantity="other">必要な集中時間：%1$d分</item>
+    </plurals>
+    <string name="accessibility_permission_app_blocker">この機能が動作するには「他のアプリの上に表示」の権限が必要です。先にそれをオンにしてから、この機能をオンにしてください。動作しなくなった場合は、アプリを再起動してください。\n\nオンにすると、Horusは次のことができます：\n1. アプリをブロックする\n2. ショート動画をブロックする\n3. ウェブサイトとキーワードをブロックする\n4. フォーカスモード\n5. 気が散るアプリ画面の一部を隠す\n6. 各アプリの利用時間を確認する\n7. スクロールしたショート動画の数を数え、フローティング表示で見せる\n8. 訪問したウェブサイトとその時間を確認する\n\nHorusは、今どのアプリ、ウェブサイト、画面を開いているかを知るためにユーザー補助へのアクセスが必要です。設定どおりにブロックし、利用統計を記録するためです。これがないと、どの機能も動作しません。\n\nHorusは、あなたの許可なく何も共有しません。\n\n</string>
 </resources>

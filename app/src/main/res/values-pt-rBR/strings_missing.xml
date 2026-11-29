@@ -346,4 +346,29 @@
     <string name="guidance_connect_step1">Abra as Opções do desenvolvedor, desative a depuração sem fio e ative de novo.</string>
     <string name="guidance_connect_step2">Mantenha o celular na mesma rede Wi-Fi.</string>
     <string name="guidance_connect_step3">Volte ao Horus e toque em Tentar conectar de novo. Você não precisa parear outra vez.</string>
+    <plurals name="focus_top_tag_sessions">
+        <item quantity="one">• %1$s (%2$d sessão)</item>
+        <item quantity="other">• %1$s (%2$d sessões)</item>
+    </plurals>
+    <plurals name="warning_intent_min_length">
+        <item quantity="one">Mínimo de caracteres: %1$d</item>
+        <item quantity="other">Mínimo de caracteres: %1$d</item>
+    </plurals>
+    <plurals name="warning_intent_chars_needed">
+        <item quantity="one">Escreva pelo menos %1$d caractere (faltam %2$d)</item>
+        <item quantity="other">Escreva pelo menos %1$d caracteres (faltam %2$d)</item>
+    </plurals>
+    <plurals name="warning_math_retry_in">
+        <item quantity="one">Tente novamente em %1$d segundo</item>
+        <item quantity="other">Tente novamente em %1$d segundos</item>
+    </plurals>
+    <plurals name="warning_math_question_count">
+        <item quantity="one">Perguntas necessárias: %1$d</item>
+        <item quantity="other">Perguntas necessárias: %1$d</item>
+    </plurals>
+    <plurals name="warning_focus_goal_minutes">
+        <item quantity="one">Tempo de foco necessário: %1$d minuto</item>
+        <item quantity="other">Tempo de foco necessário: %1$d minutos</item>
+    </plurals>
+    <string name="accessibility_permission_app_blocker">Este recurso precisa da permissão «Exibir sobre outros apps» para funcionar. Ative-a primeiro e depois ative este. Se algo parar de funcionar, reinicie o app.\n\nAo ativar, o Horus pode fazer isto por você:\n1. Bloquear apps\n2. Bloquear conteúdo de vídeos curtos\n3. Bloquear sites e palavras-chave\n4. Modo Foco\n5. Ocultar partes da tela de um app que distraem você\n6. Ver quanto tempo você passa em cada app\n7. Contar quantos vídeos curtos você rola e mostrar a contagem em uma sobreposição flutuante\n8. Ver quais sites você visita e por quanto tempo\n\nO Horus precisa de acesso de acessibilidade para ver em qual app, site ou tela você está, para bloquear como você configurou e guardar suas estatísticas de uso. Sem isso, nada disso funciona.\n\nO Horus nunca compartilha nada sem a sua permissão.\n\n</string>
 </resources>

@@ -346,4 +346,41 @@
     <string name="guidance_connect_step1">Откройте «Для разработчиков», выключите отладку по Wi-Fi и включите снова.</string>
     <string name="guidance_connect_step2">Оставайтесь в той же сети Wi-Fi.</string>
     <string name="guidance_connect_step3">Вернитесь в Horus и нажмите «Повторить подключение». Повторное сопряжение не нужно.</string>
+    <plurals name="focus_top_tag_sessions">
+        <item quantity="one">• %1$s (%2$d сессия)</item>
+        <item quantity="few">• %1$s (%2$d сессии)</item>
+        <item quantity="many">• %1$s (%2$d сессий)</item>
+        <item quantity="other">• %1$s (%2$d сессии)</item>
+    </plurals>
+    <plurals name="warning_intent_min_length">
+        <item quantity="one">Минимум символов: %1$d</item>
+        <item quantity="few">Минимум символов: %1$d</item>
+        <item quantity="many">Минимум символов: %1$d</item>
+        <item quantity="other">Минимум символов: %1$d</item>
+    </plurals>
+    <plurals name="warning_intent_chars_needed">
+        <item quantity="one">Напишите не менее %1$d символа (осталось %2$d)</item>
+        <item quantity="few">Напишите не менее %1$d символов (осталось %2$d)</item>
+        <item quantity="many">Напишите не менее %1$d символов (осталось %2$d)</item>
+        <item quantity="other">Напишите не менее %1$d символов (осталось %2$d)</item>
+    </plurals>
+    <plurals name="warning_math_retry_in">
+        <item quantity="one">Повторите попытку через %1$d секунду</item>
+        <item quantity="few">Повторите попытку через %1$d секунды</item>
+        <item quantity="many">Повторите попытку через %1$d секунд</item>
+        <item quantity="other">Повторите попытку через %1$d секунды</item>
+    </plurals>
+    <plurals name="warning_math_question_count">
+        <item quantity="one">Нужно вопросов: %1$d</item>
+        <item quantity="few">Нужно вопросов: %1$d</item>
+        <item quantity="many">Нужно вопросов: %1$d</item>
+        <item quantity="other">Нужно вопросов: %1$d</item>
+    </plurals>
+    <plurals name="warning_focus_goal_minutes">
+        <item quantity="one">Нужное время фокуса: %1$d минута</item>
+        <item quantity="few">Нужное время фокуса: %1$d минуты</item>
+        <item quantity="many">Нужное время фокуса: %1$d минут</item>
+        <item quantity="other">Нужное время фокуса: %1$d минуты</item>
+    </plurals>
+    <string name="accessibility_permission_app_blocker">Для работы этой функции нужно разрешение «Отображение поверх других приложений». Сначала включите его, затем включите эту функцию. Если что-то перестало работать, перезапустите приложение.\n\nПосле включения Horus сможет:\n1. Блокировать приложения\n2. Блокировать короткие видео\n3. Блокировать сайты и ключевые слова\n4. Режим фокусировки\n5. Скрывать отвлекающие части экрана приложения\n6. Показывать, сколько времени вы проводите в каждом приложении\n7. Считать, сколько коротких видео вы пролистали, и показывать счётчик в плавающем окне\n8. Показывать, какие сайты вы посещаете и сколько времени\n\nHorus нужен доступ к специальным возможностям, чтобы видеть, в каком приложении, на каком сайте или экране вы находитесь, блокировать их по вашим настройкам и вести статистику использования. Без этого ничего из перечисленного не работает.\n\nHorus никогда ничего не передаёт без вашего разрешения.\n\n</string>
 </resources>

@@ -30,7 +30,7 @@
     <string name="focus_pomodoro_focus_progress">%1$s • تركيز %2$d من %3$d</string>
     <string name="focus_pomodoro_break_progress">%1$s • استراحة بعد التركيز %2$d من %3$d</string>
     <string name="autodnd_help_popup">يكتم الإشعارات تلقائيًا أثناء جلسات التركيز.</string>
-    <string name="curbox_also_on">Horus متاح أيضًا على</string>
+    <string name="curbox_also_on">حورس متاح أيضًا على</string>
     <string name="label_browser_extension">إضافة المتصفح</string>
     <string name="total_this_week">إجمالي هذا الأسبوع</string>
     <string name="total_for_period">الإجمالي · %1$s</string>
@@ -64,7 +64,7 @@
     <string name="nfc_focus_stopped">توقف التركيز</string>
     <string name="nfc_focus_no_group">لا توجد مجموعة تركيز للبدء</string>
     <string name="nfc_focus_not_exitable">لا يمكن إنهاء جلسة التركيز هذه مبكرًا</string>
-    <string name="nfc_tag_unrecognized">وسم NFC غير معروف لـ Horus</string>
+    <string name="nfc_tag_unrecognized">وسم NFC غير معروف لـ حورس</string>
     <string name="sync_paywall_title">أكمل إعداد المزامنة</string>
     <string name="sync_paywall_subtitle">حسابك جاهز. اختر الخطة السنوية للمتابعة.</string>
     <string name="sync_paywall_feature_devices">✓ زامن كل هاتف ومتصفح</string>
@@ -83,7 +83,7 @@
     <string name="desc_later_weeks">أسابيع لاحقة</string>
     <string name="download_keyword_list">تنزيل قائمة كلمات</string>
     <string name="service_protection_remove_device_admin">إيقاف مشرف الجهاز</string>
-    <string name="service_protection_remove_device_admin_warning">لن يبقى Horus مالك الجهاز أو مشرفه. قد يستطيع هاتفك إيقاف Horus أو إزالته بسهولة أكبر.</string>
+    <string name="service_protection_remove_device_admin_warning">لن يبقى حورس مالك الجهاز أو مشرفه. قد يستطيع هاتفك إيقاف حورس أو إزالته بسهولة أكبر.</string>
     <string name="service_protection_remove">إيقاف</string>
     <string name="service_protection_admin_locked">أوقف حماية العبث أولًا.</string>
     <string name="service_protection_admin_removal_started">جارٍ إيقاف مشرف الجهاز</string>
@@ -119,7 +119,7 @@
     <string name="account_save_device_name">حفظ الاسم</string>
     <string name="account_what_syncs">ما الذي يُزامَن</string>
     <string name="account_sync_usage_stats">إحصاءات الاستخدام</string>
-    <string name="account_sync_reducer_configs">إعدادات المخففات</string>
+    <string name="account_sync_reducer_configs">إعدادات أدوات التهدئة</string>
     <string name="account_usage_shown_from">الاستخدام المعروض من</string>
     <string name="account_usage_filter_desc">اختر الأجهزة الأخرى التي تُحتسب في الاستخدام المجمّع.</string>
     <string name="account_all_devices">كل الأجهزة</string>
@@ -192,7 +192,7 @@
     <string name="focus_nfc_load_button">تحميل من الوسم</string>
     <string name="focus_nfc_load_title">المس وسمًا للتحميل</string>
     <string name="focus_nfc_loaded">تم تحميل القيم من الوسم</string>
-    <string name="focus_nfc_load_invalid">هذا الوسم ليس وسم تركيز لـ Horus</string>
+    <string name="focus_nfc_load_invalid">هذا الوسم ليس وسم تركيز لـ حورس</string>
     <string name="usage_short_form_videos_scrolled">فيديوهات قصيرة تم تمريرها • %1$d</string>
     <string name="usage_short_form_video_duration">المدة • %1$s</string>
     <string name="usage_short_form_video_average_attention">متوسط مدة الانتباه • %1$s</string>
@@ -215,11 +215,54 @@
     <string name="removal_request_sent">تم إرسال الطلب. في انتظار الموافقة.</string>
     <string name="removal_request_failed">تعذر إرسال الطلب. تحقق من الاتصال وحاول مرة أخرى.</string>
     <string name="anti_uninstall_summary_remote">يتوقف فقط بعد أن تطلب الإزالة وتتم الموافقة عليها.</string>
-    <string name="anti_uninstall_remote_hint">استخدم \"اطلب إزالة الحماية\" في شاشة المخففات.</string>
-    <string name="accessibility_permission_app_blocker">
-        تحتاج هذه الميزة إلى إذن العرض فوق التطبيقات الأخرى. شغّله أولًا، ثم شغّل هذا. إذا توقف شيء عن العمل، أعد تشغيل التطبيق.\n\n
-        تشغيل هذا يتيح لـ Horus أن يفعل لك ما يلي:\n1. حظر التطبيقات\n2. حظر المحتوى القصير\n3. حظر المواقع والكلمات المفتاحية\n4. وضع التركيز\n5. إخفاء أجزاء من شاشة التطبيق تشتت انتباهك\n6. معرفة المدة التي تقضيها في كل تطبيق\n7. عدّ المحتوى القصير الذي تمرره وعرض العدد في طبقة عائمة\n8. معرفة المواقع التي تزورها ومدة زيارتها\n\n
-        يحتاج Horus إلى إذن إمكانية الوصول ليعرف أي تطبيق أو موقع أو شاشة أنت عليها، فيحظرها كما ضبطت ويحفظ إحصاءات استخدامك. بدون ذلك لا يعمل أي منها.\n\n
-        لا يشارك Horus أي شيء دون إذنك.
-</string>
+    <string name="anti_uninstall_remote_hint">استخدم \"اطلب إزالة الحماية\" في شاشة أدوات التهدئة.</string>
+    <string name="accessibility_permission_app_blocker">تحتاج هذه الميزة إلى إذن «الظهور فوق التطبيقات الأخرى» لتعمل. فعّله أولًا، ثم فعّل هذه الميزة. إذا توقف شيء عن العمل، أعد تشغيل التطبيق.\n\nعند التفعيل، يستطيع حورس أن يفعل لك ما يلي:\n1. حجب التطبيقات\n2. حجب الفيديوهات القصيرة\n3. حجب المواقع والكلمات المفتاحية\n4. وضع التركيز\n5. إخفاء الأجزاء المشتتة من شاشة التطبيق\n6. معرفة المدة التي تقضيها في كل تطبيق\n7. عدّ الفيديوهات القصيرة التي تتصفحها وعرض العدد في نافذة عائمة\n8. معرفة المواقع التي تزورها ومدة زيارتها\n\nيحتاج حورس إلى إذن إمكانية الوصول ليعرف أي تطبيق أو موقع أو شاشة تستخدمها، فيحجبها حسب إعداداتك ويحفظ إحصاءات الاستخدام. بدون ذلك لا يعمل أي شيء مما سبق.\n\nحورس لا يشارك أي شيء دون إذنك.\n\n</string>
+    <plurals name="focus_top_tag_sessions">
+        <item quantity="zero">• %1$s (%2$d جلسة)</item>
+        <item quantity="one">• %1$s (جلسة واحدة)</item>
+        <item quantity="two">• %1$s (جلستان)</item>
+        <item quantity="few">• %1$s (%2$d جلسات)</item>
+        <item quantity="many">• %1$s (%2$d جلسة)</item>
+        <item quantity="other">• %1$s (%2$d جلسة)</item>
+    </plurals>
+    <plurals name="warning_intent_min_length">
+        <item quantity="zero">الحد الأدنى للأحرف: %1$d</item>
+        <item quantity="one">الحد الأدنى للأحرف: حرف واحد</item>
+        <item quantity="two">الحد الأدنى للأحرف: حرفان</item>
+        <item quantity="few">الحد الأدنى للأحرف: %1$d</item>
+        <item quantity="many">الحد الأدنى للأحرف: %1$d</item>
+        <item quantity="other">الحد الأدنى للأحرف: %1$d</item>
+    </plurals>
+    <plurals name="warning_intent_chars_needed">
+        <item quantity="zero">اكتب %1$d حرف على الأقل (متبقٍّ %2$d)</item>
+        <item quantity="one">اكتب حرفًا واحدًا على الأقل (متبقٍّ %2$d)</item>
+        <item quantity="two">اكتب حرفين على الأقل (متبقٍّ %2$d)</item>
+        <item quantity="few">اكتب %1$d أحرف على الأقل (متبقٍّ %2$d)</item>
+        <item quantity="many">اكتب %1$d حرفًا على الأقل (متبقٍّ %2$d)</item>
+        <item quantity="other">اكتب %1$d حرف على الأقل (متبقٍّ %2$d)</item>
+    </plurals>
+    <plurals name="warning_math_retry_in">
+        <item quantity="zero">حاول مرة أخرى بعد %1$d ثانية</item>
+        <item quantity="one">حاول مرة أخرى بعد ثانية واحدة</item>
+        <item quantity="two">حاول مرة أخرى بعد ثانيتين</item>
+        <item quantity="few">حاول مرة أخرى بعد %1$d ثوانٍ</item>
+        <item quantity="many">حاول مرة أخرى بعد %1$d ثانية</item>
+        <item quantity="other">حاول مرة أخرى بعد %1$d ثانية</item>
+    </plurals>
+    <plurals name="warning_math_question_count">
+        <item quantity="zero">عدد الأسئلة المطلوبة: %1$d</item>
+        <item quantity="one">عدد الأسئلة المطلوبة: سؤال واحد</item>
+        <item quantity="two">عدد الأسئلة المطلوبة: سؤالان</item>
+        <item quantity="few">عدد الأسئلة المطلوبة: %1$d</item>
+        <item quantity="many">عدد الأسئلة المطلوبة: %1$d</item>
+        <item quantity="other">عدد الأسئلة المطلوبة: %1$d</item>
+    </plurals>
+    <plurals name="warning_focus_goal_minutes">
+        <item quantity="zero">وقت التركيز المطلوب: %1$d دقيقة</item>
+        <item quantity="one">وقت التركيز المطلوب: دقيقة واحدة</item>
+        <item quantity="two">وقت التركيز المطلوب: دقيقتان</item>
+        <item quantity="few">وقت التركيز المطلوب: %1$d دقائق</item>
+        <item quantity="many">وقت التركيز المطلوب: %1$d دقيقة</item>
+        <item quantity="other">وقت التركيز المطلوب: %1$d دقيقة</item>
+    </plurals>
 </resources>
