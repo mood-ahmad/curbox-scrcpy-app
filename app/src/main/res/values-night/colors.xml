@@ -157,5 +157,5 @@
     <color name="ios_track_on">#5B82C4</color>
     <color name="ios_track_off">#38383A</color>
     <color name="ios_thumb_white">#FFFFFF</color>
-    <color name="widget_glass_fill">#CC121218</color>
+    <color name="widget_glass_fill">#FF16161C</color>
 </resources>

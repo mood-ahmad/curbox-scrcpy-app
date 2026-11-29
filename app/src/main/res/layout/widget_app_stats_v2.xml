@@ -6,7 +6,7 @@
     android:theme="@style/Theme.Material3.DynamicColors.DayNight">
 
     <FrameLayout
-        android:id="@android:id/background"
+        android:id="@+id/widget_bg_inner"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@drawable/widget_background">
@@ -17,7 +17,7 @@
             android:id="@+id/widget_ascii_art"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:alpha="0.10"
+            android:alpha="0.16"
             android:breakStrategy="simple"
             android:ellipsize="none"
             android:fontFamily="monospace"
