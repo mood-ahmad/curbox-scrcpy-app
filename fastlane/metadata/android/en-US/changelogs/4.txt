@@ -2,7 +2,6 @@ Action Required: Update Your Blocker Configurations. We have made foundational c
 We highly advise reviewing and updating your settings. Additionally, you will need to reconfigure both Tamper Protection and the Settings Change Delay.
 We apologize for any inconvenience this may cause!
 
-Please read the docs for app, wesbite, and shortform blockers at curbox.app/docs to understand the changes :)
 
 NEW:
 • Tack attention span on short form videos and block them on basis of usage
