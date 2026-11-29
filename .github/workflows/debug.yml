@@ -1177,12 +1177,6 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             >/dev/null 2>&1; then
 
-            gh release delete-asset "$TAG" \
-              "$APK_NAME" \
-              --repo "$GITHUB_REPOSITORY" \
-              --yes \
-              2>/dev/null || true
-
             gh release upload "$TAG" \
               "$APK_NAME" \
               --repo "$GITHUB_REPOSITORY" \
@@ -1204,10 +1198,13 @@ jobs:
           SHORT="${GITHUB_SHA:0:8}"
           cp "$APK_NAME" "horus-latest-debug.apk"
           cp "$APK_NAME" "horus-${VER}-${SHORT}.apk"
-          gh release delete-asset "$TAG" "horus-latest-debug.apk" \
-            --repo "$GITHUB_REPOSITORY" --yes 2>/dev/null || true
+          # Versioned asset first (never replaced, what the site links to), then the
+          # latest-named alias. No explicit delete: a release must not remove a live asset.
           gh release upload "$TAG" \
-            "horus-latest-debug.apk" "horus-${VER}-${SHORT}.apk" \
+            "horus-${VER}-${SHORT}.apk" \
+            --repo "$GITHUB_REPOSITORY" --clobber
+          gh release upload "$TAG" \
+            "horus-latest-debug.apk" \
             --repo "$GITHUB_REPOSITORY" --clobber
 
           echo "PASS: Horus-named APK copies uploaded"
