@@ -379,7 +379,6 @@
     <string name="onboarding_non_session_title">Rilevata installazione non basata su sessione</string>
     <string name="onboarding_restricted_settings_desc">Android 13+ limita i servizi di accessibilità per le app installate al di fuori degli store ufficiali. Per attivare i permessi, devi consentire manualmente le «Impostazioni con restrizioni» per Horus.</string>
     <string name="onboarding_show_tutorial">Mostra il tutorial per attivare i permessi</string>
-    <string name="onboarding_shizuku_grant">Concedi tutti i permessi con Direct ADB</string>
     <string name="sync_paywall_title">Completa la configurazione della sincronizzazione</string>
     <string name="sync_paywall_subtitle">Il tuo account è pronto. Scegli il piano annuale per continuare.</string>
     <string name="sync_paywall_body">Un solo piano. Tutto quello che segue è incluso.</string>
@@ -574,7 +573,6 @@
     <string name="service_protection_fix">Correggi</string>
     <string name="service_protection_open">Apri</string>
     <string name="service_protection_setup">Configura</string>
-    <string name="service_protection_shizuku_not_installed">Direct ADB non è ancora configurato.</string>
     <string name="service_protection_repair_now">Ripara ora</string>
     <string name="service_protection_repair_started">Tentativo di riavviare i blocchi di Horus</string>
     <string name="service_protection_no_screen">Questa schermata delle impostazioni non è disponibile su questo telefono</string>

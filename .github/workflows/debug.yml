@@ -57,7 +57,6 @@ jobs:
 
           test -s "$ROOT/PrivilegedBackend.kt"
           test -s "$ROOT/PrivilegedResult.kt"
-          test -s "$ROOT/ShizukuBackend.kt"
           test -s "$ROOT/PrivilegedRunner.kt"
 
           grep -Fq \
@@ -67,10 +66,6 @@ jobs:
           grep -Fq \
             "sealed class PrivilegedResult" \
             "$ROOT/PrivilegedResult.kt"
-
-          grep -Fq \
-            "object ShizukuBackend" \
-            "$ROOT/ShizukuBackend.kt"
 
           grep -Fq \
             "object PrivilegedRunner" \
@@ -127,37 +122,6 @@ jobs:
           fi
 
           echo "PASS: migrated files no longer execute commands directly through ShizukuRunner"
-
-      - name: Verify Shizuku backend remains present
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          RUNNER="app/src/main/java/neth/iecal/curbox/utils/ShizukuRunner.kt"
-          BACKEND="app/src/main/java/neth/iecal/curbox/utils/privileged/ShizukuBackend.kt"
-          MANIFEST="app/src/main/AndroidManifest.xml"
-          GRADLE="app/build.gradle.kts"
-
-          test -s "$RUNNER"
-          test -s "$BACKEND"
-
-          grep -Fq \
-            "ShizukuRunner.executeCommand" \
-            "$BACKEND"
-
-          grep -Fq \
-            "rikka.shizuku.ShizukuProvider" \
-            "$MANIFEST"
-
-          grep -Fq \
-            "implementation(libs.api)" \
-            "$GRADLE"
-
-          grep -Fq \
-            "implementation(libs.provider)" \
-            "$GRADLE"
-
-          echo "PASS: existing Shizuku backend remains intact"
 
       # ============================================================
       # PREFLIGHT 1: Required secrets
@@ -1318,11 +1282,8 @@ jobs:
             echo ""
             echo "- PrivilegedBackend source exists"
             echo "- PrivilegedResult source exists"
-            echo "- ShizukuBackend source exists"
             echo "- PrivilegedRunner source exists"
             echo "- Migrated command callers use PrivilegedRunner"
-            echo "- Migrated callers do not directly execute through ShizukuRunner"
-            echo "- Existing Shizuku backend/provider/dependencies remain present"
             echo ""
             echo "### Compile / quality gates"
             echo ""

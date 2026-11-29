@@ -314,7 +314,6 @@
     <string name="onboarding_non_session_title">ストア以外からのインストールを検出しました</string>
     <string name="onboarding_restricted_settings_desc">Android 13以降では、アプリストア（F-DroidやPlayストアなど）以外からインストールされたアプリのユーザー補助サービスが制限されます。権限を有効にするには、Horusの「制限付き設定」を手動で許可する必要があります。または、これを避けるためにF-Droidアプリ（ウェブサイトではなく）からインストールしてください。</string>
     <string name="onboarding_show_tutorial">権限を有効にするチュートリアルを表示</string>
-    <string name="onboarding_shizuku_grant">Direct ADBですべての権限を許可する</string>
     <string name="sync_paywall_body">Horusの機能はすべて無料です。デバイス間でのデータ同期だけが唯一の有料機能です。維持に費用がかかるサーバーが必要になるためです。あなたのデータは常に暗号化されているので、私でさえ読むことはできません。</string>
     <string name="sync_paywall_price">同期の料金は年間%1$sです。</string>
     <string name="sync_paywall_price_fallback">$25</string>
@@ -496,7 +495,6 @@
     <string name="service_protection_fix">修復</string>
     <string name="service_protection_open">開く</string>
     <string name="service_protection_setup">設定する</string>
-    <string name="service_protection_shizuku_not_installed">Direct ADBが動作していません。そのウェブサイトを開いています。</string>
     <string name="service_protection_repair_now">今すぐ修復</string>
     <string name="service_protection_repair_started">サービスの修復を試みています</string>
     <string name="service_protection_no_screen">このスマートフォンではその画面を開けませんでした</string>

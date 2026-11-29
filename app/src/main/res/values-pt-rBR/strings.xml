@@ -314,7 +314,6 @@
     <string name="onboarding_non_session_title">Instalação fora de loja detectada</string>
     <string name="onboarding_restricted_settings_desc">O Android 13 e versões mais recentes restringem serviços de acessibilidade para apps instalados fora de lojas de apps (como F-Droid ou Play Store). Para ativar as permissões, você vai precisar permitir manualmente as \'Configurações restritas\' para o Horus. Outra opção é instalar pelo app F-Droid (não pelo site) para evitar isso.</string>
     <string name="onboarding_show_tutorial">Mostrar tutorial para ativar permissões</string>
-    <string name="onboarding_shizuku_grant">Conceder todas as permissões com o Direct ADB</string>
     <string name="sync_paywall_body">Tudo no Horus é gratuito. Sincronizar seus dados entre dispositivos é o único recurso pago, porque precisa de um servidor que custa dinheiro para manter. Seus dados continuam criptografados, então nem eu consigo lê-los.</string>
     <string name="sync_paywall_price">A sincronização custa %1$s por ano.</string>
     <string name="sync_paywall_price_fallback">$25</string>
@@ -496,7 +495,6 @@
     <string name="service_protection_fix">Reparar</string>
     <string name="service_protection_open">Abrir</string>
     <string name="service_protection_setup">Configurar</string>
-    <string name="service_protection_shizuku_not_installed">O Direct ADB não está rodando. Abrindo o site dele.</string>
     <string name="service_protection_repair_now">Reparar agora</string>
     <string name="service_protection_repair_started">Tentando reparar meu serviço</string>
     <string name="service_protection_no_screen">Não consegui abrir essa tela neste celular</string>

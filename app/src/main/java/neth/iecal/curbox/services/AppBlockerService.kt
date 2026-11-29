@@ -197,19 +197,6 @@ class AppBlockerService : BaseBlockingService() {
                     Exception(t)
                 )
         }
-
-        try {
-            rikka.shizuku.ShizukuProvider
-                .requestBinderForNonProviderProcess(
-                    this
-                )
-        } catch (e: Exception) {
-            Log.e(
-                "Direct ADB",
-                "Failed to bind Direct ADB in non-provider process",
-                e
-            )
-        }
     }
 
     private val navigatorHandler =

@@ -368,7 +368,6 @@
   <string name="onboarding_non_session_title">Mağaza Dışı Kurulum Algılandı</string>
   <string name="onboarding_restricted_settings_desc">Android 13 ve sonrası, uygulama mağazaları (F-Droid veya Play Store gibi) dışından yüklenen uygulamaların Erişilebilirlik hizmetlerini kısıtlar. İzinleri açmak için Horus’ta “Kısıtlanmış ayarlar” seçeneğine elle izin vermen gerekir. Bu adımı atlamak için uygulamayı F-Droid web sitesi yerine F-Droid uygulamasından yükleyebilirsin.</string>
   <string name="onboarding_show_tutorial">İzinleri açma rehberini göster</string>
-  <string name="onboarding_shizuku_grant">Direct ADB ile tüm izinleri ver</string>
   <string name="sync_paywall_title">Premium Eşitleme</string>
   <string name="sync_paywall_subtitle">Horus verilerini tüm cihazlarında güncel tut.</string>
   <string name="sync_paywall_body">Ayarlarını, odak oturumlarını ve süre istatistiklerini tarayıcılar ve telefonlar arasında eşitle. Verilerin uçtan uca şifreli kalır.</string>
@@ -565,7 +564,6 @@
   <string name="service_protection_fix">Düzelt</string>
   <string name="service_protection_open">Aç</string>
   <string name="service_protection_setup">Ayarla</string>
-  <string name="service_protection_shizuku_not_installed">Direct ADB çalışmıyor. Web sitesi açılıyor.</string>
   <string name="service_protection_repair_now">Şimdi onar</string>
   <string name="service_protection_repair_started">Horus engelleyicileri yeniden başlatılmaya çalışılıyor</string>
   <string name="service_protection_no_screen">Bu ayar ekranı bu telefonda kullanılamıyor</string>

@@ -11,7 +11,6 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import neth.iecal.curbox.utils.privileged.PrivilegedRunner
-import rikka.shizuku.Shizuku
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
@@ -304,8 +303,8 @@ object RemoteControlGuardian {
     }
 
     /**
-     * Probes Shizuku binder and permission without ever requesting
-     * permission from the Guardian.
+     * Probes whether a privileged backend (Direct ADB) is ready, without ever
+     * requesting anything from the Guardian.
      *
      * Any Throwable during the probe is treated as the binder being
      * unavailable. checkSelfPermission is only called after a
@@ -316,20 +315,8 @@ object RemoteControlGuardian {
             try {
                 if (PrivilegedRunner.isAvailable()) {
                     ShizukuReadiness.READY
-                } else if (!Shizuku.pingBinder()) {
-                    ShizukuReadiness.BINDER_UNAVAILABLE
                 } else {
-                    val permission =
-                        Shizuku.checkSelfPermission()
-
-                    if (
-                        permission ==
-                        PackageManager.PERMISSION_GRANTED
-                    ) {
-                        ShizukuReadiness.READY
-                    } else {
-                        ShizukuReadiness.PERMISSION_DENIED
-                    }
+                    ShizukuReadiness.BINDER_UNAVAILABLE
                 }
             } catch (t: Throwable) {
                 ShizukuReadiness.BINDER_UNAVAILABLE

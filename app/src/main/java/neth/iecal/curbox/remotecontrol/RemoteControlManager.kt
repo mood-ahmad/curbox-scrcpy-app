@@ -12,7 +12,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import neth.iecal.curbox.utils.privileged.PrivilegedRunner
-import rikka.shizuku.Shizuku
 import java.io.File
 import java.io.FileOutputStream
 
@@ -1643,38 +1642,12 @@ object RemoteControlManager {
 
     private fun checkShizukuReadiness():
         ShizukuReadiness {
-        // Any ready privileged backend (Shizuku or Direct ADB) is enough.
-        val anyBackendReady =
-            try {
-                PrivilegedRunner.isAvailable()
-            } catch (_: Throwable) {
-                false
-            }
-        if (anyBackendReady) {
-            return ShizukuReadiness.READY
-        }
-        val binderReady =
-            try {
-                Shizuku.pingBinder()
-            } catch (_: Throwable) {
-                return ShizukuReadiness.BINDER_UNAVAILABLE
-            }
-
-        if (!binderReady) {
-            return ShizukuReadiness.BINDER_UNAVAILABLE
-        }
-
+        // Direct ADB is the only privileged backend.
         return try {
-            val permission =
-                Shizuku.checkSelfPermission()
-
-            if (
-                permission ==
-                PackageManager.PERMISSION_GRANTED
-            ) {
+            if (PrivilegedRunner.isAvailable()) {
                 ShizukuReadiness.READY
             } else {
-                ShizukuReadiness.PERMISSION_DENIED
+                ShizukuReadiness.BINDER_UNAVAILABLE
             }
         } catch (_: Throwable) {
             ShizukuReadiness.BINDER_UNAVAILABLE
@@ -1688,7 +1661,7 @@ object RemoteControlManager {
         var attempt = 0
 
         // With a Direct ADB identity on the device, Shizuku is not the path
-        // the user relies on, so do not spend 10 s waiting for its binder.
+        // the user relies on, so do not spend 10 s waiting.
         val maxAttempts =
             try {
                 val ctx = appContextForLimits

@@ -22,9 +22,6 @@ class DirectAccessSetupFragment : Fragment() {
     companion object {
         private const val PAIRING_CODE_LENGTH =
             6
-
-        private const val SHIZUKU_PERMISSION_REQUEST_CODE =
-            1001
     }
 
     private var _binding:
@@ -40,7 +37,7 @@ class DirectAccessSetupFragment : Fragment() {
         false
 
     /**
-     * True after either Direct ADB or Shizuku has successfully applied the
+     * True after Direct ADB has successfully applied the
      * persistent privileges required by CurBox.
      */
     private var privilegedAccessReady =
@@ -75,38 +72,7 @@ class DirectAccessSetupFragment : Fragment() {
     private var waitingForAccessibilityEnable =
         false
 
-    private val shizukuPermissionListener =
-        rikka.shizuku.Shizuku.OnRequestPermissionResultListener {
-                requestCode,
-                grantResult ->
 
-            if (
-                requestCode !=
-                SHIZUKU_PERMISSION_REQUEST_CODE
-            ) {
-                return@OnRequestPermissionResultListener
-            }
-
-            postToUi {
-                if (
-                    grantResult ==
-                    PackageManager.PERMISSION_GRANTED
-                ) {
-                    applyPersistentPrivilegesUsingShizuku()
-                } else {
-                    setOperationInProgress(
-                        false
-                    )
-
-                    updateShizukuState()
-
-                    binding
-                        .statusText
-                        .text =
-                        getString(neth.iecal.curbox.R.string.dax_067)
-                }
-            }
-        }
 
     override fun onCreate(
         savedInstanceState: Bundle?
@@ -114,14 +80,6 @@ class DirectAccessSetupFragment : Fragment() {
         super.onCreate(
             savedInstanceState
         )
-
-        try {
-            rikka.shizuku.Shizuku
-                .addRequestPermissionResultListener(
-                    shizukuPermissionListener
-                )
-        } catch (_: Throwable) {
-        }
     }
 
     override fun onCreateView(
@@ -194,15 +152,6 @@ class DirectAccessSetupFragment : Fragment() {
             }
 
         binding
-            .shizukuButton
-            .setOnClickListener {
-                waitingForAccessibilityEnable =
-                    false
-
-                startShizukuSetup()
-            }
-
-        binding
             .continueButton
             .setOnClickListener {
                 if (!privilegedAccessReady) {
@@ -217,7 +166,6 @@ class DirectAccessSetupFragment : Fragment() {
             }
 
         updateWirelessDebuggingStatus()
-        updateShizukuState()
         refreshGuidance()
 
         when {
@@ -247,7 +195,6 @@ class DirectAccessSetupFragment : Fragment() {
         }
 
         updateWirelessDebuggingStatus()
-        updateShizukuState()
         refreshGuidance()
 
         resumeAfterAccessibilityEnable()
@@ -275,13 +222,6 @@ class DirectAccessSetupFragment : Fragment() {
     }
 
     override fun onDestroy() {
-        try {
-            rikka.shizuku.Shizuku
-                .removeRequestPermissionResultListener(
-                    shizukuPermissionListener
-                )
-        } catch (_: Throwable) {
-        }
 
         super.onDestroy()
     }
@@ -617,146 +557,9 @@ class DirectAccessSetupFragment : Fragment() {
         )
     }
 
-    private fun startShizukuSetup() {
-        if (operationInProgress) {
-            return
-        }
 
-        waitingForAccessibilityEnable =
-            false
 
-        if (
-            !PermissionUtils
-                .isShizukuAvailable()
-        ) {
-            updateShizukuState()
 
-            binding
-                .statusText
-                .text =
-                getString(neth.iecal.curbox.R.string.dax_068)
-
-            return
-        }
-
-        manualFallbackVisible =
-            false
-
-        retryConnectionVisible =
-            false
-
-        openSettingsWhenAccessibilityReady =
-            false
-
-        settingsOpenedForCurrentAttempt =
-            false
-
-        setOperationInProgress(
-            true
-        )
-
-        binding
-            .statusText
-            .text =
-            getString(neth.iecal.curbox.R.string.dax_069)
-
-        if (
-            PermissionUtils
-                .hasShizukuPermission()
-        ) {
-            applyPersistentPrivilegesUsingShizuku()
-            return
-        }
-
-        try {
-            rikka.shizuku.Shizuku
-                .requestPermission(
-                    SHIZUKU_PERMISSION_REQUEST_CODE
-                )
-        } catch (error: Throwable) {
-            setOperationInProgress(
-                false
-            )
-
-            updateShizukuState()
-
-            binding
-                .statusText
-                .text =
-                buildErrorMessage(
-                    prefix =
-                        getString(neth.iecal.curbox.R.string.dax_070),
-                    cause =
-                        error.message
-                )
-        }
-    }
-
-    private fun applyPersistentPrivilegesUsingShizuku() {
-        val appContext =
-            context
-                ?.applicationContext
-
-        if (appContext == null) {
-            setOperationInProgress(
-                false
-            )
-
-            return
-        }
-
-        binding
-            .statusText
-            .text =
-            getString(neth.iecal.curbox.R.string.dax_031)
-
-        PersistentPrivilegesManager.apply(
-            context =
-                appContext,
-            listener =
-                object :
-                    PersistentPrivilegesManager.Listener {
-
-                    override fun onComplete(
-                        result:
-                            PersistentPrivilegesManager.Result
-                    ) {
-                        postToUi {
-                            setOperationInProgress(
-                                false
-                            )
-
-                            updateShizukuState()
-
-                            if (result.success) {
-                                showPrivilegedAccessReady(
-                                    message =
-                                        getString(neth.iecal.curbox.R.string.dax_071)
-                                )
-                            } else {
-                                privilegedAccessReady =
-                                    false
-
-                                binding
-                                    .continueButton
-                                    .isEnabled =
-                                    false
-
-                                binding
-                                    .statusText
-                                    .text =
-                                    buildErrorMessage(
-                                        prefix =
-                                            getString(neth.iecal.curbox.R.string.dax_072),
-                                        cause =
-                                            result.error
-                                    )
-                            }
-                        }
-                    }
-                }
-        )
-    }
 
     private fun applyPersistentPrivilegesAfterDirectAdb() {
         val appContext =
@@ -1259,7 +1062,6 @@ class DirectAccessSetupFragment : Fragment() {
             .isEnabled =
             true
 
-        updateShizukuState()
     }
 
     private fun showAutomaticPairingState() {
@@ -1310,7 +1112,6 @@ class DirectAccessSetupFragment : Fragment() {
             getString(neth.iecal.curbox.R.string.dax_076)
 
         updateWirelessDebuggingStatus()
-        updateShizukuState()
     }
 
     private fun showManualFallback(
@@ -1455,13 +1256,6 @@ class DirectAccessSetupFragment : Fragment() {
             .openWirelessDebuggingButton
             .isEnabled =
             !inProgress
-
-        binding
-            .shizukuButton
-            .isEnabled =
-            !inProgress &&
-                PermissionUtils
-                    .isShizukuAvailable()
     }
 
     private fun updateWirelessDebuggingStatus() {
@@ -1480,54 +1274,7 @@ class DirectAccessSetupFragment : Fragment() {
             }
     }
 
-    private fun updateShizukuState() {
-        val currentBinding =
-            _binding
-                ?: return
 
-        val available =
-            false
-
-        currentBinding
-            .shizukuCard
-            .visibility =
-            if (available) {
-                View.VISIBLE
-            } else {
-                View.GONE
-            }
-
-        if (!available) {
-            return
-        }
-
-        val permissionGranted =
-            PermissionUtils
-                .hasShizukuPermission()
-
-        currentBinding
-            .shizukuStatus
-            .text =
-            if (permissionGranted) {
-                getString(neth.iecal.curbox.R.string.dax_080)
-            } else {
-                getString(neth.iecal.curbox.R.string.dax_081)
-            }
-
-        currentBinding
-            .shizukuButton
-            .text =
-            if (permissionGranted) {
-                getString(neth.iecal.curbox.R.string.dax_082)
-            } else {
-                getString(neth.iecal.curbox.R.string.dax_083)
-            }
-
-        currentBinding
-            .shizukuButton
-            .isEnabled =
-            !operationInProgress
-    }
 
     private fun openAccessibilitySettings() {
         neth.iecal.curbox.utils.privileged.adb.AccessibilityReturnRequest.request(requireContext())

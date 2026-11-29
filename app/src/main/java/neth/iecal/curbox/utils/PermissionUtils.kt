@@ -75,24 +75,12 @@ object PermissionUtils {
         ) == PackageManager.PERMISSION_GRANTED
     }
 
-    fun isShizukuAvailable(): Boolean {
-        return try {
-            rikka.shizuku.Shizuku.pingBinder()
-        } catch (e: Exception) {
-            false
-        }
-    }
 
-    fun hasShizukuPermission(): Boolean {
-        return try {
-            rikka.shizuku.Shizuku.checkSelfPermission() == android.content.pm.PackageManager.PERMISSION_GRANTED
-        } catch (e: Exception) {
-            false
-        }
-    }
+
+
 
     /**
-     * True when any privileged backend (Shizuku or Direct ADB) can run commands.
+     * True when any privileged backend (Direct ADB) can run commands.
      */
     fun hasPrivilegedAccess(): Boolean {
         return try {

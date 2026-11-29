@@ -376,7 +376,6 @@
     <string name="onboarding_non_session_title">Nicht sitzungsbasierte Installation erkannt</string>
     <string name="onboarding_restricted_settings_desc">Android 13+ schränkt Zugriffsdienste für Apps, die nicht aus App Stores (wie F-Droid oder Play Store) kommen ein. Um Berechtigungen zu aktivieren musst du \'Eingeschränkte Einstellungen\' manuell für Horus aktivieren. Alternativ installire via F-Droid App (nicht Webseite), um dies zu vermeiden.</string>
     <string name="onboarding_show_tutorial">Anleitung um Berechtigungen zu aktivieren anzeigen</string>
-    <string name="onboarding_shizuku_grant">Gewähre alle Berechtigungen mit Direct ADB</string>
     <string name="sync_paywall_title">Stelle die Einrichtung der Synchronisation fertig.</string>
     <string name="sync_paywall_subtitle">Dein Account ist bereit. Wähle den jährlichen Plan um fortzufahren.</string>
     <string name="sync_paywall_body">Ein Plan. Alles unten geschriebene ist darin enthalten</string>
@@ -1269,7 +1268,6 @@
     <string name="service_protection_fix">Reparieren</string>
     <string name="service_protection_open">Öffnen</string>
     <string name="service_protection_setup">Einrichten</string>
-    <string name="service_protection_shizuku_not_installed">Direct ADB läuft nicht. Öffen die Webseite.</string>
     <string name="service_protection_repair_now">Jetzt reparieren</string>
     <string name="service_protection_repair_started">Versuche Horus\' Sperren neuzustarten</string>
     <string name="service_protection_no_screen">Diese Einstellungen sind auf diesem Handy nicht verfügbar.</string>

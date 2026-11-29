@@ -315,7 +315,6 @@
     <string name="onboarding_non_session_title">تم اكتشاف تثبيت خارج متجر التطبيقات</string>
     <string name="onboarding_restricted_settings_desc">يقيّد أندرويد 13 وما بعده خدمات إمكانية الوصول للتطبيقات المثبتة من خارج المتاجر الرسمية. لتفعيل الأذونات، ستحتاج إلى السماح يدويًا بـ\'الإعدادات المقيدة\' لتطبيق Horus.</string>
     <string name="onboarding_show_tutorial">عرض شرح لتفعيل الأذونات</string>
-    <string name="onboarding_shizuku_grant">منح كل الأذونات باستخدام ⁨Direct ADB⁩</string>
     <string name="sync_paywall_body">كل ما في Horus مجاني. مزامنة بياناتك بين الأجهزة هي الميزة المدفوعة الوحيدة، لأنها تحتاج إلى خادم تكلفة تشغيله مالية. تبقى بياناتك مشفّرة بحيث لا أستطيع قراءتها حتى أنا.</string>
     <string name="sync_paywall_price">تكلفة المزامنة %1$s سنويًا.</string>
     <string name="sync_paywall_price_fallback">$25</string>
@@ -497,7 +496,6 @@
     <string name="service_protection_fix">إصلاح</string>
     <string name="service_protection_open">فتح</string>
     <string name="service_protection_setup">إعداد</string>
-    <string name="service_protection_shizuku_not_installed">⁨Direct ADB⁩ لا يعمل. جارٍ فتح موقعه.</string>
     <string name="service_protection_repair_now">إصلاح الآن</string>
     <string name="service_protection_repair_started">جارٍ محاولة إصلاح خدمتي</string>
     <string name="service_protection_no_screen">لم أتمكن من فتح تلك الشاشة على هذا الهاتف</string>

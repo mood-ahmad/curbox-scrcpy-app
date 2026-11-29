@@ -378,7 +378,6 @@
     <string name="onboarding_non_session_title">Đã phát hiện cài đặt không dựa trên phiên</string>
     <string name="onboarding_restricted_settings_desc">Android 13+ hạn chế các dịch vụ Hỗ trợ tiếp cận đối với các ứng dụng được cài đặt bên ngoài cửa hàng ứng dụng (như F-Droid hoặc Play Store). Để bật quyền, bạn cần phải cho phép \'Cài đặt bị hạn chế\' theo cách thủ công đối với Horus. Ngoài ra, hãy cài đặt qua ứng dụng F-Droid (không phải trang web) để tránh điều này.</string>
     <string name="onboarding_show_tutorial">Hiển thị hướng dẫn để kích hoạt quyền</string>
-    <string name="onboarding_shizuku_grant">Cấp mọi quyền với Direct ADB</string>
     <string name="sync_paywall_title">Đồng bộ hóa cao cấp</string>
     <string name="sync_paywall_subtitle">Luôn cập nhật dữ liệu Horus của bạn trên mọi thiết bị.</string>
     <string name="sync_paywall_body">Đồng bộ hóa cài đặt, phiên tập trung và thống kê thời gian của bạn trên các trình duyệt và điện thoại. Dữ liệu của bạn luôn được mã hóa từ đầu đến cuối.</string>
@@ -1264,7 +1263,6 @@
     <string name="service_protection_fix">Sửa chữa</string>
     <string name="service_protection_open">Mở</string>
     <string name="service_protection_setup">Cài đặt</string>
-    <string name="service_protection_shizuku_not_installed">Direct ADB không chạy. Khai trương trang web của nó.</string>
     <string name="service_protection_repair_now">Sửa chữa ngay bây giờ</string>
     <string name="service_protection_repair_started">Đang cố gắng khởi động lại trình chặn Horus</string>
     <string name="service_protection_no_screen">Màn hình cài đặt này không khả dụng trên điện thoại này</string>

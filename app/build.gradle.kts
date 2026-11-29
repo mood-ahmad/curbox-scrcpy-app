@@ -393,8 +393,6 @@ dependencies {
     )
 
     // Existing Shizuku dependencies.
-    implementation(libs.api)
-    implementation(libs.provider)
 
     // Direct ADB backend dependencies.
     implementation(

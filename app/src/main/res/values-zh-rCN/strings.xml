@@ -314,7 +314,6 @@
     <string name="onboarding_non_session_title">检测到非应用商店安装方式</string>
     <string name="onboarding_restricted_settings_desc">Android 13 及以上系统会限制非应用商店（如 F-Droid 或应用商店以外）安装的应用使用无障碍服务。你需要手动为 Horus 允许“受限设置”才能开启权限。你也可以改为通过 F-Droid 应用（而不是官网）安装，以避免这个问题。</string>
     <string name="onboarding_show_tutorial">显示开启权限的教程</string>
-    <string name="onboarding_shizuku_grant">用 Direct ADB 授予全部权限</string>
     <string name="sync_paywall_body">Horus 里的一切都是免费的。跨设备同步数据是唯一的付费功能，因为它需要用到一台需要付费维护的服务器。你的数据始终保持加密，就连我也无法读取。</string>
     <string name="sync_paywall_price">同步费用为每年 %1$s。</string>
     <string name="sync_paywall_price_fallback">$25</string>
@@ -496,7 +495,6 @@
     <string name="service_protection_fix">修复</string>
     <string name="service_protection_open">打开</string>
     <string name="service_protection_setup">设置</string>
-    <string name="service_protection_shizuku_not_installed">Direct ADB 未运行，正在打开它的官网。</string>
     <string name="service_protection_repair_now">立即修复</string>
     <string name="service_protection_repair_started">正在尝试修复我的服务</string>
     <string name="service_protection_no_screen">我无法在这台手机上打开该页面</string>
