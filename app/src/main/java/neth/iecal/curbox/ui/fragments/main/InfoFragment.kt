@@ -124,8 +124,7 @@ class InfoFragment : Fragment() {
             binding.root,
             com.google.android.material.R.attr.colorSurface
         )
-        val fadePx = 18f * density
-        val solidPad = (10f * density).toInt()
+        val fadePx = 28f * density
         binding.creatorScrim.background = object : android.graphics.drawable.Drawable() {
             private val paint = android.graphics.Paint()
             override fun onBoundsChange(b: android.graphics.Rect) {
@@ -161,7 +160,7 @@ class InfoFragment : Fragment() {
                 card.layoutParams = lp
                 binding.creatorScrim.let { sc ->
                     val sl = sc.layoutParams
-                    sl.height = cardPx + (16f * density).toInt() + topInset + solidPad + fadePx.toInt()
+                    sl.height = cardPx + (16f * density).toInt() + topInset + fadePx.toInt()
                     sc.layoutParams = sl
                 }
             }
