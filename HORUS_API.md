@@ -4,7 +4,7 @@ Horus exposes an API that lets other apps control it, much like Shizuku does: yo
 service, the user approves your app once, and after that you can run commands and read state. Access
 is per app and revocable, so the user stays in control.
 
-This document is the integration guide. A complete working client lives in the `:apitester` module
+This document is the integration guide. A complete working client lives in the `:api-sample` module
 of this repo; read its `MainActivity.kt` alongside this doc.
 
 ---
@@ -223,11 +223,11 @@ api?.query("FOCUS_ACTIVE")                         // confirm: {"active":"true",
 
 ## Try it with the bundled tester
 
-The `:apitester` module is a runnable app that drives every call in this doc, including a
+The `:api-sample` module is a runnable app that drives every call in this doc, including a
 "Dump everything" button that lists all groups and status at once.
 
 ```bash
-./gradlew :app:installAndGrantAccessibilityFdroidDebug :apitester:installDebug
+./gradlew :app:installAndGrantAccessibilityFdroidDebug :api-sample:installDebug
 adb shell am start -n neth.iecal.curbox.apitester/.MainActivity
 ```
 
