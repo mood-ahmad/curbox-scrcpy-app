@@ -37,9 +37,6 @@ class GrayscaleFragment : Fragment() {
 
     private val viewModel: GrayscaleViewModel by activityViewModels()
 
-
-        }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
     }
