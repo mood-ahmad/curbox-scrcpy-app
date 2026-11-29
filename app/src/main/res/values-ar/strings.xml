@@ -315,7 +315,7 @@
     <string name="onboarding_non_session_title">تم اكتشاف تثبيت خارج متجر التطبيقات</string>
     <string name="onboarding_restricted_settings_desc">يقيّد أندرويد 13 وما بعده خدمات إمكانية الوصول للتطبيقات المثبتة من خارج المتاجر الرسمية. لتفعيل الأذونات، ستحتاج إلى السماح يدويًا بـ\'الإعدادات المقيدة\' لتطبيق Horus.</string>
     <string name="onboarding_show_tutorial">عرض شرح لتفعيل الأذونات</string>
-    <string name="onboarding_shizuku_grant">منح كل الأذونات باستخدام Direct ADB</string>
+    <string name="onboarding_shizuku_grant">منح كل الأذونات باستخدام ⁨Direct ADB⁩</string>
     <string name="sync_paywall_body">كل ما في Horus مجاني. مزامنة بياناتك بين الأجهزة هي الميزة المدفوعة الوحيدة، لأنها تحتاج إلى خادم تكلفة تشغيله مالية. تبقى بياناتك مشفّرة بحيث لا أستطيع قراءتها حتى أنا.</string>
     <string name="sync_paywall_price">تكلفة المزامنة %1$s سنويًا.</string>
     <string name="sync_paywall_price_fallback">$25</string>
@@ -348,9 +348,9 @@
     <string name="btn_clear_filters">مسح الفلاتر</string>
     <string name="empty_intents_title">لم يُعثر على أي سجلات.</string>
     <string name="empty_intents_desc">جرّب تعديل الفلاتر أو فتح تطبيق.</string>
-    <string name="grayscale_shizuku_title">يلزم إذن Direct ADB</string>
-    <string name="grayscale_shizuku_desc">تحتاج هذه الميزة إلى إذن Direct ADB لتطبيق فلتر التدرج الرمادي بشكل صحيح.</string>
-    <string name="grayscale_secure_settings_desc">يحتاج Horus إلى إذن لمرة واحدة لتغيير ألوان شاشتك. امنحه مرة واحدة عبر Direct ADB. بعد ذلك، يعمل التدرج الرمادي من تلقاء نفسه، حتى بعد إعادة تشغيل هاتفك.</string>
+    <string name="grayscale_shizuku_title">يلزم إذن ⁨Direct ADB⁩</string>
+    <string name="grayscale_shizuku_desc">تحتاج هذه الميزة إلى إذن ⁨Direct ADB⁩ لتطبيق فلتر التدرج الرمادي بشكل صحيح.</string>
+    <string name="grayscale_secure_settings_desc">يحتاج Horus إلى إذن لمرة واحدة لتغيير ألوان شاشتك. امنحه مرة واحدة عبر ⁨Direct ADB⁩. بعد ذلك، يعمل التدرج الرمادي من تلقاء نفسه، حتى بعد إعادة تشغيل هاتفك.</string>
     <string name="btn_grant_permission">منح الإذن</string>
     <string name="picker_control_tap_to_select">اضغط على عنصر لتحديده</string>
     <string name="btn_deeper">أعمق</string>
@@ -493,11 +493,11 @@
     <string name="service_protection_row_autostart_desc">تُخفي شركة هاتفك إعدادًا يسمح لي بالبدء تلقائيًا. يُرجى السماح به.</string>
     <string name="service_protection_row_shizuku_title">الإصلاح التلقائي</string>
     <string name="service_protection_shizuku_on">أستطيع إعادة تشغيل خدمتي بنفسي</string>
-    <string name="service_protection_shizuku_off">أعدّ Direct ADB لأتمكن من إصلاح نفسي</string>
+    <string name="service_protection_shizuku_off">أعدّ ⁨Direct ADB⁩ لأتمكن من إصلاح نفسي</string>
     <string name="service_protection_fix">إصلاح</string>
     <string name="service_protection_open">فتح</string>
     <string name="service_protection_setup">إعداد</string>
-    <string name="service_protection_shizuku_not_installed">Direct ADB لا يعمل. جارٍ فتح موقعه.</string>
+    <string name="service_protection_shizuku_not_installed">⁨Direct ADB⁩ لا يعمل. جارٍ فتح موقعه.</string>
     <string name="service_protection_repair_now">إصلاح الآن</string>
     <string name="service_protection_repair_started">جارٍ محاولة إصلاح خدمتي</string>
     <string name="service_protection_no_screen">لم أتمكن من فتح تلك الشاشة على هذا الهاتف</string>
@@ -507,7 +507,7 @@
     <string name="service_protection_device_owner_warning">هذا هو الخيار الأقوى. يبقى مفعّلًا حتى بعد الإيقاف القسري، ويمنع إلغاء التثبيت بالكامل. يعمل فقط على هاتف بلا حسابات مضافة، ومن الصعب التراجع عنه لاحقًا. لا تفعّله إلا إذا كنت متأكدًا.</string>
     <string name="service_protection_cancel">إلغاء</string>
     <string name="service_protection_continue">متابعة</string>
-    <string name="service_protection_help_popup">غالبًا ما توقف الهواتف التطبيقات العاملة في الخلفية لتوفير البطارية. تفعّل هذه الشاشة حرية البطارية، والتشغيل التلقائي، ومراقبًا يتحقق من خدمتي، وإن أعددت Direct ADB، القدرة على إعادة تشغيل خدمتي بنفسي. لا شيء يمكن أن يجعل تطبيقًا مستحيل الإيقاف فعليًا، لكن هذه العناصر معًا تجعل ذلك صعبًا جدًا.</string>
+    <string name="service_protection_help_popup">غالبًا ما توقف الهواتف التطبيقات العاملة في الخلفية لتوفير البطارية. تفعّل هذه الشاشة حرية البطارية، والتشغيل التلقائي، ومراقبًا يتحقق من خدمتي، وإن أعددت ⁨Direct ADB⁩، القدرة على إعادة تشغيل خدمتي بنفسي. لا شيء يمكن أن يجعل تطبيقًا مستحيل الإيقاف فعليًا، لكن هذه العناصر معًا تجعل ذلك صعبًا جدًا.</string>
     <string name="service_protection_channel_name">حماية الخدمة</string>
     <string name="service_protection_down_title">توقفت حواجبي</string>
     <string name="service_protection_down_text">اضغط لإعادة تشغيلها حتى تستمر حواجبك في العمل.</string>
@@ -832,7 +832,7 @@
     <string name="guidance_legacy_title">إصدار أندرويد ده مفيهوش Wireless debugging</string>
     <string name="guidance_legacy_step1">Wireless debugging محتاج أندرويد 11 أو أحدث. تقدر تستخدم الوصول المباشر بكمبيوتر مرة واحدة.</string>
     <string name="guidance_legacy_step2">وصّل الموبايل بالكمبيوتر بكابل USB ونفّذ الأمر المنسوخ: adb tcpip 5555</string>
-    <string name="guidance_legacy_step3">أو أكمل إعداد Direct ADB تحت.</string>
+    <string name="guidance_legacy_step3">أو أكمل إعداد ⁨Direct ADB⁩ تحت.</string>
     <string name="guidance_legacy_button">انسخ الأمر</string>
     <string name="guidance_devopts_title">شغّل خيارات المطوّر</string>
     <string name="guidance_devopts_step1">افتح الإعدادات ثم حول الهاتف (أو معلومات البرنامج).</string>

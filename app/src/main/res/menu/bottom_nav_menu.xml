@@ -12,11 +12,6 @@
         android:title="@string/focus" />
 
     <item
-        android:id="@+id/nav_direct_access"
-        android:icon="@drawable/ic_nav_direct"
-        android:title="@string/direct_access_tab" />
-
-    <item
         android:id="@+id/nav_reducers"
         android:icon="@drawable/ic_nav_reducers"
         android:title="@string/reducers" />

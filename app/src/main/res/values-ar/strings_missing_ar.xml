@@ -4,7 +4,7 @@
     <string name="engine_diagnostics_menu">تشخيص المحرك</string>
     <string name="engine_btn_event_log">سجل الأحداث</string>
     <string name="engine_btn_engine_status">حالة المحرك</string>
-    <string name="engine_btn_check_shizuku">فحص Direct ADB والملفات</string>
+    <string name="engine_btn_check_shizuku">فحص ⁨Direct ADB⁩ والملفات</string>
     <string name="engine_btn_list_files">عرض الملفات</string>
     <string name="engine_btn_signaling_help">مساعدة Signaling</string>
     <string name="engine_btn_agent_help">سجل الوكيل</string>
