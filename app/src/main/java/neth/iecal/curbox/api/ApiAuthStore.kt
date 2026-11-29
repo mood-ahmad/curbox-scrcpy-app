@@ -5,7 +5,7 @@ import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 
 /**
- * Stores the Curbox API state: whether the API is on at all, and which apps the user has allowed.
+ * Stores the Horus API state: whether the API is on at all, and which apps the user has allowed.
  *
  * Identity is the calling app's package, so the user can see exactly who has access and revoke any
  * of them, the same way the Shizuku manager lists its allowed apps. Kept in the shared

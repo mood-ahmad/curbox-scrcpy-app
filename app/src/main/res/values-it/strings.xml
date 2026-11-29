@@ -32,7 +32,7 @@
     <string name="focus_completion_rate">Completate</string>
     <string name="focus_top_tags">Tag principali</string>
     <string name="quick_setup_guide">Guida rapida alla configurazione</string>
-    <string name="curbox_needs_accessibility_permissions_to_help">
+    <string name="horus_needs_accessibility_permissions_to_help">
         Horus necessita dei permessi di accessibilità per aiutarti a monitorare il tempo trascorso sullo schermo. Il processo di configurazione varia in base a come hai installato l\'app.
     </string>
     <string name="fdroid_installation">Installazione F-Droid</string>

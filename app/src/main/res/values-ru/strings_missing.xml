@@ -124,7 +124,7 @@
     <string name="focus_pomodoro_focus_progress">%1$s • Фокус %2$d из %3$d</string>
     <string name="focus_pomodoro_break_progress">%1$s • Перерыв после фокуса %2$d из %3$d</string>
     <string name="autodnd_help_popup">Автоматически отключает звук уведомлений во время сессий фокуса.</string>
-    <string name="curbox_also_on">Horus также есть на</string>
+    <string name="horus_also_on">Horus также есть на</string>
     <string name="label_browser_extension">Расширение для браузера</string>
     <string name="total_this_week">ИТОГО ЗА НЕДЕЛЮ</string>
     <string name="total_for_period">ИТОГО · %1$s</string>

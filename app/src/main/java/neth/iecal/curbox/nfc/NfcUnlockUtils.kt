@@ -14,7 +14,7 @@ import android.nfc.tech.NdefFormatable
 /**
  * Shared NFC helpers for the unlock-method feature.
  *
- * A tag matches by the text payload Curbox wrote onto it ("write new tag") or by its hardware UID
+ * A tag matches by the text payload Horus wrote onto it ("write new tag") or by its hardware UID
  * ("register existing tag"). [keysFromTag] returns both candidates, so either registration style
  * unlocks if it hits the stored key map.
  */

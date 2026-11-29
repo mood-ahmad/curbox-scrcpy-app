@@ -8,7 +8,7 @@ import neth.iecal.curbox.services.AppBlockerService
 import neth.iecal.curbox.utils.privileged.adb.BatteryUnrestrictedNavigator
 
 /**
- * Applies CurBox privileges that can persist after the privileged shell
+ * Applies Horus privileges that can persist after the privileged shell
  * operation itself has finished.
  *
  * Runtime/user-facing permissions such as POST_NOTIFICATIONS deliberately do
@@ -29,12 +29,12 @@ object PersistentPrivilegesManager {
     }
 
     /**
-     * Applies the persistent privileges CurBox can configure through an
+     * Applies the persistent privileges Horus can configure through an
      * available privileged backend.
      *
      * The command is idempotent:
      * - SYSTEM_ALERT_WINDOW is set to allow.
-     * - DND policy access is allowed for CurBox.
+     * - DND policy access is allowed for Horus.
      * - WRITE_SECURE_SETTINGS is granted only on builds that support it.
      * - AppBlockerService is appended to the existing enabled accessibility
      *   services list without removing other services.

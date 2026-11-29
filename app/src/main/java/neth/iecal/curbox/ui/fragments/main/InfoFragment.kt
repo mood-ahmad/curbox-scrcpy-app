@@ -486,7 +486,7 @@ class InfoFragment : Fragment() {
                 putExtra(
                     Intent.EXTRA_TEXT,
                     getString(
-                        R.string.share_curbox_message
+                        R.string.share_horus_message
                     )
                 )
             }

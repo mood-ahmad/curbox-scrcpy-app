@@ -135,7 +135,7 @@ object ServiceProtectionManager {
     }
 
     /**
-     * Adds the CurBox accessibility service back into the secure settings
+     * Adds the Horus accessibility service back into the secure settings
      * list through the currently available privileged backend.
      */
     private fun reEnableAccessibilityServices(
@@ -187,7 +187,7 @@ object ServiceProtectionManager {
     }
 
     /**
-     * Keeps CurBox out of doze and allows its background execution through
+     * Keeps Horus out of doze and allows its background execution through
      * the currently available privileged backend.
      */
     /**
@@ -232,7 +232,7 @@ object ServiceProtectionManager {
     /**
      * The strongest protection tier.
      *
-     * Makes CurBox a device owner when Android allows it. The command itself
+     * Makes Horus a device owner when Android allows it. The command itself
      * is executed through whichever privileged backend is available.
      */
     fun setDeviceOwner(

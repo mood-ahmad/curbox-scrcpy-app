@@ -124,7 +124,7 @@
     <string name="focus_pomodoro_focus_progress">%1$s • 专注 %2$d/%3$d</string>
     <string name="focus_pomodoro_break_progress">%1$s • 第 %2$d/%3$d 轮专注后的休息</string>
     <string name="autodnd_help_popup">专注期间自动将通知静音。</string>
-    <string name="curbox_also_on">Horus 还可在以下平台使用</string>
+    <string name="horus_also_on">Horus 还可在以下平台使用</string>
     <string name="label_browser_extension">浏览器扩展</string>
     <string name="total_this_week">本周总计</string>
     <string name="total_for_period">总计 · %1$s</string>

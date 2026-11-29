@@ -17,7 +17,7 @@ import neth.iecal.curbox.utils.privileged.PrivilegedRunner
 import java.util.concurrent.atomic.AtomicLong
 
 /**
- * Diagnostics for the CurBox remote-control engine.
+ * Diagnostics for the Horus remote-control engine.
  *
  * Shell-based diagnostics run through privileged access (Shizuku or Direct ADB).
  *

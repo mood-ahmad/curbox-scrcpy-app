@@ -1,9 +1,9 @@
 package neth.iecal.curbox.api
 
 /**
- * The public contract for the Curbox API.
+ * The public contract for the Horus API.
  *
- * Other apps bind to [CurboxApiService] over AIDL ([ICurboxApi]) and drive Curbox with the command
+ * Other apps bind to [CurboxApiService] over AIDL ([ICurboxApi]) and drive Horus with the command
  * and state names below, the same way apps talk to Shizuku. Everything here is part of the public
  * surface, so keep the string values stable. Bump [API_VERSION] when the contract changes.
  */

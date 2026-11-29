@@ -4,14 +4,14 @@ import android.content.Context
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Coordinates CurBox's initial Wireless ADB pairing flow.
+ * Coordinates Horus's initial Wireless ADB pairing flow.
  *
  * Responsibilities:
  * 1. Ensure the Direct ADB transport is initialized.
  * 2. Discover the temporary Wireless ADB pairing endpoint.
  * 3. Pair using the user-provided pairing code.
  * 4. Rediscover the separate TLS connection endpoint.
- * 5. Connect using CurBox's persistent ADB identity.
+ * 5. Connect using Horus's persistent ADB identity.
  *
  * UI code should not need to know about mDNS service types, hosts, ports,
  * or transport implementation details.

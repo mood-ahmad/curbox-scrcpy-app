@@ -287,7 +287,7 @@ class AppBlockerService : BaseBlockingService() {
                         if (done) {
                             neth.iecal.curbox.utils.privileged.adb
                                 .BatteryUnrestrictedNavigator.finish(ctx)
-                            scheduleReturnToCurbox(800L)
+                            scheduleReturnToHorus(800L)
                             return
                         }
                     }
@@ -297,7 +297,7 @@ class AppBlockerService : BaseBlockingService() {
                         navigatorHost.log("battery: gave up after too many passes")
                         neth.iecal.curbox.utils.privileged.adb
                             .BatteryUnrestrictedNavigator.finish(ctx)
-                        scheduleReturnToCurbox(800L)
+                        scheduleReturnToHorus(800L)
                         return
                     }
                 } catch (t: Throwable) {
@@ -402,7 +402,7 @@ class AppBlockerService : BaseBlockingService() {
                     )
                     log("wirelessEnabled(): enable-only finished, returning to Horus")
                     AdbWirelessDebuggingAccessibilityNavigator.disarm()
-                    scheduleReturnToCurbox(700L, force = true)
+                    scheduleReturnToHorus(700L, force = true)
                 } catch (_: Throwable) {
                 }
             }
@@ -622,7 +622,7 @@ class AppBlockerService : BaseBlockingService() {
         activePairingSessionId =
             sessionId
 
-        cancelReturnToCurbox("new pairing session armed")
+        cancelReturnToHorus("new pairing session armed")
 
         AdbPairingAccessibilityExtractor
             .reset()
@@ -707,12 +707,12 @@ class AppBlockerService : BaseBlockingService() {
         AdbWirelessDebuggingAccessibilityNavigator
             .disarm()
 
-        scheduleReturnToCurbox()
+        scheduleReturnToHorus()
     }
 
     /**
      * After the pairing code has been read (or the attempt ended) the user is
-     * still inside Settings. Give pairing a few seconds, then bring CurBox
+     * still inside Settings. Give pairing a few seconds, then bring Horus
      * back from the Accessibility service, which may start activities from the
      * background. Falls back to Back presses while Settings is on screen.
      */
@@ -757,20 +757,20 @@ class AppBlockerService : BaseBlockingService() {
     private val returnReceiver = object : android.content.BroadcastReceiver() {
         override fun onReceive(context: android.content.Context?, intent: android.content.Intent?) {
             navigatorHost.log("return requested by app (RETURN_TO_APP broadcast)")
-            scheduleReturnToCurbox(200L, force = true)
+            scheduleReturnToHorus(200L, force = true)
         }
     }
 
     @Volatile private var pendingReturnTask: Runnable? = null
 
-    private fun cancelReturnToCurbox(reason: String) {
+    private fun cancelReturnToHorus(reason: String) {
         val t = pendingReturnTask ?: return
         navigatorHandler.removeCallbacks(t)
         pendingReturnTask = null
         navigatorHost.log("return cancelled: $reason")
     }
 
-    private fun scheduleReturnToCurbox(
+    private fun scheduleReturnToHorus(
         initialDelayMs: Long = 3500L,
         force: Boolean = false
     ) {
@@ -909,7 +909,7 @@ class AppBlockerService : BaseBlockingService() {
                                     navigatorHost.log("tamper: protection enabled after Activate")
                                 }
                             }
-                            scheduleReturnToCurbox(500L)
+                            scheduleReturnToHorus(500L)
                         }, 1500L)
                     }
                 }
@@ -1229,7 +1229,7 @@ class AppBlockerService : BaseBlockingService() {
             navigatorHost.log(
                 "accessibility enabled for pairing, returning to Horus"
             )
-            scheduleReturnToCurbox(500L)
+            scheduleReturnToHorus(500L)
         }
 
         // Usage tracking first: a failure in any later setup must never

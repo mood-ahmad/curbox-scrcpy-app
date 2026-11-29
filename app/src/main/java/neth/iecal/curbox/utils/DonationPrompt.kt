@@ -107,7 +107,7 @@ object DonationPrompt {
         try {
             val intent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
-                putExtra(Intent.EXTRA_TEXT, activity.getString(R.string.share_curbox_message))
+                putExtra(Intent.EXTRA_TEXT, activity.getString(R.string.share_horus_message))
             }
             activity.startActivity(Intent.createChooser(intent, null))
         } catch (e: Exception) {

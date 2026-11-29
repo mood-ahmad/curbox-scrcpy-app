@@ -3,7 +3,7 @@ package neth.iecal.curbox.utils.privileged
 import neth.iecal.curbox.utils.privileged.adb.DirectAdbBackend
 
 /**
- * Central entry point for privileged command execution in CurBox.
+ * Central entry point for privileged command execution in Horus.
  *
  * Features should use this class instead of depending directly on Shizuku,
  * Direct ADB, or any other privileged-access technology.

@@ -6,7 +6,7 @@ import android.provider.Settings
 import neth.iecal.curbox.services.AppBlockerService
 
 /**
- * Reads whether CurBox's AppBlockerService is currently enabled as an Android
+ * Reads whether Horus's AppBlockerService is currently enabled as an Android
  * Accessibility service.
  *
  * This object performs read-only state inspection. It never changes Android

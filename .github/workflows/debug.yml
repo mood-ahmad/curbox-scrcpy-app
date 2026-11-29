@@ -140,7 +140,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          echo "===== CurBox secret presence check ====="
+          echo "===== Horus secret presence check ====="
 
           fail=0
 
@@ -433,21 +433,21 @@ jobs:
           fi
 
           if [ ! -s "$KEYSTORE" ]; then
-            echo "Downloading CurBox signing key..."
+            echo "Downloading Horus signing key..."
 
             gh release download "$SCRCPY_RELEASE_TAG" \
               --repo "$BINARIES_REPOSITORY" \
               --pattern "curbox-release.jks" \
               --dir "$SCRCPY_CACHE"
           else
-            echo "Using cached CurBox signing key."
+            echo "Using cached Horus signing key."
           fi
 
           test -s "$SCRCPY_ZIP"
           test -s "$KEYSTORE"
 
           echo "PASS: v0.4.1 runtime archive exists"
-          echo "PASS: CurBox signing key exists"
+          echo "PASS: Horus signing key exists"
 
           ls -lh "$SCRCPY_ZIP"
 
@@ -724,7 +724,7 @@ jobs:
       # LIBADB 3.1.1 API INSPECTION
       #
       # Inspect the exact dependency Gradle resolved for this build.
-      # This is temporary and exists so CurBox's LibAdbTransport can
+      # This is temporary and exists so Horus's LibAdbTransport can
       # be implemented against verified bytecode signatures instead
       # of assumed library APIs.
       # ============================================================
@@ -1255,7 +1255,7 @@ jobs:
           import re
           p='app/src/main/res/values/widget_styles.xml'
           s=open(p).read()
-          s=re.sub(r'\s*<style name="Widget.Curbox.AppBarLayout".*?</style>','',s,flags=re.S)
+          s=re.sub(r'\s*<style name="Widget.Horus.AppBarLayout".*?</style>','',s,flags=re.S)
           open(p,'w').write(s)
           PY
           build_variant "B-no-appbar-style"
@@ -1270,7 +1270,7 @@ jobs:
         shell: bash
         run: |
           {
-            echo "## CurBox Debug CI"
+            echo "## Horus Debug CI"
             echo ""
             echo "### Foundation verification"
             echo ""

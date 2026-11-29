@@ -38,7 +38,7 @@ class DirectAccessFragment : Fragment() {
         false
 
     /**
-     * Android accepted CurBox's persistent ADB identity, but the normal
+     * Android accepted Horus's persistent ADB identity, but the normal
      * Direct ADB connection failed afterwards.
      *
      * While true, the automatic-pairing button retries connection only.
@@ -50,7 +50,7 @@ class DirectAccessFragment : Fragment() {
      * True after automatic pairing encountered disabled Accessibility and
      * opened Android Accessibility Settings.
      *
-     * When CurBox resumes and Accessibility is enabled, automatic pairing
+     * When Horus resumes and Accessibility is enabled, automatic pairing
      * continues without requiring another button press.
      */
     private var waitingForAccessibilityReturn =
@@ -335,7 +335,7 @@ class DirectAccessFragment : Fragment() {
 
     /**
      * Retries the normal TLS connection without requesting another pairing
-     * code. Android has already accepted CurBox's persistent ADB identity.
+     * code. Android has already accepted Horus's persistent ADB identity.
      */
     private fun retryPairedConnection() {
         if (operationInProgress) {

@@ -1825,7 +1825,7 @@ class RemoteControlServiceBridge(
     }
 
     /**
-     * Stops every CurBox-owned native process and verifies that all
+     * Stops every Horus-owned native process and verifies that all
      * matching executables have actually exited.
      *
      * Executable paths ending in " (deleted)" are normalised before
@@ -3372,7 +3372,7 @@ class RemoteControlServiceBridge(
      * Success requires the matching launch.log operation ID, verified
      * Signaling and Agent executables, and at least one usable URL.
      * A public URL is exposed only while the recorded cloudflared PID
-     * still resolves to the exact CurBox cloudflared executable.
+     * still resolves to the exact Horus cloudflared executable.
      */
     private fun verifyLaunchedRuntime(
         operationId: Long,

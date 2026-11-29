@@ -7,7 +7,7 @@ import java.io.File
  * Best-effort automation of Samsung One UI's App info > Battery > Unrestricted
  * choice, which has no shell equivalent. The main process asks by writing a
  * small request file (the accessibility service lives in another process) and
- * opening CurBox's App info page; the service then taps through it.
+ * opening Horus's App info page; the service then taps through it.
  *
  * Only exact label matches are clicked, nothing is scrolled blindly more than
  * a few times, and the whole attempt stops after a short time.

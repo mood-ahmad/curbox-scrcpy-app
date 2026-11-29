@@ -3,7 +3,7 @@ package neth.iecal.curbox.utils.privileged
 /**
  * Common contract for any backend capable of executing privileged commands.
  *
- * CurBox can have multiple implementations of this interface, such as:
+ * Horus can have multiple implementations of this interface, such as:
  * - Shizuku
  * - Direct ADB
  *

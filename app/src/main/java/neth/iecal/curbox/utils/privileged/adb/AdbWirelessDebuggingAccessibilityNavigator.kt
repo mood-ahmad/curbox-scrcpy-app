@@ -7,7 +7,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Navigates Android Settings toward the Wireless Debugging pairing dialog
- * during an explicit CurBox Direct Access setup session.
+ * during an explicit Horus Direct Access setup session.
  *
  * Navigation is disabled by default, restricted to Android Settings, and
  * enabled only during an explicitly armed Direct Access pairing session.

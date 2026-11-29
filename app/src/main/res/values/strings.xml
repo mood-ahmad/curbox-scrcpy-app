@@ -24,7 +24,7 @@
     <string name="clear_all"> Clear all</string>
     <string name="focus_ready">Ready to focus?</string>
     <string name="focus_subtitle_minimal">Select duration, then start.</string>
-    <string name="focus_start">Curb Me</string>
+    <string name="focus_start">Start focus</string>
     <string name="focus_create_group">Create Focus Group</string>
     <string name="focus_active">Focus mode is active</string>
     <string name="focus_end_session">End Session</string>
@@ -52,7 +52,7 @@
         <item quantity="other">• %1$s (%2$d sessions)</item>
     </plurals>
     <string name="quick_setup_guide">Quick Setup Guide</string>
-    <string name="curbox_needs_accessibility_permissions_to_help">Horus needs Accessibility permissions to help you track your screen time. The setup process varies based on how you installed the app.</string>
+    <string name="horus_needs_accessibility_permissions_to_help">Horus needs Accessibility permissions to help you track your screen time. The setup process varies based on how you installed the app.</string>
     <string name="fdroid_installation">F-Droid Installation</string>
     <string name="installed_via_fdroid_appnyoure_all_set">✅ Installed via F-Droid app?\nYou\'re all set! Just follow the accessibility setup in the next step.\n\n⚠️ Downloaded from F-Droid website?\nPlease install through the F-Droid app instead to avoid permission issues.</string>
     <string name="apk_installation">APK Installation</string>
@@ -93,14 +93,14 @@
     <string name="join_the_focus_pack">Join the Focus Pack</string>
     <string name="dont_fix_your_screen_time_alone">Don\'t fix your screen time alone. Join our Discord of like-minded people holding each other accountable and sharing focus strategies to improve themselves.</string>
     <string name="join_the_discord">Join the Discord</string>
-    <string name="curboxapp">\@curb.me</string>
-    <string name="follow_curbox">Follow Horus</string>
+    <string name="horusapp">\@curb.me</string>
+    <string name="follow_horus">Follow Horus</string>
     <string name="label_instagram">Instagram</string>
     <string name="label_github">GitHub</string>
-    <string name="curbox_github_repo">horus-app</string>
-    <string name="curbox_also_on">Horus Also On</string>
+    <string name="horus_github_repo">horus-app</string>
+    <string name="horus_also_on">Horus Also On</string>
     <string name="label_browser_extension">Browser Extension</string>
-    <string name="curbox_extension_repo">horus-extension</string>
+    <string name="horus_extension_repo">horus-extension</string>
     <string name="about_the_developer">About the Developer</string>
     <string name="view_on_github">View on GitHub ↗</string>
     <string name="donate_title">Donate</string>
@@ -113,7 +113,7 @@
     <string name="donate_prompt_give">I\'ll chip in ❤</string>
     <string name="donate_prompt_share">I\'ll share it instead</string>
     <string name="donate_prompt_later">Maybe later</string>
-    <string name="share_curbox_message">I\'ve been using Horus to take back control of my screen time. It\'s free, give it a try: https://github.com/mood-ahmad/horus-app#readme</string>
+    <string name="share_horus_message">I\'ve been using Horus to take back control of my screen time. It\'s free, give it a try: https://github.com/mood-ahmad/horus-app#readme</string>
     <string name="system_diagnostics">System Diagnostics</string>
     <string name="view_and_share_application_crash_logs">View and share application crash logs to help improve Horus.</string>
     <string name="view_crash_logs">View Crash Logs</string>
@@ -1278,7 +1278,7 @@
     <string name="terms_url" translatable="false">https://github.com/mood-ahmad/horus-app#readme</string>
     <string name="privacy_url" translatable="false">https://github.com/mood-ahmad/horus-app#readme</string>
 
-    <!-- Curbox API -->
+    <!-- Horus API -->
     <string name="label_automation">AUTOMATION</string>
     <string name="api_screen_title">Horus API</string>
     <string name="api_card_subtitle">Let other apps control Horus</string>
@@ -1446,7 +1446,7 @@
     <string name="temporary_disable_until">Temporarily disabled for %1$s</string>
     <string name="temporary_disable_until_manually_enabled">Disabled until you turn it back on</string>
 
-    <!-- Curbox API permission screen -->
+    <!-- Horus API permission screen -->
     <string name="api_permission_title">Allow access?</string>
     <string name="api_permission_message">%1$s wants to control Horus. It can start focus sessions, turn blockers on or off, and read your screen time. You can remove this any time.</string>
     <string name="api_permission_allow">Allow</string>
@@ -1575,7 +1575,7 @@
     <string name="onboarding_granting_permissions">Granting Permissions…</string>
     <string name="onboarding_permissions_granted">Permissions Granted!</string>
     <string name="onboarding_error_tap_retry">Error, Tap to Retry</string>
-    <string name="onboarding_curb_me">Curb me!</string>
+    <string name="onboarding_curb_me">Let\'s focus!</string>
     <string name="onboarding_need_more_permissions">I still need more permissions</string>
     <string name="screen_time_hours">%1$d hrs</string>
     <string name="screen_time_reality">That is %1$d full weeks of your life staring at a screen per year.</string>

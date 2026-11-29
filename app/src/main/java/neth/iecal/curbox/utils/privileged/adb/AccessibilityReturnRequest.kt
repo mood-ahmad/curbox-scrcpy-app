@@ -5,7 +5,7 @@ import java.io.File
 
 /**
  * Remembers that the user was just sent to Accessibility settings to enable
- * the CurBox service for Direct ADB pairing, so the service can bring the app
+ * the Horus service for Direct ADB pairing, so the service can bring the app
  * back by itself the moment it connects. The accessibility service runs in its
  * own process, so the request is a small file in the app's files directory.
  * Only a recent request is honoured, so an ordinary service start (boot,

@@ -1,9 +1,9 @@
 package neth.iecal.curbox.utils.privileged.adb
 
 /**
- * CurBox-owned abstraction for communicating with an ADB daemon.
+ * Horus-owned abstraction for communicating with an ADB daemon.
  *
- * Higher-level CurBox components must depend on this interface instead of
+ * Higher-level Horus components must depend on this interface instead of
  * depending directly on libadb-android. This keeps pairing, connection,
  * discovery, and command execution replaceable independently of the library
  * used underneath.
@@ -71,7 +71,7 @@ interface AdbTransport {
 /**
  * Backend-independent wrapper around an opened ADB service stream.
  *
- * This avoids exposing libadb-android's AdbStream to the rest of CurBox.
+ * This avoids exposing libadb-android's AdbStream to the rest of Horus.
  */
 interface AdbTransportStream : AutoCloseable {
 

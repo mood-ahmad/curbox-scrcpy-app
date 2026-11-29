@@ -69,7 +69,7 @@ class FragmentActivity : AppCompatActivity() {
             OnboardingFragment.FRAGMENT_ID
         ) {
             setTheme(
-                R.style.Theme_Curbox_Onboarding
+                R.style.Theme_Horus_Onboarding
             )
         }
 

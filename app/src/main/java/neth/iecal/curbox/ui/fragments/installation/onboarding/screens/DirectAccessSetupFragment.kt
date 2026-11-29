@@ -38,7 +38,7 @@ class DirectAccessSetupFragment : Fragment() {
 
     /**
      * True after Direct ADB has successfully applied the
-     * persistent privileges required by CurBox.
+     * persistent privileges required by Horus.
      */
     private var privilegedAccessReady =
         false
@@ -47,7 +47,7 @@ class DirectAccessSetupFragment : Fragment() {
         false
 
     /**
-     * Android accepted CurBox's persistent ADB identity, but the normal
+     * Android accepted Horus's persistent ADB identity, but the normal
      * connection after pairing did not complete.
      */
     private var retryConnectionVisible =
@@ -64,7 +64,7 @@ class DirectAccessSetupFragment : Fragment() {
         false
 
     /**
-     * Set when CurBox sends the user to Accessibility Settings.
+     * Set when Horus sends the user to Accessibility Settings.
      *
      * When the user returns and AppBlockerService is enabled, automatic
      * pairing resumes without requiring another button press.

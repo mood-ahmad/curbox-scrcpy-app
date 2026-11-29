@@ -7,7 +7,7 @@ import android.content.IntentFilter
 import androidx.core.content.ContextCompat
 
 /**
- * Cross-process bridge used by CurBox automatic Wireless ADB pairing.
+ * Cross-process bridge used by Horus automatic Wireless ADB pairing.
  *
  * Direct Access coordination runs in the main application process while
  * AppBlockerService runs in :app_blocker_service.

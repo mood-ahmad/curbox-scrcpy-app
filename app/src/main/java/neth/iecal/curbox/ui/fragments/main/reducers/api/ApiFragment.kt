@@ -15,7 +15,7 @@ import neth.iecal.curbox.api.ApiAuthStore
 import neth.iecal.curbox.utils.ViewUtils
 
 /**
- * In app screen for the Curbox API. Lets the user turn the API on or off and see every app they
+ * In app screen for the Horus API. Lets the user turn the API on or off and see every app they
  * have allowed, with a way to take access back from any of them.
  */
 class ApiFragment : Fragment() {

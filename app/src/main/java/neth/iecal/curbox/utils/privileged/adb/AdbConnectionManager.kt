@@ -4,14 +4,14 @@ import android.content.Context
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Coordinates normal Direct ADB connection and reconnection after CurBox has
+ * Coordinates normal Direct ADB connection and reconnection after Horus has
  * already been paired.
  *
  * This class never performs pairing and never asks for a pairing code.
  *
  * Its job is:
  * 1. Ensure the Direct ADB transport is initialized.
- * 2. Reuse CurBox's persistent ADB identity.
+ * 2. Reuse Horus's persistent ADB identity.
  * 3. Discover the current TLS connection endpoint through mDNS.
  * 4. Connect and let the transport perform its health verification.
  *

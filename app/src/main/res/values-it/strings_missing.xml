@@ -124,8 +124,8 @@
     <string name="focus_pomodoro_focus_progress">%1$s • Concentrazione %2$d di %3$d</string>
     <string name="focus_pomodoro_break_progress">%1$s • Pausa dopo la concentrazione %2$d di %3$d</string>
     <string name="autodnd_help_popup">Silenzia automaticamente le notifiche durante le tue sessioni di concentrazione.</string>
-    <string name="follow_curbox">Segui Horus</string>
-    <string name="curbox_also_on">Horus è anche su</string>
+    <string name="follow_horus">Segui Horus</string>
+    <string name="horus_also_on">Horus è anche su</string>
     <string name="label_browser_extension">Estensione del browser</string>
     <string name="about_the_developer">Informazioni sullo sviluppatore</string>
     <string name="view_on_github">Vedi su GitHub ↗</string>
@@ -1050,5 +1050,5 @@
         <item quantity="other">La protezione si disattiverà da sola tra %1$d giorni. Una volta iniziata l\'attesa, non si può fermare.</item>
     </plurals>
     <string name="accessibility_permission_app_blocker">Questa funzione richiede l\'autorizzazione «Mostra sopra le altre app» per funzionare. Attivala prima, poi attiva questa. Se qualcosa smette di funzionare, riavvia l\'app.\n\nAttivandola, Horus può fare queste cose per te:\n1. Bloccare le app\n2. Bloccare i contenuti video brevi\n3. Bloccare siti web e parole chiave\n4. Modalità Focus\n5. Nascondere le parti della schermata di un\'app che ti distraggono\n6. Vedere quanto tempo passi in ogni app\n7. Contare quanti contenuti brevi scorri e mostrare il conteggio in una sovrapposizione mobile\n8. Vedere quali siti web visiti e per quanto tempo\n\nHorus ha bisogno dell\'accesso all\'accessibilità per vedere in quale app, sito web o schermata ti trovi, così da bloccarlo come hai impostato e tenere le statistiche di utilizzo. Senza questo, niente di tutto ciò può funzionare.\n\nHorus non condivide mai nulla senza il tuo permesso.\n\n</string>
-    <string name="share_curbox_message">Uso Horus per riprendere il controllo del mio tempo sullo schermo. È gratis, provalo: https://github.com/mood-ahmad/horus-app#readme</string>
+    <string name="share_horus_message">Uso Horus per riprendere il controllo del mio tempo sullo schermo. È gratis, provalo: https://github.com/mood-ahmad/horus-app#readme</string>
 </resources>

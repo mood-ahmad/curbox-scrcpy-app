@@ -149,7 +149,7 @@ class GrayscaleFragment : Fragment() {
             when {
                 PermissionUtils.hasPrivilegedAccess() -> grantSecureSettings()
                 else -> {
-                    // Pair Direct ADB inside CurBox.
+                    // Pair Direct ADB inside Horus.
                     PermissionUtils.openDirectAccess(requireContext())
                 }
             }

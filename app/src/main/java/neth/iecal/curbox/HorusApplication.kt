@@ -13,7 +13,7 @@ import neth.iecal.curbox.remotecontrol.RemoteControlManager
 import neth.iecal.curbox.remotecontrol.RemoteControlState
 import neth.iecal.curbox.utils.privileged.adb.DirectAccessLifecycleManager
 
-class Curbox : Application() {
+class HorusApplication : Application() {
 
     private val networkLock =
         Any()
@@ -233,7 +233,7 @@ class Curbox : Application() {
                                     RemoteControlManager
                                         .restart(
                                             context =
-                                                this@Curbox,
+                                                this@HorusApplication,
                                             reason =
                                                 reason
                                         )

@@ -30,7 +30,7 @@
     <string name="focus_pomodoro_focus_progress">%1$s • تركيز %2$d من %3$d</string>
     <string name="focus_pomodoro_break_progress">%1$s • استراحة بعد التركيز %2$d من %3$d</string>
     <string name="autodnd_help_popup">يكتم الإشعارات تلقائيًا أثناء جلسات التركيز.</string>
-    <string name="curbox_also_on">حورس متاح أيضًا على</string>
+    <string name="horus_also_on">حورس متاح أيضًا على</string>
     <string name="label_browser_extension">إضافة المتصفح</string>
     <string name="total_this_week">إجمالي هذا الأسبوع</string>
     <string name="total_for_period">الإجمالي · %1$s</string>

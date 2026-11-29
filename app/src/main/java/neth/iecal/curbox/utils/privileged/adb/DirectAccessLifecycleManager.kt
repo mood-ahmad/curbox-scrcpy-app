@@ -39,7 +39,7 @@ object DirectAccessLifecycleManager {
         false
 
     /**
-     * Initialises lifecycle recovery for the main CurBox process.
+     * Initialises lifecycle recovery for the main Horus process.
      *
      * Calling this repeatedly is safe.
      *
@@ -109,7 +109,7 @@ object DirectAccessLifecycleManager {
     }
 
     /**
-     * Returns whether CurBox should automatically restore Direct Access.
+     * Returns whether Horus should automatically restore Direct Access.
      */
     fun isRecoveryEnabled(
         context: Context

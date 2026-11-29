@@ -21,7 +21,7 @@ import java.util.Locale
 
 
 /**
- * Keeps Curbox installed and running by bouncing the user away from the screens that could undo
+ * Keeps Horus installed and running by bouncing the user away from the screens that could undo
  * protection while it is locked: the device admin deactivation screen and the accessibility service
  * disable screens. When a timed or cooldown unlock finishes, the admin is removed so the user can
  * leave freely.
@@ -94,7 +94,7 @@ class AntiUninstallBlocker : BaseBlocker() {
             }
         }
 
-        // Bounce the moment the user taps Curbox's row in accessibility settings.
+        // Bounce the moment the user taps Horus's row in accessibility settings.
         if (event.eventType == AccessibilityEvent.TYPE_VIEW_CLICKED && clickHitsOurService(event.source)) {
             bounce()
             return
@@ -120,7 +120,7 @@ class AntiUninstallBlocker : BaseBlocker() {
         service.pressHome()
     }
 
-    /** True if the clicked node, or anything under it, is one of Curbox's accessibility services. */
+    /** True if the clicked node, or anything under it, is one of Horus's accessibility services. */
     private fun clickHitsOurService(source: AccessibilityNodeInfo?): Boolean {
         source ?: return false
         try {

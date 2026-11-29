@@ -1,4 +1,4 @@
-// Public Curbox API. Copy this file (keeping the package) to generate the client stub.
+// Public Horus API. Copy this file (keeping the package) to generate the client stub.
 // Integration guide: HORUS_API.md.
 package neth.iecal.curbox.api;
 
@@ -18,7 +18,7 @@ interface ICurboxApi {
     // Returns a JSON object of values, or null when not allowed or the state is unknown.
     String query(String state);
 
-    // Lists things Curbox knows about, so a client can discover ids before acting on them.
+    // Lists things Horus knows about, so a client can discover ids before acting on them.
     // kind is one of FOCUS_GROUPS, APP_BLOCKER_GROUPS, KEYWORD_GROUPS, GRAYSCALE_GROUPS,
     // AUTO_DND_GROUPS, UI_HIDER_SCRIPTS or STATUS. Returns a JSON array (or object for STATUS),
     // or null when not allowed or the kind is unknown.

@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * Billing state for builds that sell sync. Everything in Curbox is free except
+ * Billing state for builds that sell sync. Everything in Horus is free except
  * cross device sync, which the Play Store flavor puts behind a yearly
  * subscription. Free builds keep these defaults and never show a paywall.
  */

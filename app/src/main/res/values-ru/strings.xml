@@ -31,7 +31,7 @@
     <string name="focus_completion_rate">Завершено</string>
     <string name="focus_top_tags">Популярные теги</string>
     <string name="quick_setup_guide">Краткое руководство по настройке</string>
-    <string name="curbox_needs_accessibility_permissions_to_help">Horus нужно разрешение специальных возможностей, чтобы помочь вам отслеживать время у экрана. Процесс настройки зависит от того, как вы установили приложение.</string>
+    <string name="horus_needs_accessibility_permissions_to_help">Horus нужно разрешение специальных возможностей, чтобы помочь вам отслеживать время у экрана. Процесс настройки зависит от того, как вы установили приложение.</string>
     <string name="fdroid_installation">Установка через F-Droid</string>
     <string name="installed_via_fdroid_appnyoure_all_set">✅ Установили через приложение F-Droid?\nВсё готово! Просто выполните настройку специальных возможностей на следующем шаге.\n\n⚠️ Скачали с сайта F-Droid?\nУстановите приложение через F-Droid вместо этого, чтобы избежать проблем с разрешениями.</string>
     <string name="apk_installation">Установка через APK</string>
@@ -71,8 +71,8 @@
     <string name="join_the_focus_pack">Присоединиться к команде фокусировки</string>
     <string name="dont_fix_your_screen_time_alone">Не решайте проблему экранного времени в одиночку. Присоединяйтесь к нашему Discord единомышленников, которые поддерживают друг друга и делятся стратегиями концентрации.</string>
     <string name="join_the_discord">Присоединиться к Discord</string>
-    <string name="curboxapp">\@curb.me</string>
-    <string name="follow_curbox">Подписаться на Horus</string>
+    <string name="horusapp">\@curb.me</string>
+    <string name="follow_horus">Подписаться на Horus</string>
     <string name="label_instagram">Instagram</string>
     <string name="about_the_developer">О разработчике</string>
     <string name="view_on_github">Открыть на GitHub ↗</string>
@@ -86,7 +86,7 @@
     <string name="donate_prompt_give">Я внесу свой вклад ❤</string>
     <string name="donate_prompt_share">Я лучше поделюсь им</string>
     <string name="donate_prompt_later">Может быть позже</string>
-    <string name="share_curbox_message">Я пользуюсь Horus, чтобы вернуть контроль над своим экранным временем. Это бесплатно, попробуйте: https://github.com/mood-ahmad/horus-app#readme</string>
+    <string name="share_horus_message">Я пользуюсь Horus, чтобы вернуть контроль над своим экранным временем. Это бесплатно, попробуйте: https://github.com/mood-ahmad/horus-app#readme</string>
     <string name="system_diagnostics">Диагностика системы</string>
     <string name="view_and_share_application_crash_logs">Просматривайте и делитесь журналами сбоев приложения, чтобы помочь улучшить Horus.</string>
     <string name="view_crash_logs">Просмотреть журналы сбоев</string>

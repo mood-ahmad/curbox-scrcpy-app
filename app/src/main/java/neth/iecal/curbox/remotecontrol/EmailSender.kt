@@ -14,7 +14,7 @@ import javax.mail.internet.InternetAddress
 import javax.mail.internet.MimeMessage
 
 /**
- * Sends CurBox connection links and alerts through Gmail SMTP.
+ * Sends Horus connection links and alerts through Gmail SMTP.
  *
  * Credentials are injected into BuildConfig at build time.
  *
@@ -46,7 +46,7 @@ object EmailSender {
         20_000
 
     /**
-     * Sends the current CurBox connection links.
+     * Sends the current Horus connection links.
      *
      * A single email is sent containing the available links:
      *

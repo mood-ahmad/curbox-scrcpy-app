@@ -32,7 +32,7 @@
     <string name="focus_completion_rate">Hoàn thành</string>
     <string name="focus_top_tags">Thẻ hàng đầu</string>
     <string name="quick_setup_guide">Hướng dẫn thiết lập nhanh</string>
-    <string name="curbox_needs_accessibility_permissions_to_help">Horus cần có quyền Trợ năng để giúp bạn theo dõi thời gian sử dụng thiết bị của mình. Quá trình thiết lập khác nhau tùy theo cách bạn cài đặt ứng dụng.</string>
+    <string name="horus_needs_accessibility_permissions_to_help">Horus cần có quyền Trợ năng để giúp bạn theo dõi thời gian sử dụng thiết bị của mình. Quá trình thiết lập khác nhau tùy theo cách bạn cài đặt ứng dụng.</string>
     <string name="fdroid_installation">Cài đặt F-Droid</string>
     <string name="installed_via_fdroid_appnyoure_all_set">✅ Đã cài đặt qua ứng dụng F-Droid?\nBạn đã hoàn tất! Chỉ cần làm theo thiết lập trợ năng ở bước tiếp theo.\n\n⚠️ Bạn đã tải xuống từ trang web F-Droid?\nHãy cài đặt thông qua ứng dụng F-Droid để tránh các vấn đề về quyền.</string>
     <string name="apk_installation">Cài đặt APK</string>
@@ -72,14 +72,14 @@
     <string name="join_the_focus_pack">Tham gia gói tập trung</string>
     <string name="dont_fix_your_screen_time_alone">Đừng cố định thời gian sử dụng thiết bị của bạn một mình. Tham gia Discord của chúng tôi với những người cùng chí hướng, giúp nhau có trách nhiệm và chia sẻ các chiến lược tập trung để cải thiện bản thân.</string>
     <string name="join_the_discord">Tham gia vào sự bất hòa</string>
-    <string name="curboxapp">\@curb.me</string>
-    <string name="follow_curbox">Theo dõi Horus</string>
+    <string name="horusapp">\@curb.me</string>
+    <string name="follow_horus">Theo dõi Horus</string>
     <string name="label_instagram">Instagram</string>
     <string name="label_github">GitHub</string>
-    <string name="curbox_github_repo">lề đường-android</string>
-    <string name="curbox_also_on">Horus cũng bật</string>
+    <string name="horus_github_repo">lề đường-android</string>
+    <string name="horus_also_on">Horus cũng bật</string>
     <string name="label_browser_extension">Tiện ích mở rộng trình duyệt</string>
-    <string name="curbox_extension_repo">phần mở rộng lề đường</string>
+    <string name="horus_extension_repo">phần mở rộng lề đường</string>
     <string name="about_the_developer">Giới thiệu về nhà phát triển</string>
     <string name="view_on_github">Xem trên GitHub ↗</string>
     <string name="donate_title">Quyên tặng</string>
@@ -92,7 +92,7 @@
     <string name="donate_prompt_give">Tôi sẽ góp sức ❤</string>
     <string name="donate_prompt_share">Thay vào đó tôi sẽ chia sẻ nó</string>
     <string name="donate_prompt_later">Có lẽ sau này</string>
-    <string name="share_curbox_message">Tôi đang sử dụng Horus để lấy lại quyền kiểm soát thời gian sử dụng thiết bị của mình. Nó miễn phí, hãy dùng thử: https://github.com/mood-ahmad/horus-app#readme</string>
+    <string name="share_horus_message">Tôi đang sử dụng Horus để lấy lại quyền kiểm soát thời gian sử dụng thiết bị của mình. Nó miễn phí, hãy dùng thử: https://github.com/mood-ahmad/horus-app#readme</string>
     <string name="system_diagnostics">Chẩn đoán hệ thống</string>
     <string name="view_and_share_application_crash_logs">Xem và chia sẻ nhật ký sự cố của ứng dụng để giúp cải thiện Horus.</string>
     <string name="view_crash_logs">Xem nhật ký sự cố</string>

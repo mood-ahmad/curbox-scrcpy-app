@@ -9,7 +9,7 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Event logger for CurBox remote-control features.
+ * Event logger for Horus remote-control features.
  *
  * Keeps the general SharedPreferences ring-buffer and also provides
  * a dedicated email.log file for SMTP diagnostics.
@@ -89,7 +89,7 @@ object EventLogger {
     }
 
     /**
-     * Appends a normal CurBox event to the general ring-buffer.
+     * Appends a normal Horus event to the general ring-buffer.
      *
      * The message is sanitised to keep every event on a single line.
      * Credentials, authentication tokens and other secrets must never

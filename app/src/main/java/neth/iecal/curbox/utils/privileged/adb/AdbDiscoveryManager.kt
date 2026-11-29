@@ -19,11 +19,11 @@ import java.util.concurrent.atomic.AtomicBoolean
  * Discovers Wireless ADB endpoints through Android's Network Service
  * Discovery (DNS-SD / mDNS) APIs.
  *
- * CurBox deliberately keeps discovery separate from pairing and connection.
+ * Horus deliberately keeps discovery separate from pairing and connection.
  *
  * Discovery remains active while candidate services are resolved. A failed
  * resolution therefore does not terminate the whole Direct Access attempt.
- * CurBox continues trying other advertised services until it obtains a valid
+ * Horus continues trying other advertised services until it obtains a valid
  * endpoint or the bounded discovery operation times out.
  */
 class AdbDiscoveryManager(
@@ -42,10 +42,10 @@ class AdbDiscoveryManager(
             "CurBoxAdbDiscovery"
 
         /**
-         * CurBox bounds each mDNS discovery attempt rather than waiting
+         * Horus bounds each mDNS discovery attempt rather than waiting
          * indefinitely when no usable endpoint can be resolved.
          *
-         * This is a CurBox design timeout, not an Android NSD constant.
+         * This is a Horus design timeout, not an Android NSD constant.
          */
         private const val DISCOVERY_TIMEOUT_MS =
             25_000L
@@ -84,7 +84,7 @@ class AdbDiscoveryManager(
     /**
      * Fully resolved ADB endpoint.
      *
-     * Ports advertised by Wireless Debugging are temporary. CurBox therefore
+     * Ports advertised by Wireless Debugging are temporary. Horus therefore
      * rediscovers them when pairing or reconnecting instead of persisting the
      * advertised port as a permanent endpoint.
      */
@@ -144,7 +144,7 @@ class AdbDiscoveryManager(
     }
 
     /**
-     * Only one CurBox discovery operation is active at a time.
+     * Only one Horus discovery operation is active at a time.
      */
     private fun startDiscovery(
         serviceType: String,
@@ -523,7 +523,7 @@ class AdbDiscoveryManager(
          * may have arrived while resolution was running.
          *
          * If the queue is empty, discovery simply remains active until Android
-         * announces another candidate or CurBox's discovery timeout expires.
+         * announces another candidate or Horus's discovery timeout expires.
          */
         private fun releaseResolverAndContinue() {
             synchronized(candidateLock) {
@@ -930,7 +930,7 @@ class AdbDiscoveryManager(
          * Stops only Android's discovery registration.
          *
          * Unlike the old implementation, this is not called merely because a
-         * service was found. CurBox keeps discovery alive while candidate
+         * service was found. Horus keeps discovery alive while candidate
          * resolution is in progress.
          */
         private fun stopDiscoveryOnly() {

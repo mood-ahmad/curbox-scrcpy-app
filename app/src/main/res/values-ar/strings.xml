@@ -31,7 +31,7 @@
     <string name="focus_completion_rate">نسبة الإكمال</string>
     <string name="focus_top_tags">أكثر الوسوم استخدامًا</string>
     <string name="quick_setup_guide">دليل الإعداد السريع</string>
-    <string name="curbox_needs_accessibility_permissions_to_help">يحتاج حورس إلى إذن إمكانية الوصول ليساعدك على متابعة وقت استخدام شاشتك. تختلف خطوات الإعداد حسب طريقة تثبيت التطبيق.</string>
+    <string name="horus_needs_accessibility_permissions_to_help">يحتاج حورس إلى إذن إمكانية الوصول ليساعدك على متابعة وقت استخدام شاشتك. تختلف خطوات الإعداد حسب طريقة تثبيت التطبيق.</string>
     <string name="fdroid_installation">التثبيت عبر F-Droid</string>
     <string name="installed_via_fdroid_appnyoure_all_set">✅ ثبّته عبر تطبيق F-Droid؟\nكل شيء جاهز! اتبع فقط خطوات إعداد إمكانية الوصول في الخطوة التالية.\n\n⚠️ نزّلته من موقع F-Droid؟\nيُرجى التثبيت عبر تطبيق F-Droid بدلًا من ذلك لتجنب مشاكل الأذونات.</string>
     <string name="apk_installation">التثبيت عبر ملف APK</string>
@@ -71,8 +71,8 @@
     <string name="join_the_focus_pack">انضم إلى مجموعة التركيز</string>
     <string name="dont_fix_your_screen_time_alone">لا تواجه مشكلة وقت الشاشة وحدك. انضم إلى مجتمعنا على Discord مع أشخاص يشاركونك التفكير نفسه، يحفّزون بعضهم ويتبادلون استراتيجيات التركيز لتحسين أنفسهم.</string>
     <string name="join_the_discord">انضم إلى Discord</string>
-    <string name="curboxapp">\@curb.me</string>
-    <string name="follow_curbox">تابع حورس</string>
+    <string name="horusapp">\@curb.me</string>
+    <string name="follow_horus">تابع حورس</string>
     <string name="label_instagram">Instagram</string>
     <string name="about_the_developer">عن المطوّر</string>
     <string name="view_on_github">عرض على GitHub ↗</string>
@@ -86,7 +86,7 @@
     <string name="donate_prompt_give">سأساهم ❤</string>
     <string name="donate_prompt_share">سأشاركه بدلًا من ذلك</string>
     <string name="donate_prompt_later">ربما لاحقًا</string>
-    <string name="share_curbox_message">أستخدم Horus لاستعادة السيطرة على وقت شاشتي. إنه مجاني، جرّبه: https://github.com/mood-ahmad/horus-app#readme</string>
+    <string name="share_horus_message">أستخدم Horus لاستعادة السيطرة على وقت شاشتي. إنه مجاني، جرّبه: https://github.com/mood-ahmad/horus-app#readme</string>
     <string name="system_diagnostics">تشخيص النظام</string>
     <string name="view_and_share_application_crash_logs">اطّلع على سجلات أعطال التطبيق وشاركها للمساعدة في تحسين حورس.</string>
     <string name="view_crash_logs">عرض سجلات الأعطال</string>

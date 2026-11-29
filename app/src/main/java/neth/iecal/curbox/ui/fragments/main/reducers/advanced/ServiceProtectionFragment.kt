@@ -220,7 +220,7 @@ class ServiceProtectionFragment : Fragment() {
         if (PermissionUtils.hasPrivilegedAccess()) {
             Toast.makeText(requireContext(), R.string.service_protection_shizuku_ok_privileged, Toast.LENGTH_SHORT).show()
         } else {
-            // Pair Direct ADB inside CurBox.
+            // Pair Direct ADB inside Horus.
             PermissionUtils.openDirectAccess(requireContext())
         }
     }

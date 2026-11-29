@@ -124,7 +124,7 @@
     <string name="focus_pomodoro_focus_progress">%1$s • Concentración %2$d de %3$d</string>
     <string name="focus_pomodoro_break_progress">%1$s • Descanso tras la concentración %2$d de %3$d</string>
     <string name="autodnd_help_popup">Silencia las notificaciones automáticamente durante tus sesiones de concentración.</string>
-    <string name="curbox_also_on">Horus también está en</string>
+    <string name="horus_also_on">Horus también está en</string>
     <string name="label_browser_extension">Extensión del navegador</string>
     <string name="total_this_week">TOTAL DE ESTA SEMANA</string>
     <string name="total_for_period">TOTAL · %1$s</string>

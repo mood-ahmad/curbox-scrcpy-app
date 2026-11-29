@@ -124,7 +124,7 @@
     <string name="focus_pomodoro_focus_progress">%1$s • 集中 %2$d/%3$d</string>
     <string name="focus_pomodoro_break_progress">%1$s • 集中 %2$d/%3$d の後の休憩</string>
     <string name="autodnd_help_popup">集中セッション中は通知を自動でミュートします。</string>
-    <string name="curbox_also_on">Horusは次でも利用できます</string>
+    <string name="horus_also_on">Horusは次でも利用できます</string>
     <string name="label_browser_extension">ブラウザ拡張機能</string>
     <string name="total_this_week">今週の合計</string>
     <string name="total_for_period">合計 · %1$s</string>

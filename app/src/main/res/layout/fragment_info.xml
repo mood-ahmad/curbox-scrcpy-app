@@ -87,7 +87,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/curbox_also_on"
+                    android:text="@string/horus_also_on"
                     style="@style/TextAppearance.Material3.LabelLarge"
                     android:textColor="?attr/colorOnSurfaceVariant"
                     android:letterSpacing="0.08"
@@ -116,7 +116,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
                         android:layout_marginEnd="12dp"
-                        android:text="@string/curbox_extension_repo"
+                        android:text="@string/horus_extension_repo"
                         style="@style/TextAppearance.Material3.BodyMedium"
                         android:textColor="?attr/colorOnSurfaceVariant"/>
 

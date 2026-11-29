@@ -47,7 +47,7 @@ class GrayScaleFilter : BaseBlocker() {
         val currentPackageName = event.packageName?.toString() ?: return
         
         // Skip check if it's the same package or system UI or keyboard
-        // We don't skip Curbox here because we want to disable grayscale when user is in the app
+        // We don't skip Horus here because we want to disable grayscale when user is in the app
         if (currentPackageName == lastPackageName || 
             currentPackageName == "com.android.systemui" ||
             ignoredGrayScalePackages.contains(currentPackageName)) return
@@ -62,7 +62,7 @@ class GrayScaleFilter : BaseBlocker() {
 
         var shouldGrayscale = false
 
-        // Don't grayscale Curbox itself to ensure usability
+        // Don't grayscale Horus itself to ensure usability
             for (group in grayscaleGroups) {
                 if (!group.isActive) continue
 

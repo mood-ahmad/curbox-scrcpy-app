@@ -14,7 +14,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  *
  * Flow:
  *
- * 1. Verify that CurBox's Accessibility service is enabled.
+ * 1. Verify that Horus's Accessibility service is enabled.
  * 2. Create a new session ID.
  * 3. Register the main-process bridge receiver for that session.
  * 4. Send ARM_CAPTURE(sessionId).
@@ -22,7 +22,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * 6. Fail cleanly if Accessibility does not acknowledge in time.
  * 7. Only after ACK, start mDNS pairing discovery.
  * 8. Combine the captured pairing code with the mDNS endpoint.
- * 9. Pair CurBox with Android Wireless Debugging.
+ * 9. Pair Horus with Android Wireless Debugging.
  * 10. Publish PAIRED once Android has accepted the pairing.
  * 11. Discover the TLS connection endpoint.
  * 12. Establish and verify the Direct ADB connection.
@@ -103,7 +103,7 @@ class AdbAutoPairingCoordinator(
         PAIRING,
 
         /**
-         * Android has accepted CurBox as a paired Wireless ADB client.
+         * Android has accepted Horus as a paired Wireless ADB client.
          *
          * Failure after this point must be treated as a connection/recovery
          * failure rather than as a pairing failure.
