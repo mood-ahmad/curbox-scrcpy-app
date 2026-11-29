@@ -263,7 +263,21 @@ class AdbPairingManager(
             }.start()
         }
 
+        private val endpointSeen =
+            java.util.concurrent.atomic.AtomicBoolean(false)
+
         private fun discoverConnectionEndpoint() {
+            discoverAttempt(0)
+        }
+
+        /*
+         * The first discovery can miss the connect announcement or the TLS
+         * port that opens a moment later, and then only the long timeout
+         * ends it. A fresh discovery (what the Retry button does) finds it
+         * at once, so restart discovery automatically every few seconds
+         * until an endpoint is seen.
+         */
+        private fun discoverAttempt(attempt: Int) {
             if (!isCurrent()) {
                 return
             }
@@ -271,6 +285,24 @@ class AdbPairingManager(
             publishStage(
                 Stage.DISCOVERING_CONNECTION
             )
+
+            if (attempt < 3) {
+                Thread {
+                    try {
+                        Thread.sleep(6_000L)
+                    } catch (_: InterruptedException) {
+                        return@Thread
+                    }
+                    if (isCurrent() && !endpointSeen.get()) {
+                        NavLog.log(
+                            appContext,
+                            "connect: no endpoint after 6 s, restarting discovery (" + (attempt + 1) + ")"
+                        )
+                        discoveryManager.stop()
+                        discoverAttempt(attempt + 1)
+                    }
+                }.start()
+            }
 
             discoveryManager.discoverConnection(
                 object :
@@ -281,6 +313,10 @@ class AdbPairingManager(
                             AdbDiscoveryManager.Endpoint
                     ) {
                         if (!isCurrent()) {
+                            return
+                        }
+
+                        if (!endpointSeen.compareAndSet(false, true)) {
                             return
                         }
 
