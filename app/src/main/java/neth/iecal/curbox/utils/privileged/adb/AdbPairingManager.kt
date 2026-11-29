@@ -147,6 +147,7 @@ class AdbPairingManager(
             AtomicBoolean(false)
 
         fun start() {
+            AdbConnectHint.setBusy(true)
             publishStage(
                 Stage.INITIALIZING
             )
@@ -176,6 +177,7 @@ class AdbPairingManager(
 
         fun cancel() {
             cancelled.set(true)
+            AdbConnectHint.setBusy(false)
             discoveryManager.stop()
         }
 
@@ -425,6 +427,7 @@ class AdbPairingManager(
          * Detaches this operation exactly once.
          */
         private fun finishOnce(): Boolean {
+            AdbConnectHint.setBusy(false)
             if (
                 !cancelled.compareAndSet(
                     false,

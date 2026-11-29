@@ -279,6 +279,7 @@ object AdbWirelessDebuggingAccessibilityNavigator {
     private fun step(root: UiNode, now: Long): Boolean {
         val matcher = WirelessDebuggingNodeMatcher
         passCount++
+        captureConnectHint(matcher.allTexts(root))
         if (passCount <= 3 || passCount % 8 == 0) {
             note(
                 "pass #$passCount list=${looksLikeDeveloperOptions(root)} " +
@@ -290,6 +291,9 @@ object AdbWirelessDebuggingAccessibilityNavigator {
         // Every pass starts by re-detecting the screen. A new screen or a
         // long stall resets all attempt limits, so nothing stays stuck.
         val cls = classify(root)
+        if (passCount > 20) {
+            note("p#" + passCount + " cls=" + cls + " scrolls=" + scrollCount)
+        }
         if (passCount <= 20) {
             note(
                 "decision pass #$passCount cls=$cls enableOnly=$enableOnly " +
@@ -686,6 +690,29 @@ object AdbWirelessDebuggingAccessibilityNavigator {
      * an OEM build are almost always a structure difference, and this is the
      * evidence that names it.
      */
+    private val ipPortRegex = Regex("(?<![\\d.])(\\d{1,3}(?:\\.\\d{1,3}){3}):(\\d{4,5})(?!\\d)")
+    private var lastHintPort = 0
+
+    /**
+     * Reads the "IP address and port" row of the Wireless debugging screen.
+     * The value is only a candidate for the connect step, which probes it
+     * before use. The pairing dialog shows a port too; it fails the probe and
+     * is ignored.
+     */
+    private fun captureConnectHint(texts: List<String>) {
+        for (t in texts) {
+            if (!t.contains(':')) continue
+            val m = ipPortRegex.find(t) ?: continue
+            val port = m.groupValues[2].toIntOrNull() ?: continue
+            if (port != lastHintPort) {
+                lastHintPort = port
+                AdbConnectHint.setPort(port)
+                note("connect hint: port " + port + " read from the screen")
+            }
+            return
+        }
+    }
+
     /** Full node dump (class, text, desc, id, flags, bounds), in chunks of 12 lines. */
     private fun dumpTree(root: UiNode, tag: String) {
         val rows = ArrayList<String>()

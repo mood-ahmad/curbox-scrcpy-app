@@ -91,7 +91,11 @@ object RemoteControlManager {
     private var operationGeneration =
         0L
 
+    @Volatile
+    private var appContextForLimits: Context? = null
+
     fun init(context: Context) {
+        appContextForLimits = context.applicationContext
         synchronized(lifecycleLock) {
             if (bridge == null) {
                 bridge =
@@ -1683,9 +1687,25 @@ object RemoteControlManager {
     ): ShizukuReadiness {
         var attempt = 0
 
+        // With a Direct ADB identity on the device, Shizuku is not the path
+        // the user relies on, so do not spend 10 s waiting for its binder.
+        val maxAttempts =
+            try {
+                val ctx = appContextForLimits
+                if (ctx != null &&
+                    neth.iecal.curbox.utils.privileged.adb.AdbIdentityManager.exists(ctx)
+                ) {
+                    2
+                } else {
+                    SHIZUKU_AUTO_START_MAX_ATTEMPTS
+                }
+            } catch (_: Throwable) {
+                SHIZUKU_AUTO_START_MAX_ATTEMPTS
+            }
+
         while (
             attempt <
-            SHIZUKU_AUTO_START_MAX_ATTEMPTS
+            maxAttempts
         ) {
             attempt++
 
@@ -1728,7 +1748,7 @@ object RemoteControlManager {
             // BINDER_UNAVAILABLE
             if (
                 attempt >=
-                SHIZUKU_AUTO_START_MAX_ATTEMPTS
+                maxAttempts
             ) {
                 EventLogger.logStage(
                     stage = "SHIZUKU_READY",
@@ -1737,7 +1757,7 @@ object RemoteControlManager {
                         "generation=$generation; " +
                         "reason=${reason.label}; " +
                         "attempt=$attempt; " +
-                        "result=binder_unavailable"
+                        "result=binder_unavailable
                 )
 
                 return readiness

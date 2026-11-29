@@ -610,7 +610,31 @@ class AdbDiscoveryManager(
                         if (pass > 1) {
                             NavLog.log(appContext, "ADB connect fallback: pass " + pass + " after " + (System.currentTimeMillis() - loopStart) + " ms")
                         }
-                        val fromProp = readTlsPortProperty()
+                        // Fast path: the port read from Settings, or the system
+                        // property. Poll them for up to 2 s when either exists,
+                        // because the port can open a moment after pairing. If
+                        // neither exists, or neither answers, the scan below runs
+                        // exactly as before.
+                        var fromProp = readTlsPortProperty()
+                        val hintPort = AdbConnectHint.port()
+                        if (hintPort != null || fromProp != null) {
+                            val pollUntil = System.currentTimeMillis() + (if (pass == 1) 2_000L else 600L)
+                            while (!finished.get()) {
+                                val candidates = listOfNotNull(AdbConnectHint.port(), fromProp).distinct()
+                                var hit: Int? = null
+                                for (c in candidates) {
+                                    if (isAdbTlsPort(c)) { hit = c; break }
+                                }
+                                if (hit != null) {
+                                    NavLog.log(appContext, "ADB connect fallback: candidate port " + hit + " answers ADB TLS after " + (System.currentTimeMillis() - loopStart) + " ms")
+                                    finishWithAddress("local-hint", "127.0.0.1", hit)
+                                    return@Thread
+                                }
+                                if (System.currentTimeMillis() >= pollUntil) break
+                                Thread.sleep(200)
+                                fromProp = readTlsPortProperty() ?: fromProp
+                            }
+                        }
                         if (fromProp != null) {
                             NavLog.log(appContext, "ADB connect fallback: service.adb.tls.port=" + fromProp)
                             if (!finished.get() && isAdbTlsPort(fromProp)) {
