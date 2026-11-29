@@ -133,13 +133,13 @@
     <string name="reel_counter_text">Sayaç metni</string>
     <string name="reel_counter_text_size_default">Metin boyutu: 96sp</string>
     <string name="reel_counter_text_size_value">Metin boyutu: %dsp</string>
-    <string name="reel_counter_text_opacity_default">Metin opaklığı: %80</string>
-    <string name="reel_counter_text_opacity_value">Metin opaklığı: %%%d</string>
+    <string name="reel_counter_text_opacity_default">Metin opaklığı: 80%</string>
+    <string name="reel_counter_text_opacity_value">Metin opaklığı: %d%%</string>
     <string name="reel_counter_text_color">Sayaç metin rengi</string>
     <string name="reel_counter_background">Sayaç arka planı</string>
     <string name="reel_counter_background_color">Sayaç arka plan rengi</string>
-    <string name="reel_counter_background_opacity_default">Arka plan opaklığı: %0</string>
-    <string name="reel_counter_background_opacity_value">Arka plan opaklığı: %%%d</string>
+    <string name="reel_counter_background_opacity_default">Arka plan opaklığı: 0%</string>
+    <string name="reel_counter_background_opacity_value">Arka plan opaklığı: %d%%</string>
     <string name="reel_counter_position">Sayaç konumu</string>
     <string name="reel_counter_position_hint">Sayacı görünmesini istediğin yere sürükle.</string>
     <string name="set_reel_counter_position">Sayaç konumunu ayarla</string>
