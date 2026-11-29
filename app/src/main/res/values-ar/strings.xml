@@ -166,6 +166,7 @@
     <string name="usage_welcome_title">مرحبًا أيها المستخدم العزيز</string>
     <string name="usage_welcome_message">ستظهر إحصاءات تطبيقاتك هنا مباشرة. بدأت بتسجيلها منذ لحظة تثبيتك لي. يُرجى قراءة الدليل لتستفيد من Horus بأفضل شكل ممكن.</string>
     <string name="usage_welcome_read_docs">قراءة الدليل</string>
+    <string name="usage_welcome_star_repo">ضع نجمة على المستودع</string>
     <string name="no_auto_dnd_groups_yet_create">لا توجد مجموعات عدم إزعاج تلقائي بعد. أنشئ واحدة!</string>
     <string name="desc_10_apps_included">10 تطبيقات • مضمّنة</string>
     <string name="create_autodnd_group">إنشاء مجموعة عدم إزعاج تلقائي</string>

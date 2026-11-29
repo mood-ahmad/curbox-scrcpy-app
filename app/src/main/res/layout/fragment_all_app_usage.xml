@@ -163,15 +163,23 @@
         </FrameLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <LinearLayout
+    <androidx.core.widget.NestedScrollView
         android:id="@+id/welcome_state"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:overScrollMode="never"
+        android:visibility="gone">
+
+    <LinearLayout
+        android:id="@+id/welcome_content"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:gravity="center"
         android:orientation="vertical"
         android:paddingHorizontal="40dp"
-        android:paddingBottom="96dp"
-        android:visibility="gone">
+        android:paddingTop="24dp"
+        android:paddingBottom="24dp">
 
         <TextView
             android:id="@+id/welcome_ascii"
@@ -235,6 +243,7 @@
             android:text="@string/join_the_discord" />
 
     </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 
     <LinearLayout
         android:id="@+id/loading_overlay"
