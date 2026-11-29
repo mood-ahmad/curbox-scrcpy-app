@@ -1776,7 +1776,7 @@
     <string name="unit_days">Days</string>
     <string name="target_facebook" translatable="false">Facebook</string>
 
-    <string name="scrcpy">Scrcpy</string>
+    <string name="scrcpy">Horus Eye</string>
 <string name="scrcpy_status_stopped">Stopped</string>
 <string name="scrcpy_status_starting">Starting...</string>
 <string name="scrcpy_status_running">Running</string>
