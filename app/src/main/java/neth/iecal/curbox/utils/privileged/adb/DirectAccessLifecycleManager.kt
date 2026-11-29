@@ -173,6 +173,14 @@ object DirectAccessLifecycleManager {
      * Only one lifecycle-owned reconnect attempt is allowed at a time.
      */
     fun requestRecovery() {
+        if (UserPairingGate.isActive()) {
+            NavLog.log(
+                appContext,
+                "recovery: skipped, a user pairing is in progress"
+            )
+            return
+        }
+
         val context =
             synchronized(lock) {
                 appContext
@@ -281,6 +289,22 @@ object DirectAccessLifecycleManager {
                     null
 
                 value
+            }
+
+        current?.cancel()
+    }
+
+    /**
+     * Stops any lifecycle-owned reconnect so it cannot compete with a pairing
+     * the user just started.
+     */
+    fun pauseForUserPairing() {
+        val current =
+            synchronized(lock) {
+                recoveryInProgress =
+                    false
+
+                orchestrator
             }
 
         current?.cancel()

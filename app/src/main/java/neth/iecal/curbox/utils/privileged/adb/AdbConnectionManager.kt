@@ -172,6 +172,8 @@ class AdbConnectionManager(
             java.util.concurrent.atomic.AtomicBoolean(false)
         private val failedEndpoints = mutableSetOf<String>()
         private var connectFailures = 0
+        private val discoveryGeneration =
+            java.util.concurrent.atomic.AtomicInteger(0)
 
         private fun discoverConnectionEndpoint() {
             discoverAttempt(0)
@@ -193,6 +195,12 @@ class AdbConnectionManager(
                 Stage.DISCOVERING
             )
 
+            // Only the newest discovery may schedule restarts. Older timers
+            // used to pile up, restart discovery over and over and keep
+            // pushing the overall timeout back.
+            val generation =
+                discoveryGeneration.incrementAndGet()
+
             if (attempt < 3) {
                 Thread {
                     try {
@@ -200,7 +208,7 @@ class AdbConnectionManager(
                     } catch (_: InterruptedException) {
                         return@Thread
                     }
-                    if (isCurrent() && !endpointSeen.get()) {
+                    if (isCurrent() && !endpointSeen.get() && discoveryGeneration.get() == generation) {
                         NavLog.log(
                             appContext,
                             "connect: no endpoint after 6 s, restarting discovery (" + (attempt + 1) + ")"
@@ -281,8 +289,33 @@ class AdbConnectionManager(
                             (result.exceptionOrNull()?.message ?: "")
                     )
                     failedEndpoints.add(endpoint.host + ":" + endpoint.port)
-                    connectFailures++
-                    if (connectFailures < 3) {
+                    var cause: Throwable? = result.exceptionOrNull()
+                    var refused = false
+                    while (cause != null) {
+                        if (
+                            cause is java.net.ConnectException ||
+                            (cause.message ?: "").contains("ECONNREFUSED")
+                        ) {
+                            refused = true
+                        }
+                        cause = cause.cause
+                    }
+                    // A refused port is only a stale advertisement, not a
+                    // real failure of the live endpoint.
+                    if (!refused) {
+                        connectFailures++
+
+                        // Give a live endpoint one more try before giving up.
+                        if (connectFailures < 2) {
+                            failedEndpoints.remove(
+                                endpoint.host + ":" + endpoint.port
+                            )
+                        }
+                    }
+                    // After a second real failure, report it so the screen
+                    // can offer pairing again instead of searching until a
+                    // timeout.
+                    if (connectFailures < 2 && failedEndpoints.size < 4) {
                         Thread.sleep(400L)
                         endpointSeen.set(false)
                         discoverAttempt(0)

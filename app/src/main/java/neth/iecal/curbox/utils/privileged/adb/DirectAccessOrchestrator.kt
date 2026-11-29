@@ -146,6 +146,8 @@ class DirectAccessOrchestrator(
     fun startAutoPairing(
         listener: Listener
     ) {
+        UserPairingGate.begin()
+
         val operationId =
             beginNewOperation()
 
@@ -192,6 +194,8 @@ class DirectAccessOrchestrator(
         pairingCode: String,
         listener: Listener
     ) {
+        UserPairingGate.begin()
+
         val operationId =
             beginNewOperation()
 
@@ -226,6 +230,7 @@ class DirectAccessOrchestrator(
     }
 
     fun cancel() {
+        UserPairingGate.end()
         NavLog.log(appContext, "orchestrator cancel() by " + NavLog.caller())
         operationCounter.incrementAndGet()
 
@@ -725,6 +730,14 @@ class DirectAccessOrchestrator(
 
         currentState =
             state
+
+        if (
+            state == State.CONNECTED ||
+            state == State.ERROR ||
+            state == State.PAIRING_REQUIRED
+        ) {
+            UserPairingGate.end()
+        }
 
         listener.onStateChanged(
             state

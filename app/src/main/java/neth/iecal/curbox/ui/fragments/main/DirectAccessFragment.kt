@@ -47,6 +47,14 @@ class DirectAccessFragment : Fragment() {
         false
 
     /**
+     * True while the running operation is only a reconnect, not a pairing.
+     * Pairing buttons stay usable then, and starting pairing replaces the
+     * reconnect, the same as on first run.
+     */
+    private var reconnectOnly =
+        false
+
+    /**
      * True after automatic pairing encountered disabled Accessibility and
      * opened Android Accessibility Settings.
      *
@@ -232,13 +240,16 @@ class DirectAccessFragment : Fragment() {
             context,
             "fragment startAutomaticPairing openSettings=$openSettingsAfterReady inProgress=$operationInProgress"
         )
-        if (operationInProgress) {
+        if (operationInProgress && !reconnectOnly) {
             return
         }
 
         val currentOrchestrator =
             orchestrator
                 ?: return
+
+        reconnectOnly =
+            false
 
         hideManualPairing()
 
@@ -360,6 +371,9 @@ class DirectAccessFragment : Fragment() {
 
         hideManualPairing()
 
+        reconnectOnly =
+            true
+
         setOperationInProgress(
             true
         )
@@ -430,6 +444,9 @@ class DirectAccessFragment : Fragment() {
         settingsOpenedForCurrentAttempt =
             false
 
+        reconnectOnly =
+            true
+
         setOperationInProgress(
             true
         )
@@ -466,7 +483,7 @@ class DirectAccessFragment : Fragment() {
     }
 
     private fun startManualPairing() {
-        if (operationInProgress) {
+        if (operationInProgress && !reconnectOnly) {
             return
         }
 
@@ -513,6 +530,9 @@ class DirectAccessFragment : Fragment() {
             .manualPairingCodeLayout
             .error =
             null
+
+        reconnectOnly =
+            false
 
         setOperationInProgress(
             true
@@ -1189,7 +1209,12 @@ class DirectAccessFragment : Fragment() {
         binding
             .autoPairButton
             .isEnabled =
-            !operationInProgress
+            !operationInProgress || reconnectOnly
+
+        binding
+            .openWirelessDebuggingButton
+            .isEnabled =
+            !operationInProgress || reconnectOnly
     }
 
     private fun setOperationInProgress(
@@ -1207,15 +1232,20 @@ class DirectAccessFragment : Fragment() {
                 View.GONE
             }
 
+        if (!inProgress) {
+            reconnectOnly =
+                false
+        }
+
         binding
             .autoPairButton
             .isEnabled =
-            !inProgress
+            !inProgress || reconnectOnly
 
         binding
             .openWirelessDebuggingButton
             .isEnabled =
-            !inProgress
+            !inProgress || reconnectOnly
 
         binding
             .manualPairingCodeInput
@@ -1225,7 +1255,7 @@ class DirectAccessFragment : Fragment() {
         binding
             .manualPairButton
             .isEnabled =
-            !inProgress
+            !inProgress || reconnectOnly
 
         binding
             .showManualPairing
