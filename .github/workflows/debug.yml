@@ -1177,17 +1177,14 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             >/dev/null 2>&1; then
 
-            gh release upload "$TAG" \
-              "$APK_NAME" \
-              --repo "$GITHUB_REPOSITORY" \
-              --clobber
+            echo "Release exists; Horus-named assets are uploaded below."
           else
             gh release create "$TAG" \
               "$APK_NAME" \
               --repo "$GITHUB_REPOSITORY" \
               --target "$GITHUB_SHA" \
-              --title "CurBox Latest Debug" \
-              --notes "Preflight-verified development build." \
+              --title "Horus Latest Debug" \
+              --notes "Horus development build." \
               --prerelease
           fi
 

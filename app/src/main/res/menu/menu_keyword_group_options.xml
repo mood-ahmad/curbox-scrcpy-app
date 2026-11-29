@@ -8,6 +8,7 @@
         android:title="@string/export_keywords" />
     <item
         android:id="@+id/action_download"
+        android:visible="false"
         android:title="@string/download_keyword_list" />
     <item
         android:id="@+id/action_delete"
