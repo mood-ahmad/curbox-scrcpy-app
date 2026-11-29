@@ -6,7 +6,7 @@ This file applies to the whole repository. Preserve more specific instructions i
 
 ## Start here
 
-- Modules: `:app` and `:apitester`. The latter is a sample client for the Horus API.
+- Modules: `:app` and `:api-sample`. The latter is a sample client for the Horus API.
 - Language and UI: Kotlin, classic Views, Fragments, and ViewBinding.
 - Do not add Jetpack Compose or the Navigation component.
 - JVM target: 1.8.
@@ -142,7 +142,7 @@ Feature broadcasts use companion constants such as `AppBlocker.INTENT_ACTION_REF
 - `trackers/`: app usage, website usage, and short video counts. `WebsiteUsageTracker` has a 15 second heartbeat for browsers that omit URL change events.
 - `anti_stimulants/`: `AutoDnd`, `GrayScaleFilter`, and `MindfulMessage`. Combine DND requests through `AppBlockerService.syncDndState()`.
 - `hardcoded/`: all per app view IDs and configuration. Do not inline these values in feature code.
-- `api/`: the exported AIDL service, user approval flow, and auth store. Keep responses consistent with flavor flags. See `HORUS_API.md` and the `:apitester` client.
+- `api/`: the exported AIDL service, user approval flow, and auth store. Keep responses consistent with flavor flags. See `HORUS_API.md` and the `:api-sample` client.
 
 User facing blocking screens go through `ui/activity/WarningActivity` with the appropriate `Constants.WARNING_SCREEN_MODE_*` value.
 
