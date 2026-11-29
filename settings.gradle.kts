@@ -25,7 +25,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Curbox"
+rootProject.name = "Horus"
 include(":app")
-include(":apitester")
+include(":api-sample")
  
