@@ -501,7 +501,7 @@ object RemoteControlGuardian {
 
             EventLogger.log(
                 "GUARDIAN",
-                "Check skipped: Shizuku binder is unavailable"
+                "Check skipped: Direct ADB binder is unavailable"
             )
 
             return
@@ -516,7 +516,7 @@ object RemoteControlGuardian {
 
             EventLogger.log(
                 "GUARDIAN",
-                "Check skipped: Shizuku permission is not granted"
+                "Check skipped: Direct ADB permission is not granted"
             )
 
             return

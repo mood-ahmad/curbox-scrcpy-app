@@ -34,7 +34,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:gravity="center"
-            android:text="Choose Direct ADB or Shizuku to prepare the privileged access Horus needs."
+            android:text="Set up Direct ADB to prepare the privileged access Horus needs."
             android:textColor="?attr/colorOnSurfaceVariant" />
  
         <com.google.android.material.card.MaterialCardView
@@ -135,6 +135,7 @@
  
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/shizukuCard"
+            android:visibility="gone"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
@@ -153,7 +154,7 @@
                     style="@style/TextAppearance.Material3.TitleLarge"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Shizuku"
+                    android:text="Direct ADB"
                     android:textColor="?attr/colorOnSurface"
                     android:textStyle="bold" />
  
@@ -162,7 +163,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="If Shizuku is already running, Horus can use it instead of Direct ADB."
+                    android:text="Horus can use it to prepare privileged access."
                     android:textColor="?attr/colorOnSurfaceVariant" />
  
                 <TextView
@@ -171,7 +172,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:text="Checking Shizuku…"
+                    android:text="Checking…"
                     android:textColor="?attr/colorPrimary" />
  
                 <com.google.android.material.button.MaterialButton
@@ -180,7 +181,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
                     android:layout_marginTop="20dp"
-                    android:text="Use Shizuku"
+                    android:text="Use it"
                     app:cornerRadius="16dp" />
  
             </LinearLayout>
@@ -202,7 +203,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:gravity="center"
-            android:text="Choose Direct ADB or Shizuku to prepare privileged access."
+            android:text="Set up Direct ADB to prepare privileged access."
             android:textColor="?attr/colorOnSurfaceVariant" />
  
         <com.google.android.material.button.MaterialButton

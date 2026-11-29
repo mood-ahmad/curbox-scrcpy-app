@@ -103,7 +103,7 @@ class DirectAccessSetupFragment : Fragment() {
                     binding
                         .statusText
                         .text =
-                        "Shizuku permission was not granted. You can retry Shizuku or use Direct ADB."
+                        "Permission was not granted. Please try Direct ADB again."
                 }
             }
         }
@@ -634,7 +634,7 @@ class DirectAccessSetupFragment : Fragment() {
             binding
                 .statusText
                 .text =
-                "Shizuku is not available. Start Shizuku first or use Direct ADB."
+                "Privileged access is not available. Please use Direct ADB."
 
             return
         }
@@ -658,7 +658,7 @@ class DirectAccessSetupFragment : Fragment() {
         binding
             .statusText
             .text =
-            "Preparing Shizuku access…"
+            "Preparing Direct ADB access…"
 
         if (
             PermissionUtils
@@ -685,7 +685,7 @@ class DirectAccessSetupFragment : Fragment() {
                 .text =
                 buildErrorMessage(
                     prefix =
-                        "Horus could not request Shizuku permission.",
+                        "Horus could not request Direct ADB permission.",
                     cause =
                         error.message
                 )
@@ -708,7 +708,7 @@ class DirectAccessSetupFragment : Fragment() {
         binding
             .statusText
             .text =
-            "Shizuku connected. Applying Horus privileges…"
+            "Direct ADB connected. Applying Horus privileges…"
 
         PersistentPrivilegesManager.apply(
             context =
@@ -731,7 +731,7 @@ class DirectAccessSetupFragment : Fragment() {
                             if (result.success) {
                                 showPrivilegedAccessReady(
                                     message =
-                                        "Shizuku access is ready."
+                                        "Direct ADB access is ready."
                                 )
                             } else {
                                 privilegedAccessReady =
@@ -747,7 +747,7 @@ class DirectAccessSetupFragment : Fragment() {
                                     .text =
                                     buildErrorMessage(
                                         prefix =
-                                            "Shizuku is available, but Horus could not apply persistent privileges.",
+                                            "Direct ADB is available, but Horus could not apply persistent privileges.",
                                         cause =
                                             result.error
                                     )
@@ -1307,7 +1307,7 @@ class DirectAccessSetupFragment : Fragment() {
         binding
             .statusText
             .text =
-            "Choose Direct ADB or Shizuku to prepare privileged access."
+            "Set up Direct ADB to prepare privileged access."
 
         updateWirelessDebuggingStatus()
         updateShizukuState()
@@ -1486,8 +1486,7 @@ class DirectAccessSetupFragment : Fragment() {
                 ?: return
 
         val available =
-            PermissionUtils
-                .isShizukuAvailable()
+            false
 
         currentBinding
             .shizukuCard
@@ -1510,18 +1509,18 @@ class DirectAccessSetupFragment : Fragment() {
             .shizukuStatus
             .text =
             if (permissionGranted) {
-                "Shizuku is available and Horus has permission."
+                "Direct ADB is available and Horus has permission."
             } else {
-                "Shizuku is available. Horus permission is required."
+                "Direct ADB is available. Horus permission is required."
             }
 
         currentBinding
             .shizukuButton
             .text =
             if (permissionGranted) {
-                "Use Shizuku"
+                "Use Direct ADB"
             } else {
-                "Allow Shizuku access"
+                "Allow Direct ADB access"
             }
 
         currentBinding

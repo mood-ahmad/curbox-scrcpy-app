@@ -314,7 +314,7 @@
     <string name="onboarding_non_session_title">ストア以外からのインストールを検出しました</string>
     <string name="onboarding_restricted_settings_desc">Android 13以降では、アプリストア（F-DroidやPlayストアなど）以外からインストールされたアプリのユーザー補助サービスが制限されます。権限を有効にするには、Horusの「制限付き設定」を手動で許可する必要があります。または、これを避けるためにF-Droidアプリ（ウェブサイトではなく）からインストールしてください。</string>
     <string name="onboarding_show_tutorial">権限を有効にするチュートリアルを表示</string>
-    <string name="onboarding_shizuku_grant">Shizukuですべての権限を許可する</string>
+    <string name="onboarding_shizuku_grant">Direct ADBですべての権限を許可する</string>
     <string name="sync_paywall_body">Horusの機能はすべて無料です。デバイス間でのデータ同期だけが唯一の有料機能です。維持に費用がかかるサーバーが必要になるためです。あなたのデータは常に暗号化されているので、私でさえ読むことはできません。</string>
     <string name="sync_paywall_price">同期の料金は年間%1$sです。</string>
     <string name="sync_paywall_price_fallback">$25</string>
@@ -347,9 +347,9 @@
     <string name="btn_clear_filters">フィルターをクリア</string>
     <string name="empty_intents_title">記録が見つかりませんでした。</string>
     <string name="empty_intents_desc">フィルターを調整するか、アプリのロックを解除してみてください。</string>
-    <string name="grayscale_shizuku_title">Shizukuの権限が必要です</string>
-    <string name="grayscale_shizuku_desc">この機能でグレースケールフィルターを正しく適用するにはShizukuの権限が必要です。</string>
-    <string name="grayscale_secure_settings_desc">画面の色を変更するために、Horusには1回限りの権限が必要です。Shizukuで一度許可してください。その後は、スマートフォンを再起動してもグレースケールが自動的に機能します。</string>
+    <string name="grayscale_shizuku_title">Direct ADBの権限が必要です</string>
+    <string name="grayscale_shizuku_desc">この機能でグレースケールフィルターを正しく適用するにはDirect ADBの権限が必要です。</string>
+    <string name="grayscale_secure_settings_desc">画面の色を変更するために、Horusには1回限りの権限が必要です。Direct ADBで一度許可してください。その後は、スマートフォンを再起動してもグレースケールが自動的に機能します。</string>
     <string name="btn_grant_permission">権限を許可</string>
     <string name="picker_control_tap_to_select">要素をタップして選択</string>
     <string name="btn_deeper">深く</string>
@@ -492,11 +492,11 @@
     <string name="service_protection_row_autostart_desc">お使いのスマートフォンのメーカーは、私が自分で起動できるようにする設定を隠しています。それを許可してください。</string>
     <string name="service_protection_row_shizuku_title">自動修復</string>
     <string name="service_protection_shizuku_on">私は自分でサービスを再びオンにできます</string>
-    <string name="service_protection_shizuku_off">Shizukuを設定して、自分で修復できるようにする</string>
+    <string name="service_protection_shizuku_off">Direct ADBを設定して、自分で修復できるようにする</string>
     <string name="service_protection_fix">修復</string>
     <string name="service_protection_open">開く</string>
     <string name="service_protection_setup">設定する</string>
-    <string name="service_protection_shizuku_not_installed">Shizukuが動作していません。そのウェブサイトを開いています。</string>
+    <string name="service_protection_shizuku_not_installed">Direct ADBが動作していません。そのウェブサイトを開いています。</string>
     <string name="service_protection_repair_now">今すぐ修復</string>
     <string name="service_protection_repair_started">サービスの修復を試みています</string>
     <string name="service_protection_no_screen">このスマートフォンではその画面を開けませんでした</string>
@@ -506,7 +506,7 @@
     <string name="service_protection_device_owner_warning">これは最も強力なオプションです。強制終了された後も有効なままで、アンインストールを完全にブロックします。アカウントが追加されていないスマートフォンでのみ動作し、後で元に戻すのは困難です。確信がある場合のみ行ってください。</string>
     <string name="service_protection_cancel">キャンセル</string>
     <string name="service_protection_continue">続ける</string>
-    <string name="service_protection_help_popup">スマートフォンは、バッテリーを節約するためによくバックグラウンドアプリを終了させます。この画面では、バッテリーの自由、自動起動、私のサービスを見守るウォッチドッグ、そしてShizukuを設定すれば自分でサービスを再びオンにする力をオンにできます。アプリを本当に停止不可能にすることは何もできませんが、これらを組み合わせると非常に難しくなります。</string>
+    <string name="service_protection_help_popup">スマートフォンは、バッテリーを節約するためによくバックグラウンドアプリを終了させます。この画面では、バッテリーの自由、自動起動、私のサービスを見守るウォッチドッグ、そしてDirect ADBを設定すれば自分でサービスを再びオンにする力をオンにできます。アプリを本当に停止不可能にすることは何もできませんが、これらを組み合わせると非常に難しくなります。</string>
     <string name="service_protection_channel_name">サービス保護</string>
     <string name="service_protection_down_title">私のブロッカーが停止しました</string>
     <string name="service_protection_down_text">タップして再びオンにし、ブロックを機能させ続けましょう。</string>

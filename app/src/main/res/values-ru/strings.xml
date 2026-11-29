@@ -314,7 +314,7 @@
     <string name="onboarding_non_session_title">Обнаружена установка не из магазина приложений</string>
     <string name="onboarding_restricted_settings_desc">Android 13 и новее ограничивает специальные возможности для приложений, установленных вне магазинов приложений (например, F-Droid или Play Маркет). Чтобы включить разрешения, вам нужно будет вручную разрешить «Ограниченные настройки» для Horus. Либо установите приложение через сам F-Droid (а не с сайта), чтобы избежать этого.</string>
     <string name="onboarding_show_tutorial">Показать инструкцию по включению разрешений</string>
-    <string name="onboarding_shizuku_grant">Предоставить все разрешения через Shizuku</string>
+    <string name="onboarding_shizuku_grant">Предоставить все разрешения через Direct ADB</string>
     <string name="sync_paywall_body">Всё в Horus бесплатно. Синхронизация данных между устройствами — единственная платная функция, потому что для неё нужен сервер, содержание которого стоит денег. Ваши данные остаются зашифрованными, так что даже я не могу их прочитать.</string>
     <string name="sync_paywall_price">Синхронизация стоит %1$s в год.</string>
     <string name="sync_paywall_price_fallback">$25</string>
@@ -347,9 +347,9 @@
     <string name="btn_clear_filters">Очистить фильтры</string>
     <string name="empty_intents_title">Записей не найдено.</string>
     <string name="empty_intents_desc">Попробуйте изменить фильтры или разблокировать приложение.</string>
-    <string name="grayscale_shizuku_title">Требуется разрешение Shizuku</string>
-    <string name="grayscale_shizuku_desc">Этой функции нужно разрешение Shizuku, чтобы правильно применить чёрно-белый фильтр.</string>
-    <string name="grayscale_secure_settings_desc">Horus нужно одноразовое разрешение, чтобы менять цвета экрана. Предоставьте его один раз через Shizuku. После этого чёрно-белый режим будет работать сам, даже после перезагрузки телефона.</string>
+    <string name="grayscale_shizuku_title">Требуется разрешение Direct ADB</string>
+    <string name="grayscale_shizuku_desc">Этой функции нужно разрешение Direct ADB, чтобы правильно применить чёрно-белый фильтр.</string>
+    <string name="grayscale_secure_settings_desc">Horus нужно одноразовое разрешение, чтобы менять цвета экрана. Предоставьте его один раз через Direct ADB. После этого чёрно-белый режим будет работать сам, даже после перезагрузки телефона.</string>
     <string name="btn_grant_permission">Предоставить разрешение</string>
     <string name="picker_control_tap_to_select">Нажмите на элемент, чтобы выбрать его</string>
     <string name="btn_deeper">Глубже</string>
@@ -492,11 +492,11 @@
     <string name="service_protection_row_autostart_desc">Производитель вашего телефона скрывает настройку, которая позволяет мне запускаться самостоятельно. Пожалуйста, разрешите её.</string>
     <string name="service_protection_row_shizuku_title">Автовосстановление</string>
     <string name="service_protection_shizuku_on">Я могу сам снова включить свою службу</string>
-    <string name="service_protection_shizuku_off">Настройте Shizuku, чтобы я мог восстанавливаться самостоятельно</string>
+    <string name="service_protection_shizuku_off">Настройте Direct ADB, чтобы я мог восстанавливаться самостоятельно</string>
     <string name="service_protection_fix">Исправить</string>
     <string name="service_protection_open">Открыть</string>
     <string name="service_protection_setup">Настроить</string>
-    <string name="service_protection_shizuku_not_installed">Shizuku не запущен. Открываю его сайт.</string>
+    <string name="service_protection_shizuku_not_installed">Direct ADB не запущен. Открываю его сайт.</string>
     <string name="service_protection_repair_now">Восстановить сейчас</string>
     <string name="service_protection_repair_started">Пытаюсь восстановить свою службу</string>
     <string name="service_protection_no_screen">Не удалось открыть этот экран на этом телефоне</string>
@@ -506,7 +506,7 @@
     <string name="service_protection_device_owner_warning">Это самый мощный вариант. Он остаётся активным даже после принудительной остановки и полностью блокирует удаление. Работает только на телефоне без добавленных аккаунтов, и его будет трудно отменить позже. Делайте это, только если уверены.</string>
     <string name="service_protection_cancel">Отмена</string>
     <string name="service_protection_continue">Продолжить</string>
-    <string name="service_protection_help_popup">Телефоны часто останавливают фоновые приложения ради экономии батареи. Этот экран включает свободу от батареи, автозапуск, наблюдателя, который проверяет мою службу, и, если вы настроите Shizuku, возможность самому снова включать свою службу. Ничто не может сделать приложение по-настоящему невозможным остановить, но вместе это делает задачу очень сложной.</string>
+    <string name="service_protection_help_popup">Телефоны часто останавливают фоновые приложения ради экономии батареи. Этот экран включает свободу от батареи, автозапуск, наблюдателя, который проверяет мою службу, и, если вы настроите Direct ADB, возможность самому снова включать свою службу. Ничто не может сделать приложение по-настоящему невозможным остановить, но вместе это делает задачу очень сложной.</string>
     <string name="service_protection_channel_name">Защита службы</string>
     <string name="service_protection_down_title">Мои блокировщики остановились</string>
     <string name="service_protection_down_text">Нажмите, чтобы снова включить их и продолжить блокировку.</string>

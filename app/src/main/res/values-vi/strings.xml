@@ -378,7 +378,7 @@
     <string name="onboarding_non_session_title">Đã phát hiện cài đặt không dựa trên phiên</string>
     <string name="onboarding_restricted_settings_desc">Android 13+ hạn chế các dịch vụ Hỗ trợ tiếp cận đối với các ứng dụng được cài đặt bên ngoài cửa hàng ứng dụng (như F-Droid hoặc Play Store). Để bật quyền, bạn cần phải cho phép \'Cài đặt bị hạn chế\' theo cách thủ công đối với Horus. Ngoài ra, hãy cài đặt qua ứng dụng F-Droid (không phải trang web) để tránh điều này.</string>
     <string name="onboarding_show_tutorial">Hiển thị hướng dẫn để kích hoạt quyền</string>
-    <string name="onboarding_shizuku_grant">Cấp mọi quyền với Shizuku</string>
+    <string name="onboarding_shizuku_grant">Cấp mọi quyền với Direct ADB</string>
     <string name="sync_paywall_title">Đồng bộ hóa cao cấp</string>
     <string name="sync_paywall_subtitle">Luôn cập nhật dữ liệu Horus của bạn trên mọi thiết bị.</string>
     <string name="sync_paywall_body">Đồng bộ hóa cài đặt, phiên tập trung và thống kê thời gian của bạn trên các trình duyệt và điện thoại. Dữ liệu của bạn luôn được mã hóa từ đầu đến cuối.</string>
@@ -413,9 +413,9 @@
     <string name="btn_clear_filters">Xóa bộ lọc</string>
     <string name="empty_intents_title">Không tìm thấy ý định nào.</string>
     <string name="empty_intents_desc">Hãy thử điều chỉnh bộ lọc của bạn hoặc mở khóa một ứng dụng.</string>
-    <string name="grayscale_shizuku_title">Cần có sự cho phép của Shizuku</string>
-    <string name="grayscale_shizuku_desc">Tính năng này cần có sự cho phép của Shizuku để áp dụng bộ lọc thang độ xám một cách chính xác.</string>
-    <string name="grayscale_secure_settings_desc">Horus cần có quyền một lần để thay đổi màu màn hình của bạn. Hãy chấp nhận nó một lần với Shizuku. Sau đó thang độ xám đó sẽ tự hoạt động, ngay cả sau khi bạn khởi động lại điện thoại.</string>
+    <string name="grayscale_shizuku_title">Cần có sự cho phép của Direct ADB</string>
+    <string name="grayscale_shizuku_desc">Tính năng này cần có sự cho phép của Direct ADB để áp dụng bộ lọc thang độ xám một cách chính xác.</string>
+    <string name="grayscale_secure_settings_desc">Horus cần có quyền một lần để thay đổi màu màn hình của bạn. Hãy chấp nhận nó một lần với Direct ADB. Sau đó thang độ xám đó sẽ tự hoạt động, ngay cả sau khi bạn khởi động lại điện thoại.</string>
     <string name="btn_grant_permission">Cấp quyền</string>
     <string name="picker_control_tap_to_select">Nhấn vào một phần tử để chọn nó</string>
     <string name="btn_deeper">sâu hơn</string>
@@ -1260,11 +1260,11 @@
     <string name="service_protection_row_autostart_desc">Một số điện thoại yêu cầu cài đặt riêng để Horus tự động khởi động. Vui lòng cho phép tự động bắt đầu.</string>
     <string name="service_protection_row_shizuku_title">Sửa chữa ô tô</string>
     <string name="service_protection_shizuku_on">Horus có thể tự động khởi động lại trình chặn của nó</string>
-    <string name="service_protection_shizuku_off">Thiết lập Shizuku để Horus có thể khởi động lại các trình chặn của nó</string>
+    <string name="service_protection_shizuku_off">Thiết lập Direct ADB để Horus có thể khởi động lại các trình chặn của nó</string>
     <string name="service_protection_fix">Sửa chữa</string>
     <string name="service_protection_open">Mở</string>
     <string name="service_protection_setup">Cài đặt</string>
-    <string name="service_protection_shizuku_not_installed">Shizuku không chạy. Khai trương trang web của nó.</string>
+    <string name="service_protection_shizuku_not_installed">Direct ADB không chạy. Khai trương trang web của nó.</string>
     <string name="service_protection_repair_now">Sửa chữa ngay bây giờ</string>
     <string name="service_protection_repair_started">Đang cố gắng khởi động lại trình chặn Horus</string>
     <string name="service_protection_no_screen">Màn hình cài đặt này không khả dụng trên điện thoại này</string>
@@ -1274,7 +1274,7 @@
     <string name="service_protection_device_owner_warning">Đây là lựa chọn mạnh nhất. Nó vẫn hoạt động ngay cả sau khi buộc dừng và chặn hoàn toàn việc gỡ cài đặt. Nó chỉ hoạt động trên điện thoại chưa thêm tài khoản và rất khó để hoàn tác sau này. Chỉ làm điều này nếu bạn chắc chắn.</string>
     <string name="service_protection_cancel">Hủy bỏ</string>
     <string name="service_protection_continue">Tiếp tục</string>
-    <string name="service_protection_help_popup">Điện thoại thường dừng các ứng dụng chạy nền để tiết kiệm pin. Màn hình này giúp Horus luôn hoạt động với khả năng truy cập pin, tự động khởi động, kiểm tra thường xuyên và phục hồi tùy chọn thông qua Shizuku. Các tùy chọn này khiến Horus khó dừng hơn nhưng không thể đảm bảo rằng nó sẽ luôn chạy.</string>
+    <string name="service_protection_help_popup">Điện thoại thường dừng các ứng dụng chạy nền để tiết kiệm pin. Màn hình này giúp Horus luôn hoạt động với khả năng truy cập pin, tự động khởi động, kiểm tra thường xuyên và phục hồi tùy chọn thông qua Direct ADB. Các tùy chọn này khiến Horus khó dừng hơn nhưng không thể đảm bảo rằng nó sẽ luôn chạy.</string>
     <string name="service_protection_channel_name">Bảo vệ dịch vụ</string>
     <string name="service_protection_down_title">Trình chặn Horus đã dừng</string>
     <string name="service_protection_down_text">Nhấn để bật lại chúng để các khối của bạn tiếp tục hoạt động.</string>

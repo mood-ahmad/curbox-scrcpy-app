@@ -205,8 +205,8 @@ class AppBlockerService : BaseBlockingService() {
                 )
         } catch (e: Exception) {
             Log.e(
-                "Shizuku",
-                "Failed to bind Shizuku in non-provider process",
+                "Direct ADB",
+                "Failed to bind Direct ADB in non-provider process",
                 e
             )
         }

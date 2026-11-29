@@ -314,7 +314,7 @@
     <string name="onboarding_non_session_title">检测到非应用商店安装方式</string>
     <string name="onboarding_restricted_settings_desc">Android 13 及以上系统会限制非应用商店（如 F-Droid 或应用商店以外）安装的应用使用无障碍服务。你需要手动为 Horus 允许“受限设置”才能开启权限。你也可以改为通过 F-Droid 应用（而不是官网）安装，以避免这个问题。</string>
     <string name="onboarding_show_tutorial">显示开启权限的教程</string>
-    <string name="onboarding_shizuku_grant">用 Shizuku 授予全部权限</string>
+    <string name="onboarding_shizuku_grant">用 Direct ADB 授予全部权限</string>
     <string name="sync_paywall_body">Horus 里的一切都是免费的。跨设备同步数据是唯一的付费功能，因为它需要用到一台需要付费维护的服务器。你的数据始终保持加密，就连我也无法读取。</string>
     <string name="sync_paywall_price">同步费用为每年 %1$s。</string>
     <string name="sync_paywall_price_fallback">$25</string>
@@ -347,9 +347,9 @@
     <string name="btn_clear_filters">清除筛选</string>
     <string name="empty_intents_title">未找到任何记录。</string>
     <string name="empty_intents_desc">试试调整筛选条件，或解锁一个应用。</string>
-    <string name="grayscale_shizuku_title">需要 Shizuku 权限</string>
-    <string name="grayscale_shizuku_desc">这个功能需要 Shizuku 权限，才能正确应用灰度滤镜。</string>
-    <string name="grayscale_secure_settings_desc">Horus 需要一次性权限来改变你的屏幕颜色。用 Shizuku 授权一次即可。之后灰度滤镜就能自动工作，即使重启手机也一样。</string>
+    <string name="grayscale_shizuku_title">需要 Direct ADB 权限</string>
+    <string name="grayscale_shizuku_desc">这个功能需要 Direct ADB 权限，才能正确应用灰度滤镜。</string>
+    <string name="grayscale_secure_settings_desc">Horus 需要一次性权限来改变你的屏幕颜色。用 Direct ADB 授权一次即可。之后灰度滤镜就能自动工作，即使重启手机也一样。</string>
     <string name="btn_grant_permission">授予权限</string>
     <string name="picker_control_tap_to_select">点击一个元素来选中它</string>
     <string name="btn_deeper">深入</string>
@@ -492,11 +492,11 @@
     <string name="service_protection_row_autostart_desc">你的手机品牌隐藏了一个允许我自动启动的设置。请开启它。</string>
     <string name="service_protection_row_shizuku_title">自动修复</string>
     <string name="service_protection_shizuku_on">我可以自己把服务重新打开</string>
-    <string name="service_protection_shizuku_off">设置 Shizuku，让我能自我修复</string>
+    <string name="service_protection_shizuku_off">设置 Direct ADB，让我能自我修复</string>
     <string name="service_protection_fix">修复</string>
     <string name="service_protection_open">打开</string>
     <string name="service_protection_setup">设置</string>
-    <string name="service_protection_shizuku_not_installed">Shizuku 未运行，正在打开它的官网。</string>
+    <string name="service_protection_shizuku_not_installed">Direct ADB 未运行，正在打开它的官网。</string>
     <string name="service_protection_repair_now">立即修复</string>
     <string name="service_protection_repair_started">正在尝试修复我的服务</string>
     <string name="service_protection_no_screen">我无法在这台手机上打开该页面</string>
@@ -506,7 +506,7 @@
     <string name="service_protection_device_owner_warning">这是最强的保护选项。即使强制停止后也会保持开启，并完全阻止卸载。它只能在没有添加任何账户的手机上使用，之后也很难撤销。请确定后再操作。</string>
     <string name="service_protection_cancel">取消</string>
     <string name="service_protection_continue">继续</string>
-    <string name="service_protection_help_popup">手机常常会为了省电而关闭后台应用。这个页面会开启电池自由、自启动、一个监视我服务状态的看门狗，以及（如果你设置了 Shizuku）自我重新开启服务的能力。没有什么能让一个应用真正无法被停止，但这些一起使用会非常接近这一点。</string>
+    <string name="service_protection_help_popup">手机常常会为了省电而关闭后台应用。这个页面会开启电池自由、自启动、一个监视我服务状态的看门狗，以及（如果你设置了 Direct ADB）自我重新开启服务的能力。没有什么能让一个应用真正无法被停止，但这些一起使用会非常接近这一点。</string>
     <string name="service_protection_channel_name">服务保护</string>
     <string name="service_protection_down_title">我的拦截功能已停止</string>
     <string name="service_protection_down_text">点击重新开启，让你的拦截继续生效。</string>

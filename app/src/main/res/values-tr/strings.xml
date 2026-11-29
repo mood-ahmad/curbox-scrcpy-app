@@ -368,7 +368,7 @@
   <string name="onboarding_non_session_title">Mağaza Dışı Kurulum Algılandı</string>
   <string name="onboarding_restricted_settings_desc">Android 13 ve sonrası, uygulama mağazaları (F-Droid veya Play Store gibi) dışından yüklenen uygulamaların Erişilebilirlik hizmetlerini kısıtlar. İzinleri açmak için Horus’ta “Kısıtlanmış ayarlar” seçeneğine elle izin vermen gerekir. Bu adımı atlamak için uygulamayı F-Droid web sitesi yerine F-Droid uygulamasından yükleyebilirsin.</string>
   <string name="onboarding_show_tutorial">İzinleri açma rehberini göster</string>
-  <string name="onboarding_shizuku_grant">Shizuku ile tüm izinleri ver</string>
+  <string name="onboarding_shizuku_grant">Direct ADB ile tüm izinleri ver</string>
   <string name="sync_paywall_title">Premium Eşitleme</string>
   <string name="sync_paywall_subtitle">Horus verilerini tüm cihazlarında güncel tut.</string>
   <string name="sync_paywall_body">Ayarlarını, odak oturumlarını ve süre istatistiklerini tarayıcılar ve telefonlar arasında eşitle. Verilerin uçtan uca şifreli kalır.</string>
@@ -403,9 +403,9 @@
   <string name="btn_clear_filters">Filtreleri Temizle</string>
   <string name="empty_intents_title">Kilit açma gerekçesi bulunamadı.</string>
   <string name="empty_intents_desc">Filtrelerini değiştirmeyi veya bir uygulamanın kilidini açmayı dene.</string>
-  <string name="grayscale_shizuku_title">Shizuku İzni Gerekli</string>
-  <string name="grayscale_shizuku_desc">Bu özelliğin gri tonlama filtresini doğru uygulayabilmesi için Shizuku izni gerekir.</string>
-  <string name="grayscale_secure_settings_desc">Horus, ekran renklerini değiştirmek için tek seferlik bir izne ihtiyaç duyar. Bu izni Shizuku ile bir kez ver. Bundan sonra gri tonlama, telefonunu yeniden başlatsan bile kendi başına çalışır.</string>
+  <string name="grayscale_shizuku_title">Direct ADB İzni Gerekli</string>
+  <string name="grayscale_shizuku_desc">Bu özelliğin gri tonlama filtresini doğru uygulayabilmesi için Direct ADB izni gerekir.</string>
+  <string name="grayscale_secure_settings_desc">Horus, ekran renklerini değiştirmek için tek seferlik bir izne ihtiyaç duyar. Bu izni Direct ADB ile bir kez ver. Bundan sonra gri tonlama, telefonunu yeniden başlatsan bile kendi başına çalışır.</string>
   <string name="btn_grant_permission">İzin Ver</string>
   <string name="picker_control_tap_to_select">Seçmek için bir öğeye dokun</string>
   <string name="btn_deeper">Alt Düğüm</string>
@@ -561,11 +561,11 @@
   <string name="service_protection_row_autostart_desc">Bazı telefonlarda Horus’un otomatik başlaması için ayrı bir ayar gerekir. Lütfen otomatik başlatmaya izin ver.</string>
   <string name="service_protection_row_shizuku_title">Otomatik onarım</string>
   <string name="service_protection_shizuku_on">Horus, engelleyicilerini otomatik olarak yeniden başlatabilir</string>
-  <string name="service_protection_shizuku_off">Horus’un engelleyicilerini yeniden başlatabilmesi için Shizuku’yu ayarla</string>
+  <string name="service_protection_shizuku_off">Horus’un engelleyicilerini yeniden başlatabilmesi için Direct ADB’yu ayarla</string>
   <string name="service_protection_fix">Düzelt</string>
   <string name="service_protection_open">Aç</string>
   <string name="service_protection_setup">Ayarla</string>
-  <string name="service_protection_shizuku_not_installed">Shizuku çalışmıyor. Web sitesi açılıyor.</string>
+  <string name="service_protection_shizuku_not_installed">Direct ADB çalışmıyor. Web sitesi açılıyor.</string>
   <string name="service_protection_repair_now">Şimdi onar</string>
   <string name="service_protection_repair_started">Horus engelleyicileri yeniden başlatılmaya çalışılıyor</string>
   <string name="service_protection_no_screen">Bu ayar ekranı bu telefonda kullanılamıyor</string>
@@ -575,7 +575,7 @@
   <string name="service_protection_device_owner_warning">Bu en güçlü seçenektir. Zorla durdurmadan sonra bile etkin kalır ve kaldırmayı tamamen engeller. Yalnızca hiçbir hesabın eklenmediği telefonlarda çalışır ve sonradan geri almak zordur. Yalnızca eminsen kullan.</string>
   <string name="service_protection_cancel">İptal</string>
   <string name="service_protection_continue">Devam et</string>
-  <string name="service_protection_help_popup">Telefonlar pil tasarrufu için arka plan uygulamalarını sık sık durdurur. Bu ekran; pil erişimi, otomatik başlatma, düzenli kontroller ve isteğe bağlı Shizuku kurtarmasıyla Horus’un etkin kalmasına yardımcı olur. Bu seçenekler Horus’un durdurulmasını zorlaştırır ancak her zaman çalışacağını garanti edemez.</string>
+  <string name="service_protection_help_popup">Telefonlar pil tasarrufu için arka plan uygulamalarını sık sık durdurur. Bu ekran; pil erişimi, otomatik başlatma, düzenli kontroller ve isteğe bağlı Direct ADB kurtarmasıyla Horus’un etkin kalmasına yardımcı olur. Bu seçenekler Horus’un durdurulmasını zorlaştırır ancak her zaman çalışacağını garanti edemez.</string>
   <string name="service_protection_channel_name">Hizmet koruması</string>
   <string name="service_protection_down_title">Horus engelleyicileri durdu</string>
   <string name="service_protection_down_text">Engellerin çalışmaya devam etmesi için engelleyicileri yeniden açmak üzere dokun.</string>

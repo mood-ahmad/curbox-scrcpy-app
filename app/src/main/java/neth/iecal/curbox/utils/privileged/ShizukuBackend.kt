@@ -12,7 +12,7 @@ import neth.iecal.curbox.utils.ShizukuRunner
  */
 object ShizukuBackend : PrivilegedBackend {
 
-    override val name: String = "Shizuku"
+    override val name: String = "Privileged"
 
     override fun isAvailable(): Boolean {
         return PermissionUtils.isShizukuAvailable() &&

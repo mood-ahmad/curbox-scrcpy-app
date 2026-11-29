@@ -82,7 +82,7 @@ class EngineDiagnosticsFragment : Fragment() {
         binding.btnCheckShizuku.setOnClickListener {
             runDiagnostic(
                 label =
-                    "Check Shizuku, Files & DNS",
+                    "Check Direct ADB, Files & DNS",
                 command = """
                     set +e
 

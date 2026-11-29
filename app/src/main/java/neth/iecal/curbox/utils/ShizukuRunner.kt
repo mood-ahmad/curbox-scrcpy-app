@@ -146,7 +146,7 @@ class ShizukuRunner {
                      */
                     if (!Shizuku.pingBinder()) {
                         throw IllegalStateException(
-                            "Shizuku service is not running or " +
+                            "Direct ADB service is not running or " +
                                 "its Binder is unavailable"
                         )
                     }
@@ -156,8 +156,8 @@ class ShizukuRunner {
                         PackageManager.PERMISSION_GRANTED
                     ) {
                         throw SecurityException(
-                            "Horus does not have Shizuku permission. " +
-                                "Open Shizuku and authorize Horus, " +
+                            "Horus does not have Direct ADB permission. " +
+                                "Open Direct ADB and authorize Horus, " +
                                 "then try again."
                         )
                     }
@@ -166,7 +166,7 @@ class ShizukuRunner {
                         IShizukuService.Stub.asInterface(
                             Shizuku.getBinder()
                         ) ?: throw IllegalStateException(
-                            "Shizuku service is unavailable"
+                            "Direct ADB service is unavailable"
                         )
 
                     val process =
@@ -253,7 +253,7 @@ class ShizukuRunner {
                             listener.onCommandError(
                                 buildString {
                                     append(
-                                        "Shizuku command timed out after "
+                                        "Direct ADB command timed out after "
                                     )
 
                                     append(
@@ -473,7 +473,7 @@ class ShizukuRunner {
                             watchdogThread.interrupt()
 
                             deliverErrorOnce(
-                                "Failed while waiting for the Shizuku " +
+                                "Failed while waiting for the Direct ADB " +
                                     "command to finish: " +
                                     (
                                         t.message
@@ -540,7 +540,7 @@ class ShizukuRunner {
                         deliverErrorOnce(
                             buildString {
                                 append(
-                                    "Shizuku command exited, but its output " +
+                                    "Direct ADB command exited, but its output " +
                                         "streams did not close within " +
                                         STREAM_JOIN_TIMEOUT_MS +
                                         " ms."
@@ -594,7 +594,7 @@ class ShizukuRunner {
                         val readerErrors =
                             buildString {
                                 append(
-                                    "Failed to read Shizuku command output."
+                                    "Failed to read Direct ADB command output."
                                 )
 
                                 if (stdoutFailure != null) {
@@ -687,7 +687,7 @@ class ShizukuRunner {
                         deliverErrorOnce(
                             buildString {
                                 append(
-                                    "Shizuku command failed " +
+                                    "Direct ADB command failed " +
                                         "with exit code $exitCode."
                                 )
 
@@ -713,7 +713,7 @@ class ShizukuRunner {
                     Thread.currentThread().interrupt()
 
                     deliverErrorOnce(
-                        "Shizuku command execution was interrupted."
+                        "Direct ADB command execution was interrupted."
                     )
                 } catch (t: Throwable) {
                     deliverErrorOnce(

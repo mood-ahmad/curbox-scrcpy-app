@@ -6,7 +6,7 @@
 
     <string name="engine_btn_event_log">Event Log</string>
     <string name="engine_btn_engine_status">Engine Status</string>
-    <string name="engine_btn_check_shizuku">Check Shizuku &amp; Files</string>
+    <string name="engine_btn_check_shizuku">Check Direct ADB &amp; Files</string>
     <string name="engine_btn_list_files">List Files</string>
     <string name="engine_btn_signaling_help">Signaling --help</string>
     <string name="engine_btn_agent_help">Agent Log</string>

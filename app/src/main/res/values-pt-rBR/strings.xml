@@ -314,7 +314,7 @@
     <string name="onboarding_non_session_title">Instalação fora de loja detectada</string>
     <string name="onboarding_restricted_settings_desc">O Android 13 e versões mais recentes restringem serviços de acessibilidade para apps instalados fora de lojas de apps (como F-Droid ou Play Store). Para ativar as permissões, você vai precisar permitir manualmente as \'Configurações restritas\' para o Horus. Outra opção é instalar pelo app F-Droid (não pelo site) para evitar isso.</string>
     <string name="onboarding_show_tutorial">Mostrar tutorial para ativar permissões</string>
-    <string name="onboarding_shizuku_grant">Conceder todas as permissões com o Shizuku</string>
+    <string name="onboarding_shizuku_grant">Conceder todas as permissões com o Direct ADB</string>
     <string name="sync_paywall_body">Tudo no Horus é gratuito. Sincronizar seus dados entre dispositivos é o único recurso pago, porque precisa de um servidor que custa dinheiro para manter. Seus dados continuam criptografados, então nem eu consigo lê-los.</string>
     <string name="sync_paywall_price">A sincronização custa %1$s por ano.</string>
     <string name="sync_paywall_price_fallback">$25</string>
@@ -347,9 +347,9 @@
     <string name="btn_clear_filters">Limpar filtros</string>
     <string name="empty_intents_title">Nenhum registro encontrado.</string>
     <string name="empty_intents_desc">Tente ajustar seus filtros ou desbloquear um app.</string>
-    <string name="grayscale_shizuku_title">É necessária a permissão do Shizuku</string>
-    <string name="grayscale_shizuku_desc">Esse recurso precisa da permissão do Shizuku para aplicar corretamente o filtro de escala de cinza.</string>
-    <string name="grayscale_secure_settings_desc">O Horus precisa de uma permissão única para mudar as cores da sua tela. Conceda uma vez com o Shizuku. Depois disso, a escala de cinza funciona sozinha, mesmo depois de reiniciar o celular.</string>
+    <string name="grayscale_shizuku_title">É necessária a permissão do Direct ADB</string>
+    <string name="grayscale_shizuku_desc">Esse recurso precisa da permissão do Direct ADB para aplicar corretamente o filtro de escala de cinza.</string>
+    <string name="grayscale_secure_settings_desc">O Horus precisa de uma permissão única para mudar as cores da sua tela. Conceda uma vez com o Direct ADB. Depois disso, a escala de cinza funciona sozinha, mesmo depois de reiniciar o celular.</string>
     <string name="btn_grant_permission">Conceder permissão</string>
     <string name="picker_control_tap_to_select">Toque em um elemento para selecioná-lo</string>
     <string name="btn_deeper">Mais fundo</string>
@@ -492,11 +492,11 @@
     <string name="service_protection_row_autostart_desc">A marca do seu celular esconde uma configuração que me deixa iniciar sozinho. Por favor, permita isso.</string>
     <string name="service_protection_row_shizuku_title">Reparo automático</string>
     <string name="service_protection_shizuku_on">Eu consigo religar meu serviço sozinho</string>
-    <string name="service_protection_shizuku_off">Configure o Shizuku para eu conseguir me reparar sozinho</string>
+    <string name="service_protection_shizuku_off">Configure o Direct ADB para eu conseguir me reparar sozinho</string>
     <string name="service_protection_fix">Reparar</string>
     <string name="service_protection_open">Abrir</string>
     <string name="service_protection_setup">Configurar</string>
-    <string name="service_protection_shizuku_not_installed">O Shizuku não está rodando. Abrindo o site dele.</string>
+    <string name="service_protection_shizuku_not_installed">O Direct ADB não está rodando. Abrindo o site dele.</string>
     <string name="service_protection_repair_now">Reparar agora</string>
     <string name="service_protection_repair_started">Tentando reparar meu serviço</string>
     <string name="service_protection_no_screen">Não consegui abrir essa tela neste celular</string>
@@ -506,7 +506,7 @@
     <string name="service_protection_device_owner_warning">Essa é a opção mais forte. Continua ativa mesmo depois de uma parada forçada e bloqueia totalmente a desinstalação. Só funciona em um celular sem contas adicionadas, e é difícil de desfazer depois. Só faça isso se tiver certeza.</string>
     <string name="service_protection_cancel">Cancelar</string>
     <string name="service_protection_continue">Continuar</string>
-    <string name="service_protection_help_popup">Os celulares costumam encerrar apps em segundo plano para economizar bateria. Essa tela ativa a liberdade de bateria, o início automático, um vigia que verifica meu serviço e, se você configurar o Shizuku, a capacidade de religar meu serviço sozinho. Nada pode tornar um app realmente impossível de parar, mas juntas essas coisas chegam bem perto disso.</string>
+    <string name="service_protection_help_popup">Os celulares costumam encerrar apps em segundo plano para economizar bateria. Essa tela ativa a liberdade de bateria, o início automático, um vigia que verifica meu serviço e, se você configurar o Direct ADB, a capacidade de religar meu serviço sozinho. Nada pode tornar um app realmente impossível de parar, mas juntas essas coisas chegam bem perto disso.</string>
     <string name="service_protection_channel_name">Proteção do serviço</string>
     <string name="service_protection_down_title">Meus bloqueadores pararam</string>
     <string name="service_protection_down_text">Toque para religá-los e manter seus bloqueios funcionando.</string>

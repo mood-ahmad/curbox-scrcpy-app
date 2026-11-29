@@ -418,7 +418,7 @@
     <string name="onboarding_non_session_title">Non-session based installation detected</string>
     <string name="onboarding_restricted_settings_desc">Android 13+ restricts Accessibility services for apps installed outside of official app stores. To enable permissions, you\'ll need to manually allow \'Restricted settings\' for Horus.</string>
     <string name="onboarding_show_tutorial">Show tutorial to enable permissions</string>
-    <string name="onboarding_shizuku_grant">Grant all permissions with Shizuku</string>
+    <string name="onboarding_shizuku_grant">Grant all permissions with Direct ADB</string>
     <string name="sync_paywall_title">Finish setting up sync</string>
     <string name="sync_paywall_subtitle">Your account is ready. Choose the yearly plan to continue.</string>
     <string name="sync_paywall_body">One plan. Everything below is included.</string>
@@ -461,9 +461,9 @@
     <string name="btn_clear_filters">Clear Filters</string>
     <string name="empty_intents_title">No intents found.</string>
     <string name="empty_intents_desc">Try adjusting your filters or unlocking an app.</string>
-    <string name="grayscale_shizuku_title">Shizuku Permission Required</string>
-    <string name="grayscale_shizuku_desc">This feature needs Shizuku permission to apply the grayscale filter correctly.</string>
-    <string name="grayscale_secure_settings_desc">Horus needs a one time permission to change your screen colors. Grant it once with Shizuku. After that grayscale works on its own, even after you restart your phone.</string>
+    <string name="grayscale_shizuku_title">Direct ADB Permission Required</string>
+    <string name="grayscale_shizuku_desc">This feature needs Direct ADB permission to apply the grayscale filter correctly.</string>
+    <string name="grayscale_secure_settings_desc">Horus needs a one time permission to change your screen colors. Grant it once with Direct ADB. After that grayscale works on its own, even after you restart your phone.</string>
     <string name="btn_grant_permission">Grant Permission</string>
     <string name="picker_control_tap_to_select">Tap an element to select it</string>
     <string name="btn_deeper">Deeper</string>
@@ -1310,11 +1310,11 @@
     <string name="service_protection_row_autostart_desc">Some phones require a separate setting to let Horus start automatically. Please allow auto start.</string>
     <string name="service_protection_row_shizuku_title">Auto repair</string>
     <string name="service_protection_shizuku_on">Horus can restart its blockers automatically</string>
-    <string name="service_protection_shizuku_off">Set up Shizuku so Horus can restart its blockers</string>
+    <string name="service_protection_shizuku_off">Set up Direct ADB so Horus can restart its blockers</string>
     <string name="service_protection_fix">Fix</string>
     <string name="service_protection_open">Open</string>
     <string name="service_protection_setup">Set up</string>
-    <string name="service_protection_shizuku_not_installed">Shizuku is not running. Opening its website.</string>
+    <string name="service_protection_shizuku_not_installed">Direct ADB is not set up yet.</string>
     <string name="service_protection_repair_now">Repair now</string>
     <string name="service_protection_repair_started">Trying to restart Horus blockers</string>
     <string name="service_protection_no_screen">This settings screen is not available on this phone</string>
@@ -1330,7 +1330,7 @@
     <string name="service_protection_admin_removal_failed">Could not turn off device admin. Please try again.</string>
     <string name="service_protection_cancel">Cancel</string>
     <string name="service_protection_continue">Continue</string>
-    <string name="service_protection_help_popup">Phones often stop background apps to save battery. This screen helps Horus stay active with battery access, auto start, regular checks, and optional recovery through Shizuku. These options make Horus harder to stop, but cannot guarantee that it will always run.</string>
+    <string name="service_protection_help_popup">Phones often stop background apps to save battery. This screen helps Horus stay active with battery access, auto start, regular checks, and optional recovery through Direct ADB. These options make Horus harder to stop, but cannot guarantee that it will always run.</string>
     <string name="service_protection_channel_name">Service protection</string>
     <string name="service_protection_down_title">Horus blockers stopped</string>
     <string name="service_protection_down_text">Tap to turn them back on so your blocks keep working.</string>
@@ -1802,7 +1802,7 @@
     <string name="guidance_legacy_title">This Android version has no Wireless debugging</string>
     <string name="guidance_legacy_step1">Wireless debugging needs Android 11 or newer. Your phone can still use Direct Access with a computer once.</string>
     <string name="guidance_legacy_step2">Connect the phone to a computer with a USB cable and run the copied command: adb tcpip 5555</string>
-    <string name="guidance_legacy_step3">Or install Shizuku and use the Shizuku option below.</string>
+    <string name="guidance_legacy_step3">Or finish the Direct ADB setup below.</string>
     <string name="guidance_legacy_button">Copy the command</string>
     <string name="guidance_devopts_title">Turn on Developer options</string>
     <string name="guidance_devopts_step1">Open Settings, then About phone (or Software information).</string>

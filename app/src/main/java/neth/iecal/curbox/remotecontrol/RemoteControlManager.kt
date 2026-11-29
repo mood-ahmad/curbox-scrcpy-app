@@ -358,7 +358,7 @@ object RemoteControlManager {
                         finishStartWithError(
                             generation = startGeneration,
                             message =
-                                "No privileged access is available (Shizuku not running and Direct ADB not connected)"
+                                "No privileged access is available (Direct ADB not connected)"
                         )
 
                         return@launch
@@ -368,7 +368,7 @@ object RemoteControlManager {
                         finishStartWithError(
                             generation = startGeneration,
                             message =
-                                "Shizuku permission is not granted and Direct ADB is not connected"
+                                "Direct ADB is not connected"
                         )
 
                         return@launch

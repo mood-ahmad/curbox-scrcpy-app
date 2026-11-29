@@ -314,7 +314,7 @@
     <string name="onboarding_non_session_title">Se detectó una instalación no basada en tienda</string>
     <string name="onboarding_restricted_settings_desc">Android 13 y versiones posteriores restringen los servicios de accesibilidad para apps instaladas fuera de tiendas de apps (como F-Droid o Play Store). Para activar los permisos, deberás permitir manualmente los \'Ajustes restringidos\' para Horus. También puedes instalarla desde la app de F-Droid (no desde la web) para evitar esto.</string>
     <string name="onboarding_show_tutorial">Mostrar tutorial para activar permisos</string>
-    <string name="onboarding_shizuku_grant">Otorgar todos los permisos con Shizuku</string>
+    <string name="onboarding_shizuku_grant">Otorgar todos los permisos con Direct ADB</string>
     <string name="sync_paywall_body">Todo en Horus es gratis. Sincronizar tus datos entre dispositivos es la única función de pago, porque necesita un servidor que cuesta dinero mantener. Tus datos siguen cifrados, así que ni siquiera yo puedo leerlos.</string>
     <string name="sync_paywall_price">La sincronización cuesta %1$s al año.</string>
     <string name="sync_paywall_price_fallback">$25</string>
@@ -347,9 +347,9 @@
     <string name="btn_clear_filters">Borrar filtros</string>
     <string name="empty_intents_title">No se encontraron registros.</string>
     <string name="empty_intents_desc">Intenta ajustar tus filtros o desbloquear una app.</string>
-    <string name="grayscale_shizuku_title">Se requiere permiso de Shizuku</string>
-    <string name="grayscale_shizuku_desc">Esta función necesita el permiso de Shizuku para aplicar bien el filtro de escala de grises.</string>
-    <string name="grayscale_secure_settings_desc">Horus necesita un permiso único para cambiar los colores de tu pantalla. Otórgalo una vez con Shizuku. Después, la escala de grises funciona sola, incluso tras reiniciar el teléfono.</string>
+    <string name="grayscale_shizuku_title">Se requiere permiso de Direct ADB</string>
+    <string name="grayscale_shizuku_desc">Esta función necesita el permiso de Direct ADB para aplicar bien el filtro de escala de grises.</string>
+    <string name="grayscale_secure_settings_desc">Horus necesita un permiso único para cambiar los colores de tu pantalla. Otórgalo una vez con Direct ADB. Después, la escala de grises funciona sola, incluso tras reiniciar el teléfono.</string>
     <string name="btn_grant_permission">Otorgar permiso</string>
     <string name="picker_control_tap_to_select">Toca un elemento para seleccionarlo</string>
     <string name="btn_deeper">Profundizar</string>
@@ -492,11 +492,11 @@
     <string name="service_protection_row_autostart_desc">La marca de tu teléfono oculta un ajuste que me deja iniciar por mi cuenta. Actívalo, por favor.</string>
     <string name="service_protection_row_shizuku_title">Reparación automática</string>
     <string name="service_protection_shizuku_on">Puedo reactivar mi servicio yo solo</string>
-    <string name="service_protection_shizuku_off">Configura Shizuku para que pueda repararme solo</string>
+    <string name="service_protection_shizuku_off">Configura Direct ADB para que pueda repararme solo</string>
     <string name="service_protection_fix">Reparar</string>
     <string name="service_protection_open">Abrir</string>
     <string name="service_protection_setup">Configurar</string>
-    <string name="service_protection_shizuku_not_installed">Shizuku no se está ejecutando. Abriendo su página web.</string>
+    <string name="service_protection_shizuku_not_installed">Direct ADB no se está ejecutando. Abriendo su página web.</string>
     <string name="service_protection_repair_now">Reparar ahora</string>
     <string name="service_protection_repair_started">Intentando reparar mi servicio</string>
     <string name="service_protection_no_screen">No pude abrir esa pantalla en este teléfono</string>
@@ -506,7 +506,7 @@
     <string name="service_protection_device_owner_warning">Esta es la opción más fuerte. Sigue activa incluso después de una detención forzada y bloquea la desinstalación por completo. Solo funciona en un teléfono sin cuentas añadidas, y es difícil de deshacer luego. Hazlo solo si estás seguro.</string>
     <string name="service_protection_cancel">Cancelar</string>
     <string name="service_protection_continue">Continuar</string>
-    <string name="service_protection_help_popup">Los teléfonos suelen matar apps en segundo plano para ahorrar batería. Esta pantalla activa la libertad de batería, el inicio automático, un vigilante que revisa mi servicio y, si configuras Shizuku, la capacidad de reactivar mi servicio por mí mismo. Nada puede hacer que una app sea realmente imposible de detener, pero juntas hacen que sea muy difícil.</string>
+    <string name="service_protection_help_popup">Los teléfonos suelen matar apps en segundo plano para ahorrar batería. Esta pantalla activa la libertad de batería, el inicio automático, un vigilante que revisa mi servicio y, si configuras Direct ADB, la capacidad de reactivar mi servicio por mí mismo. Nada puede hacer que una app sea realmente imposible de detener, pero juntas hacen que sea muy difícil.</string>
     <string name="service_protection_channel_name">Protección del servicio</string>
     <string name="service_protection_down_title">Mis bloqueadores se detuvieron</string>
     <string name="service_protection_down_text">Toca para reactivarlos y que tus bloqueos sigan funcionando.</string>
