@@ -1,6 +1,6 @@
-# Contributing to Curbox
+# Contributing to Horus
 
-Thank you for your interest in contributing to Curbox! Curbox is an advanced screentime management tool for Android that utilizes accessibility services to help users manage their digital well-being.
+Thank you for your interest in contributing to Horus! Horus is an advanced screentime management tool for Android that utilizes accessibility services to help users manage their digital well-being.
 
 ## Index
 1. [Quick Contribute](#quick-contribute) 
@@ -19,14 +19,14 @@ Thank you for your interest in contributing to Curbox! Curbox is an advanced scr
 If you're new to the project, here are some easy ways to get started:
 
 ### 1. Translating the App
-Help make Curbox accessible to more people by translating it into your language.
+Help make Horus accessible to more people by translating it into your language.
 - Find the base strings file at `app/src/main/res/values/strings.xml`.
 - Create a new directory `values-<language-code>` (e.g., `values-fr` for French) in `app/src/main/res/`.
 - Copy `strings.xml` to your new directory and translate the text within the `<string>` tags.
 - Please do not open a pull request if you're just going to use AI. I can do that too and perhaps better.
 
 ### 2. Adding Support for a New Browser
-Curbox needs to know the ID of the URL bar to track website usage.
+Horus needs to know the ID of the URL bar to track website usage.
 - Open `app/src/main/java/neth/iecal/curbox/hardcoded/BrowserUrlBarIds.kt`.
 - Add a new entry to `URL_BAR_ID_LIST` with the package name and the `displayUrlBarId`.
 - **Tip:** Chromium-based browsers usually use `com.android.chrome:id/url_bar` (prefixed with their package name), and Firefox-based ones often use `ADDRESSBAR_URL_BOX`. Simply copy the config from firefox or chrome, replace the packagename with the mods package name.
@@ -54,7 +54,7 @@ If you use a modded version of Instagram or YouTube, you can add support for ree
 
 ## Project Architecture
 
-Curbox follows a compartmentalization style centered around two primary accessibility services:
+Horus follows a compartmentalization style centered around two primary accessibility services:
 
 1.  **Usage Tracking (`UsageTrackingService`):** Features that track usage (e.g., `AppUsageTracker`, `ReelsCountTracker`).
 2.  **App Blocker (`AppBlockerService`):** Features that perform actions like blocking apps, reels, or keywords (runs in a separate Android process).
