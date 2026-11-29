@@ -119,6 +119,33 @@ class InfoFragment : Fragment() {
 
         var lastCard = -1
         var lastPhoto = -1
+        var topInset = 0
+        val surfaceColor = com.google.android.material.color.MaterialColors.getColor(
+            binding.root,
+            com.google.android.material.R.attr.colorSurface
+        )
+        val fadePx = 28f * density
+        binding.creatorScrim.background = object : android.graphics.drawable.Drawable() {
+            private val paint = android.graphics.Paint()
+            override fun onBoundsChange(b: android.graphics.Rect) {
+                val h = b.height().toFloat().coerceAtLeast(1f)
+                val solid = ((h - fadePx) / h).coerceIn(0f, 0.99f)
+                val rgb = surfaceColor and 0x00FFFFFF
+                paint.shader = android.graphics.LinearGradient(
+                    0f, b.top.toFloat(), 0f, b.bottom.toFloat(),
+                    intArrayOf(rgb or (0xFF shl 24), rgb or (0xFF shl 24), rgb or (0x66 shl 24), rgb),
+                    floatArrayOf(0f, solid, solid + (1f - solid) * 0.5f, 1f),
+                    android.graphics.Shader.TileMode.CLAMP
+                )
+            }
+            override fun draw(canvas: android.graphics.Canvas) {
+                canvas.drawRect(bounds, paint)
+            }
+            override fun setAlpha(alpha: Int) {}
+            override fun setColorFilter(cf: android.graphics.ColorFilter?) {}
+            @Suppress("OVERRIDE_DEPRECATION")
+            override fun getOpacity(): Int = android.graphics.PixelFormat.TRANSLUCENT
+        }
 
         fun apply(scrollY: Int) {
             val t = (scrollY / range).coerceIn(0f, 1f)
@@ -133,7 +160,7 @@ class InfoFragment : Fragment() {
                 card.layoutParams = lp
                 binding.creatorScrim.let { sc ->
                     val sl = sc.layoutParams
-                    sl.height = cardPx + (32f * density).toInt()
+                    sl.height = cardPx + (16f * density).toInt() + topInset + fadePx.toInt()
                     sc.layoutParams = sl
                 }
             }
@@ -159,6 +186,19 @@ class InfoFragment : Fragment() {
             }
         )
         apply(binding.scrollInfo.scrollY)
+        binding.root.post {
+            val t = androidx.core.view.ViewCompat.getRootWindowInsets(binding.root)
+                ?.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())?.top ?: 0
+            if (t != topInset) {
+                topInset = t
+                (card.layoutParams as? android.view.ViewGroup.MarginLayoutParams)?.let { mlp ->
+                    mlp.topMargin = (16f * density).toInt() + t
+                    card.layoutParams = mlp
+                }
+                lastCard = -1
+                apply(binding.scrollInfo.scrollY)
+            }
+        }
     }
 
     private fun setupUsageTrackingSettings() {

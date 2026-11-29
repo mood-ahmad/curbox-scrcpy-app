@@ -36,7 +36,7 @@ object TopFade {
     /** Tag key used to remember the top inset already applied to a view. */
     private val appliedKey = R.id.fragment_holder
 
-    private const val FADE_EXTRA_DP = 28
+    private const val FADE_EXTRA_DP = 10
 
     class FadeView(context: Context) : View(context) {
 
@@ -81,7 +81,7 @@ object TopFade {
             // Opaque only behind the status bar icons, then a long smooth
             // ease-out so a card scrolling up dissolves instead of being
             // cut by a visible dark band.
-            val solidEnd = (insetPx * 0.35f / h).coerceIn(0f, 0.9f)
+            val solidEnd = (insetPx * 0.55f / h).coerceIn(0f, 0.9f)
             val steps = 10
             val colors = IntArray(steps + 2)
             val stops = FloatArray(steps + 2)
@@ -132,8 +132,10 @@ object TopFade {
             // Native fading edge: the content itself dissolves toward the top
             // (real transparency, so no overlay and no colour band, in any
             // theme). Length covers the status bar plus a soft run below it.
-            topScroller.isVerticalFadingEdgeEnabled = true
-            topScroller.setFadingEdgeLength(inset + (FADE_EXTRA_DP * density).toInt())
+            // No native fading edge: it fades the bottom with the same length,
+            // which darkened the content behind the nav pill. The top dissolve
+            // is the short FadeView overlay in the activity instead.
+            topScroller.isVerticalFadingEdgeEnabled = false
             // The root itself must not add the inset again.
             val rootApplied = root.getTag(appliedKey) as? Int ?: 0
             if (rootApplied != 0 && root !== topScroller) {

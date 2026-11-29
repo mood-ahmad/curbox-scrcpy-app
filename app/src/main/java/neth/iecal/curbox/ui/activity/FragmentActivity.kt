@@ -135,6 +135,16 @@ class FragmentActivity : AppCompatActivity() {
 
         setupNavGlass()
 
+        // Soft fade under the status bar (content scrolls under it).
+        val topFade = neth.iecal.curbox.ui.views.TopFade.FadeView(this)
+        findViewById<android.view.ViewGroup>(R.id.main).addView(
+            topFade,
+            android.widget.RelativeLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                0
+            ).apply { addRule(android.widget.RelativeLayout.ALIGN_PARENT_TOP) }
+        )
+
         ViewCompat.setOnApplyWindowInsetsListener(
             findViewById(
                 R.id.main
@@ -170,6 +180,10 @@ class FragmentActivity : AppCompatActivity() {
                 bottomPadding
             )
             lastSystemTop = systemBars.top
+            topFade.layoutParams = (topFade.layoutParams as android.widget.RelativeLayout.LayoutParams).apply {
+                height = topFade.heightFor(systemBars.top)
+            }
+            topFade.setInset(systemBars.top)
 
             // Floating bottom bar: lift it above the system bar and keep
             // page content clear of it.
