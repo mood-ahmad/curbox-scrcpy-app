@@ -2427,23 +2427,20 @@ object RemoteControlManager {
             }
 
             StartReason.NETWORK_CHANGE,
-            StartReason.NETWORK_RECONNECTED -> {
+            StartReason.NETWORK_RECONNECTED,
+            StartReason.GUARDIAN_REPAIR -> {
+                /*
+                 * A guardian-driven repair must not leave the user without
+                 * working links: handleSuccessfulLinks emails the fresh
+                 * links whenever they changed and records them, so a later
+                 * CURBOX SEND and any following repair compare against the
+                 * links that actually work.
+                 */
                 handleSuccessfulLinks(
                     appContext = appContext,
                     localUrl = localUrl,
                     publicUrl = publicUrl,
                     networkType = networkType
-                )
-            }
-
-            StartReason.GUARDIAN_REPAIR -> {
-                EventLogger.log(
-                    "EMAIL",
-                    "Automatic links email skipped: reason=${reason.label}"
-                )
-                EventLogger.logEmail(
-                    event = "AUTO_EMAIL_SKIPPED",
-                    details = "reason=${reason.label}"
                 )
             }
         }
