@@ -593,6 +593,20 @@ jobs:
           cp -a "$WEB_ASSETS_SOURCE/." \
             "$TARGET_ASSETS/"
 
+          # Android-only payload: drop desktop/server and root-only deploy
+          # files from the bundled web console (unused on Android).
+          rm -f "$TARGET_ASSETS/agent/cloudphone-agent-amd64"
+          rm -f "$TARGET_ASSETS/agent/agent-deploy.pkg"
+          rm -f "$TARGET_ASSETS/agent/magisk-config-tools.pkg"
+          rm -f "$TARGET_ASSETS/agent/cloudphone-agent-magisk.pkg"
+
+          test ! -e "$TARGET_ASSETS/agent/cloudphone-agent-amd64"
+          test ! -e "$TARGET_ASSETS/agent/agent-deploy.pkg"
+          test ! -e "$TARGET_ASSETS/agent/magisk-config-tools.pkg"
+          test ! -e "$TARGET_ASSETS/agent/cloudphone-agent-magisk.pkg"
+
+          echo "PASS: desktop and root deploy files stripped"
+
           cp "$CLOUDFLARED_CACHE/cloudflared" \
             "$TARGET_ROOT/cloudflared"
 

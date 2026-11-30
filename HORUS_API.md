@@ -73,8 +73,8 @@ to see or bind the service. Add this to your `AndroidManifest.xml`:
 | Bind the service | `neth.iecal.curbox.api.BIND` |
 | Ask the user for permission | `neth.iecal.curbox.api.REQUEST_PERMISSION` |
 
-> **Find Horus by action, not by a hardcoded package.** Debug builds of Horus use the application
-> id `neth.iecal.curbox.debug`, release builds use `neth.iecal.curbox`. Resolve the package at
+> **Find Horus by action, not by a hardcoded package.** Current Horus builds use the application
+> id `dev.mhmdahmd.horus`. Resolve the package at
 > runtime with `PackageManager.resolveService(Intent(BIND_ACTION), 0)` and reuse that package name
 > for both binding and the permission request.
 

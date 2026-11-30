@@ -98,7 +98,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "neth.iecal.curbox"
+        applicationId = "dev.mhmdahmd.horus"
 
         minSdk = 26
         targetSdk = 35
@@ -364,7 +364,8 @@ android {
                 "META-INF/LICENSE.md",
                 "META-INF/DEPENDENCIES",
                 "META-INF/LICENSE.txt",
-                "META-INF/NOTICE.txt"
+                "META-INF/NOTICE.txt",
+                "doc-files/speclicense.html"
             )
         }
     }
