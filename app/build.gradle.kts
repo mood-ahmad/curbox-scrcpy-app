@@ -103,6 +103,12 @@ android {
         minSdk = 26
         targetSdk = 35
 
+        // THROWAWAY TEST BRANCH ONLY: arm64-only to cut the APK to the ABI set
+        // real devices use, for install-failure diagnosis.
+        ndk {
+            abiFilters += setOf("arm64-v8a")
+        }
+
         // Horus versioning: versionName is 1.2.<build> and versionCode is 100000 + <build>,
         // where <build> is the CI run number (GITHUB_RUN_NUMBER), so every CI build is higher
         // than the last. Local builds use build 0. Bump the 1.2 / 100000 base for a new release line.
@@ -321,6 +327,10 @@ android {
         }
 
         debug {
+            // THROWAWAY TEST BRANCH ONLY: non-debuggable build to test whether
+            // real devices reject the debuggable flag at install time.
+            isDebuggable = false
+
             // Use the stable keystore so multiple debug builds share the same
             // signature and can be installed as updates over each other.
             signingConfig =
@@ -355,7 +365,9 @@ android {
     packaging {
 
         jniLibs {
-            useLegacyPackaging = true
+            // THROWAWAY TEST BRANCH ONLY: extractNativeLibs=false (compressed
+            // libs) to test whether legacy packaging trips real-device installs.
+            useLegacyPackaging = false
         }
 
         resources {
