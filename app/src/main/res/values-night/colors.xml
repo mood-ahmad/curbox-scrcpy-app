@@ -162,4 +162,6 @@
     <color name="glass_dialog_fill">#F0141418</color>
     <color name="glass_dialog_stroke">#33FFFFFF</color>
     <color name="glass_button_fill">#33FFFFFF</color>
+    <color name="ascii_glow">#CCA6DFFF</color>
+    <color name="ascii_glow_strong">#E6A6DFFF</color>
 </resources>

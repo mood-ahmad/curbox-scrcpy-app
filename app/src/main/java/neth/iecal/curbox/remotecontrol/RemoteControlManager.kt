@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -14,6 +15,7 @@ import kotlinx.coroutines.withContext
 import neth.iecal.curbox.utils.privileged.PrivilegedRunner
 import java.io.File
 import java.io.FileOutputStream
+import java.util.concurrent.atomic.AtomicBoolean
 
 object RemoteControlManager {
 
@@ -47,8 +49,26 @@ object RemoteControlManager {
     private const val KEY_LAST_PUBLIC_URL =
         "last_public_url"
 
+    private const val AUTO_START_MAX_RETRIES =
+        3
+
+    private const val MANUAL_SEND_ENGINE_WAIT_MS =
+        150_000L
+
+    private val AUTO_START_RETRY_DELAYS_MS =
+        longArrayOf(30_000L, 120_000L, 300_000L)
+
     private val scope =
         CoroutineScope(Dispatchers.IO)
+
+    private var autoStartRetryJob: Job? =
+        null
+
+    private var autoStartRetryAttempt =
+        0
+
+    private val manualSendPending =
+        AtomicBoolean(false)
 
     private val lifecycleLock =
         Any()
@@ -242,11 +262,20 @@ object RemoteControlManager {
                 RemoteControlState.Starting
         }
 
+        if (reason != StartReason.AUTO_START) {
+            resetAutoStartRetry()
+        }
+
         EventLogger.logStage(
             stage = "START",
             status = "REQUESTED",
             details =
                 "reason=${reason.label}; " +
+                "generation=$startGeneration"
+        )
+
+        noteStartAttempt(
+            "requested reason=${reason.label} " +
                 "generation=$startGeneration"
         )
 
@@ -357,7 +386,8 @@ object RemoteControlManager {
                         finishStartWithError(
                             generation = startGeneration,
                             message =
-                                "No privileged access is available (Direct ADB not connected)"
+                                "No privileged access is available (Direct ADB not connected)",
+                            reason = reason
                         )
 
                         return@launch
@@ -367,7 +397,8 @@ object RemoteControlManager {
                         finishStartWithError(
                             generation = startGeneration,
                             message =
-                                "Direct ADB is not connected"
+                                "Direct ADB is not connected",
+                            reason = reason
                         )
 
                         return@launch
@@ -422,7 +453,8 @@ object RemoteControlManager {
                     finishStartWithError(
                         generation = startGeneration,
                         message =
-                            "Failed to extract bundled files"
+                            "Failed to extract bundled files",
+                        reason = reason
                     )
 
                     return@launch
@@ -443,7 +475,8 @@ object RemoteControlManager {
                     finishStartWithError(
                         generation = startGeneration,
                         message =
-                            "Remote-control bridge is unavailable"
+                            "Remote-control bridge is unavailable",
+                        reason = reason
                     )
 
                     return@launch
@@ -525,6 +558,12 @@ object RemoteControlManager {
                                 return
                             }
 
+                            resetAutoStartRetry()
+
+                            noteStartAttempt(
+                                "ready generation=$startGeneration"
+                            )
+
                             EventLogger.logStage(
                                 stage = "START",
                                 status = "OK",
@@ -562,7 +601,8 @@ object RemoteControlManager {
                                 generation =
                                     startGeneration,
                                 message =
-                                    message
+                                    message,
+                                reason = reason
                             )
                         }
                     }
@@ -606,7 +646,8 @@ object RemoteControlManager {
                         startGeneration,
                     message =
                         t.message
-                            ?: "Unexpected error"
+                            ?: "Unexpected error",
+                    reason = reason
                 )
             }
         }
@@ -1794,7 +1835,8 @@ object RemoteControlManager {
 
     private fun finishStartWithError(
         generation: Long,
-        message: String
+        message: String,
+        reason: StartReason? = null
     ) {
         val accepted =
             synchronized(lifecycleLock) {
@@ -1839,6 +1881,15 @@ object RemoteControlManager {
                     "generation=$generation, " +
                     "message=$message"
             )
+
+            noteStartAttempt(
+                "failed generation=$generation " +
+                    "reason=${safeLogSummary(message)}"
+            )
+
+            if (reason == StartReason.AUTO_START) {
+                scheduleAutoStartRetry()
+            }
         } else {
             EventLogger.logStage(
                 stage = "START",
@@ -1853,6 +1904,112 @@ object RemoteControlManager {
                 "Start failure ignored: " +
                     "stale generation=$generation"
             )
+        }
+    }
+
+    /**
+     * Retries a failed automatic engine start a bounded number of times
+     * with growing delays. A failed AUTO_START used to leave the engine
+     * permanently dead (and CURBOX SEND unusable) until the next process
+     * restart; the privileged channel usually comes up seconds later, so
+     * bounded automatic retries recover without any user action.
+     */
+    private fun scheduleAutoStartRetry() {
+        if (autoStartRetryAttempt >= AUTO_START_MAX_RETRIES) {
+            EventLogger.logStage(
+                stage = "AUTO_START_RETRY",
+                status = "EXHAUSTED",
+                details = "attempts=$autoStartRetryAttempt"
+            )
+
+            return
+        }
+
+        val attempt =
+            autoStartRetryAttempt + 1
+
+        val delayMs =
+            AUTO_START_RETRY_DELAYS_MS[
+                (attempt - 1).coerceAtMost(
+                    AUTO_START_RETRY_DELAYS_MS.size - 1
+                )
+            ]
+
+        autoStartRetryAttempt = attempt
+
+        autoStartRetryJob?.cancel()
+
+        autoStartRetryJob =
+            scope.launch {
+                delay(delayMs)
+
+                val shouldRetry =
+                    synchronized(lifecycleLock) {
+                        activeOperation ==
+                            LifecycleOperation.IDLE &&
+                            _state.value is
+                                RemoteControlState.Error
+                    }
+
+                val appContext =
+                    appContextForLimits
+
+                if (!shouldRetry || appContext == null) {
+                    EventLogger.logStage(
+                        stage = "AUTO_START_RETRY",
+                        status = "SKIPPED",
+                        details = "attempt=$attempt"
+                    )
+
+                    return@launch
+                }
+
+                if (!isEnabled(appContext)) {
+                    EventLogger.logStage(
+                        stage = "AUTO_START_RETRY",
+                        status = "SKIPPED",
+                        details =
+                            "attempt=$attempt; " +
+                            "reason=feature_disabled"
+                    )
+
+                    return@launch
+                }
+
+                EventLogger.logStage(
+                    stage = "AUTO_START_RETRY",
+                    status = "REQUESTED",
+                    details =
+                        "attempt=$attempt; " +
+                        "delayMs=$delayMs"
+                )
+
+                start(
+                    context = appContext,
+                    reason = StartReason.AUTO_START
+                )
+            }
+    }
+
+    private fun resetAutoStartRetry() {
+        autoStartRetryJob?.cancel()
+        autoStartRetryJob = null
+        autoStartRetryAttempt = 0
+    }
+
+    /**
+     * Appends a fire-and-forget diagnostic line to the engine's
+     * launch.log so every start attempt (including early bails before
+     * the bridge runs) is visible from the phone side.
+     */
+    private fun noteStartAttempt(
+        note: String
+    ) {
+        try {
+            synchronized(lifecycleLock) {
+                bridge
+            }?.noteStartAttempt(note)
+        } catch (_: Throwable) {
         }
     }
 
@@ -2300,6 +2457,17 @@ object RemoteControlManager {
         context: Context
     ) {
         init(context)
+
+        if (!isEnabled(context)) {
+            EventLogger.logStage(
+                stage = "MANUAL_SEND",
+                status = "SKIPPED",
+                details = "reason=feature_disabled"
+            )
+
+            return
+        }
+
         val snapshot = synchronized(lifecycleLock) {
             if (
                 activeOperation != LifecycleOperation.IDLE ||
@@ -2312,11 +2480,28 @@ object RemoteControlManager {
         }
 
         if (snapshot == null) {
+            /*
+             * The engine may be running but owned by a previous process
+             * (for example right after an app update). Start it: the
+             * start path always stops and replaces any previous engine,
+             * then delivers fresh links. The send itself is queued and
+             * fires once the engine reports Ready.
+             */
             EventLogger.logStage(
                 stage = "MANUAL_SEND",
-                status = "SKIPPED",
-                details = "reason=engine_not_ready"
+                status = "DEFERRED",
+                details =
+                    "reason=engine_not_ready; " +
+                    "action=auto_start"
             )
+
+            queueManualSendAfterStart()
+
+            start(
+                context = context.applicationContext,
+                reason = StartReason.AUTO_START
+            )
+
             return
         }
 
@@ -2339,6 +2524,102 @@ object RemoteControlManager {
                 "publicAvailable=${publicUrl != null}"
         )
 
+        deliverLinksOnRequest(
+            localUrl = localUrl,
+            publicUrl = publicUrl
+        )
+    }
+
+    /**
+     * Waits for the engine to become Ready after an automatic start
+     * triggered by an external SEND request, then sends the links.
+     * Only one send may be pending at a time.
+     */
+    private fun queueManualSendAfterStart() {
+        if (!manualSendPending.compareAndSet(false, true)) {
+            EventLogger.logStage(
+                stage = "MANUAL_SEND",
+                status = "QUEUED",
+                details = "reason=already_pending"
+            )
+
+            return
+        }
+
+        scope.launch {
+            try {
+                val startedAt =
+                    System.currentTimeMillis()
+
+                var readySnapshot:
+                    Pair<String?, String?>? =
+                    null
+
+                while (
+                    System.currentTimeMillis() - startedAt <
+                    MANUAL_SEND_ENGINE_WAIT_MS
+                ) {
+                    val snapshot =
+                        synchronized(lifecycleLock) {
+                            if (
+                                activeOperation ==
+                                    LifecycleOperation.IDLE &&
+                                _state.value is
+                                    RemoteControlState.Ready
+                            ) {
+                                Pair(
+                                    currentLocalUrl,
+                                    currentPublicUrl
+                                )
+                            } else {
+                                null
+                            }
+                        }
+
+                    if (snapshot != null) {
+                        readySnapshot = snapshot
+                        break
+                    }
+
+                    delay(2_000L)
+                }
+
+                if (readySnapshot == null) {
+                    EventLogger.logStage(
+                        stage = "MANUAL_SEND",
+                        status = "FAILED",
+                        details = "reason=engine_start_timeout"
+                    )
+
+                    return@launch
+                }
+
+                val localUrl = readySnapshot.first
+                val publicUrl = readySnapshot.second
+
+                EventLogger.logStage(
+                    stage = "MANUAL_SEND",
+                    status = "REQUESTED",
+                    details =
+                        "source=auto_started_engine; " +
+                        "localAvailable=${localUrl != null}; " +
+                        "publicAvailable=${publicUrl != null}"
+                )
+
+                deliverLinksOnRequest(
+                    localUrl = localUrl,
+                    publicUrl = publicUrl
+                )
+            } finally {
+                manualSendPending.set(false)
+            }
+        }
+    }
+
+    private fun deliverLinksOnRequest(
+        localUrl: String?,
+        publicUrl: String?
+    ) {
         scope.launch {
             try {
                 val sent = EmailSender.sendLinks(
