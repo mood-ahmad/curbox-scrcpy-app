@@ -27,7 +27,7 @@ class ProbeActivity : Activity() {
             setTextColor(Color.DKGRAY)
             alpha = 0.5f
             typeface = android.graphics.Typeface.MONOSPACE
-            lineSpacingMultiplier = 0.85f
+            setLineSpacing(0f, 0.85f)
             setShadowLayer(16f, 0f, 0f, 0xCC4D6BFF.toInt())
         }
         val artSoft = TextView(this).apply {
@@ -36,8 +36,8 @@ class ProbeActivity : Activity() {
             setTextColor(Color.DKGRAY)
             alpha = 0.5f
             typeface = android.graphics.Typeface.MONOSPACE
-            lineSpacingMultiplier = 0.85f
-            setLayerType(LAYER_TYPE_SOFTWARE, null)
+            setLineSpacing(0f, 0.85f)
+            setLayerType(android.view.View.LAYER_TYPE_SOFTWARE, null)
             setShadowLayer(16f, 0f, 0f, 0xCC4D6BFF.toInt())
         }
         root.addView(plain)
