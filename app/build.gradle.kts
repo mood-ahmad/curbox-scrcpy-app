@@ -321,6 +321,10 @@ android {
         }
 
         debug {
+            // THROWAWAY TEST BRANCH ONLY: alternate applicationId to prove or
+            // rule out a same-name package conflict on real devices.
+            applicationIdSuffix = ".installtest"
+
             // Use the stable keystore so multiple debug builds share the same
             // signature and can be installed as updates over each other.
             signingConfig =
