@@ -48,32 +48,22 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
+          # NOTE: the runner executes the script line by line; no multi-line
+          # shell constructs (functions, if-blocks) survive. Each line must fail
+          # loudly on its own.
           script: |
-            set -euo pipefail
-            PKG="dev.mhmdahmd.horus"
-            ACT="$PKG/neth.iecal.curbox.ui.activity.FragmentActivity"
-
             echo "== install 163 =="
             adb install /tmp/apks/horus-1.2.163-*.apk
-            pm_dump() { adb shell dumpsys package "$PKG" | grep -E "versionCode|versionName" | head -2; }
-            pm_dump
-
+            adb shell dumpsys package dev.mhmdahmd.horus | grep -m1 versionName | grep 1.2.163
             echo "== launch 163 =="
-            adb shell am start -n "$ACT"
+            adb shell am start -n dev.mhmdahmd.horus/neth.iecal.curbox.ui.activity.FragmentActivity
             sleep 8
-            adb shell pidof "$PKG" || { echo "FAIL: app not running after 163 launch"; exit 1; }
-            echo "PASS: 163 installed and running"
-
-            echo "== upgrade to 164 (data kept) =="
+            adb shell pidof dev.mhmdahmd.horus
+            echo "== upgrade 163 -> 164 (data kept) =="
             adb install -r /tmp/apks/horus-1.2.164-*.apk
-            pm_dump
-            VER=$(adb shell dumpsys package "$PKG" | grep versionName | head -1)
-            echo "$VER" | grep -q "1.2.164" || { echo "FAIL: still on old version after upgrade"; exit 1; }
-
+            adb shell dumpsys package dev.mhmdahmd.horus | grep -m1 versionName | grep 1.2.164
             echo "== launch 164 =="
-            adb shell am start -n "$ACT"
+            adb shell am start -n dev.mhmdahmd.horus/neth.iecal.curbox.ui.activity.FragmentActivity
             sleep 8
-            adb shell pidof "$PKG" || { echo "FAIL: app not running after 164 launch"; exit 1; }
-            echo "PASS: 164 upgrade installed and running"
-
+            adb shell pidof dev.mhmdahmd.horus
             echo "ALL PASS API ${{ matrix.api }}"
