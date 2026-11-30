@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download published APKs (163 base, 164 upgrade)
+      - name: Download published APKs (164 base, 165 upgrade)
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -28,12 +28,12 @@ jobs:
           set -euo pipefail
           gh release download debug-latest \
             --repo "$GITHUB_REPOSITORY" \
-            --pattern "horus-1.2.163-*.apk" \
             --pattern "horus-1.2.164-*.apk" \
+            --pattern "horus-1.2.165-*.apk" \
             --dir /tmp/apks --clobber
           ls -la /tmp/apks
-          test "$(ls /tmp/apks/horus-1.2.163-*.apk | wc -l)" = "1"
           test "$(ls /tmp/apks/horus-1.2.164-*.apk | wc -l)" = "1"
+          test "$(ls /tmp/apks/horus-1.2.165-*.apk | wc -l)" = "1"
 
       - name: Enable KVM
         run: |
@@ -52,18 +52,70 @@ jobs:
           # shell constructs (functions, if-blocks) survive. Each line must fail
           # loudly on its own.
           script: |
-            echo "== install 163 =="
-            adb install /tmp/apks/horus-1.2.163-*.apk
-            adb shell dumpsys package dev.mhmdahmd.horus | grep -m1 versionName | grep 1.2.163
-            echo "== launch 163 =="
-            adb shell am start -n dev.mhmdahmd.horus/neth.iecal.curbox.ui.activity.FragmentActivity
-            sleep 8
-            adb shell pidof dev.mhmdahmd.horus
-            echo "== upgrade 163 -> 164 (data kept) =="
-            adb install -r /tmp/apks/horus-1.2.164-*.apk
+            echo "== install 164 =="
+            adb install /tmp/apks/horus-1.2.164-*.apk
             adb shell dumpsys package dev.mhmdahmd.horus | grep -m1 versionName | grep 1.2.164
             echo "== launch 164 =="
             adb shell am start -n dev.mhmdahmd.horus/neth.iecal.curbox.ui.activity.FragmentActivity
             sleep 8
             adb shell pidof dev.mhmdahmd.horus
+            echo "== upgrade 164 -> 165 (data kept) =="
+            adb install -r /tmp/apks/horus-1.2.165-*.apk
+            adb shell dumpsys package dev.mhmdahmd.horus | grep -m1 versionName | grep 1.2.165
+            echo "== launch 165 =="
+            adb shell am start -n dev.mhmdahmd.horus/neth.iecal.curbox.ui.activity.FragmentActivity
+            sleep 8
+            adb shell pidof dev.mhmdahmd.horus
             echo "ALL PASS API ${{ matrix.api }}"
+
+  screenshots:
+    name: "Glow screenshot: ${{ matrix.profile }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: ['Nexus S', 'pixel_2', 'Nexus 10']
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download published 165 APK
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release download debug-latest \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern "horus-1.2.165-*.apk" \
+            --dir /tmp/apks --clobber
+          test "$(ls /tmp/apks/horus-1.2.165-*.apk | wc -l)" = "1"
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install 165, launch, capture screen
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: ${{ matrix.profile }}
+          disable-animations: true
+          script: |
+            adb install /tmp/apks/horus-1.2.165-*.apk
+            adb shell am start -n dev.mhmdahmd.horus/neth.iecal.curbox.ui.activity.FragmentActivity
+            sleep 10
+            adb shell screencap -p /sdcard/glow.png
+            adb pull /sdcard/glow.png /tmp/glow-${{ strategy.job-index }}.png
+            echo "captured"
+
+      - name: Upload screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: glow-${{ matrix.profile }}
+          path: /tmp/glow-*.png
+          if-no-files-found: error
