@@ -109,6 +109,8 @@ jobs:
             adb install /tmp/apks/horus-1.2.165-*.apk
             adb shell am start -n dev.mhmdahmd.horus/neth.iecal.curbox.ui.activity.FragmentActivity
             sleep 10
+            adb shell uiautomator dump /sdcard/u.xml && adb pull /sdcard/u.xml /tmp/u.xml && adb shell input tap $(python3 -c "import re;b=re.search(r'text=\"I agree\"[^>]*bounds=\"\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]\"',open('/tmp/u.xml').read());print((int(b.group(1))+int(b.group(3)))//2,(int(b.group(2))+int(b.group(4)))//2)")
+            sleep 5
             adb shell screencap -p /sdcard/glow.png
             adb pull /sdcard/glow.png /tmp/glow-${{ strategy.job-index }}.png
             echo "captured"
