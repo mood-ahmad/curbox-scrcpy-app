@@ -68,18 +68,16 @@ jobs:
           disable-animations: true
           script: |
             adb install /tmp/apks/*.apk
-            adb shell am start -n dev.mhmdahmd.horus/neth.iecal.curbox.ui.activity.FragmentActivity
-            sleep 10
-            adb shell uiautomator dump /sdcard/u.xml && adb pull /sdcard/u.xml /tmp/u.xml && adb shell input tap $(python3 -c "import re;b=re.search(r'text=\"I agree\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"',open('/tmp/u.xml').read());print((int(b.group(1))+int(b.group(3)))//2,(int(b.group(2))+int(b.group(4)))//2)")
-            sleep 4
+            adb shell am start -n dev.mhmdahmd.horus/neth.iecal.curbox.ui.ProbeActivity
+            sleep 6
             adb shell screencap -p /sdcard/usage.png
             adb pull /sdcard/usage.png /tmp/usage-${{ strategy.job-index }}.png
-            adb shell uiautomator dump /sdcard/u2.xml && adb pull /sdcard/u2.xml /tmp/u2.xml && adb shell input tap $(python3 -c "import re;b=re.search(r'text=\"Reduce the load[^\"]*\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"',open('/tmp/u2.xml').read());print((int(b.group(1))+int(b.group(3)))//2,(int(b.group(2))+int(b.group(4)))//2)")
-            sleep 6
+            adb shell am start -n dev.mhmdahmd.horus/neth.iecal.curbox.ui.activity.FragmentActivity
+            sleep 10
+            adb shell uiautomator dump /sdcard/u.xml && adb pull /sdcard/u.xml /tmp/u.xml && adb shell input tap $(python3 -c "import re;b=re.search(r'text=\"I agree\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"',open('/tmp/u.xml').read());print((int(b.group(1))+int(b.group(3)))//2,(int(b.group(2))+int(b.group(4)))//2)") || echo "no tos"
+            sleep 4
             adb shell screencap -p /sdcard/next.png
             adb pull /sdcard/next.png /tmp/next-${{ strategy.job-index }}.png
-            adb shell uiautomator dump /sdcard/u3.xml
-            adb pull /sdcard/u3.xml /tmp/u3-${{ strategy.job-index }}.xml
             echo "captured"
 
       - name: Upload probe screenshots

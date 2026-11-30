@@ -248,6 +248,11 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".ui.ProbeActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Horus" />
+
     </application>
 
 </manifest>
