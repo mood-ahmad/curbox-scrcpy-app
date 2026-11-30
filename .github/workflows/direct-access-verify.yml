@@ -1,0 +1,145 @@
+name: Direct Access Verify (throwaway)
+
+on:
+  push:
+    branches:
+      - 'instinct/direct-access-verify'
+
+permissions:
+  contents: read
+
+jobs:
+  pairing:
+    name: "DA pairing API ${{ matrix.api }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30, 31, 33, 34, 35, 36]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download published 165 APK
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release download debug-latest \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern "horus-1.2.165-*.apk" \
+            --dir /tmp/apks --clobber
+          test "$(ls /tmp/apks/horus-1.2.165-*.apk | wc -l)" = "1"
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # This job is an evidence-gathering probe, not a gate: steps are
+      # deliberately soft so the run stays green and artifacts always upload.
+      # Verdicts are judged from logcat and screenshots after the run.
+      - name: Drive Direct Access pairing and recovery
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: |
+            adb install /tmp/apks/horus-1.2.165-*.apk
+            adb shell settings put global development_settings_enabled 1
+            adb shell settings put global adb_wifi_enabled 1
+            adb shell pm grant dev.mhmdahmd.horus android.permission.POST_NOTIFICATIONS || true
+            adb shell settings put secure enabled_accessibility_services dev.mhmdahmd.horus/neth.iecal.curbox.services.AppBlockerService
+            adb shell settings put secure accessibility_enabled 1
+            adb logcat -c
+            adb shell am start -n dev.mhmdahmd.horus/neth.iecal.curbox.ui.activity.FragmentActivity --es fragment direct_access_fragment
+            sleep 8
+            adb shell uiautomator dump /sdcard/u.xml && adb pull /sdcard/u.xml /tmp/u.xml && adb shell input tap $(python3 -c "import re;b=re.search(r'text=\"I agree\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"',open('/tmp/u.xml').read());print((int(b.group(1))+int(b.group(3)))//2,(int(b.group(2))+int(b.group(4)))//2)") || echo "no tos dialog"
+            sleep 3
+            adb shell screencap -p /sdcard/da-initial.png
+            adb pull /sdcard/da-initial.png /tmp/da-initial.png
+            adb shell uiautomator dump /sdcard/u2.xml && adb pull /sdcard/u2.xml /tmp/u2.xml && adb shell input tap $(python3 -c "import re;b=re.search(r'text=\"Start automatic pairing\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"',open('/tmp/u2.xml').read());print((int(b.group(1))+int(b.group(3)))//2,(int(b.group(2))+int(b.group(4)))//2)") || echo "pair button not found"
+            sleep 90
+            adb shell screencap -p /sdcard/da-after-pair.png
+            adb pull /sdcard/da-after-pair.png /tmp/da-after-pair.png
+            adb shell uiautomator dump /sdcard/u3.xml
+            adb pull /sdcard/u3.xml /tmp/u3.xml
+            adb logcat -d > /tmp/da-logcat-pair.txt
+            echo "== recovery: toggle wireless debugging off/on =="
+            adb shell settings put global adb_wifi_enabled 0
+            sleep 6
+            adb shell settings put global adb_wifi_enabled 1
+            sleep 90
+            adb shell screencap -p /sdcard/da-after-recovery.png
+            adb pull /sdcard/da-after-recovery.png /tmp/da-after-recovery.png
+            adb logcat -d > /tmp/da-logcat-recovery.txt
+            echo "== verdict markers =="
+            grep -c "Direct ADB connected" /tmp/da-logcat-pair.txt || true
+            grep -c "Direct ADB connected" /tmp/da-logcat-recovery.txt || true
+            echo "captured"
+
+      - name: Upload DA evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: da-api${{ matrix.api }}
+          path: |
+            /tmp/da-*.png
+            /tmp/u*.xml
+            /tmp/da-logcat-*.txt
+          if-no-files-found: error
+
+  legacy:
+    name: "DA unsupported card API 29"
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download published 165 APK
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release download debug-latest \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern "horus-1.2.165-*.apk" \
+            --dir /tmp/apks --clobber
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Open Direct Access on Android 10 and capture guidance
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 29
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: |
+            adb install /tmp/apks/horus-1.2.165-*.apk
+            adb shell am start -n dev.mhmdahmd.horus/neth.iecal.curbox.ui.activity.FragmentActivity --es fragment direct_access_fragment
+            sleep 8
+            adb shell uiautomator dump /sdcard/u.xml && adb pull /sdcard/u.xml /tmp/u.xml && adb shell input tap $(python3 -c "import re;b=re.search(r'text=\"I agree\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"',open('/tmp/u.xml').read());print((int(b.group(1))+int(b.group(3)))//2,(int(b.group(2))+int(b.group(4)))//2)") || echo "no tos dialog"
+            sleep 3
+            adb shell screencap -p /sdcard/da-api29.png
+            adb pull /sdcard/da-api29.png /tmp/da-api29.png
+            adb shell uiautomator dump /sdcard/u2.xml
+            adb pull /sdcard/u2.xml /tmp/u2.xml
+            echo "captured"
+
+      - name: Upload API 29 evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: da-api29
+          path: |
+            /tmp/da-api29.png
+            /tmp/u2.xml
+          if-no-files-found: error
