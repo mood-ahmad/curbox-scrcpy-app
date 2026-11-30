@@ -1,0 +1,70 @@
+name: Sign unlock approval
+
+# Signs a protection-removal canonical string with the owner's RSA key.
+#
+# Input:  CURBOX-UNLOCK-V1|<deviceId>|<requestId>|<expiresEpochSec>
+# Output: base64 SHA256withRSA signature over exactly that string, in the run
+#         summary and as an artifact.
+#
+# The private key lives only in the UNLOCK_SIGNING_KEY repository secret.
+# Anyone who can dispatch this workflow can mint an approval, so treat repo
+# write access as signing power.
+
+on:
+  workflow_dispatch:
+    inputs:
+      canonical:
+        description: 'CURBOX-UNLOCK-V1|<deviceId>|<requestId>|<expiresEpochSec>'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Sign the canonical string
+        id: sign
+        env:
+          UNLOCK_SIGNING_KEY: ${{ secrets.UNLOCK_SIGNING_KEY }}
+          CANONICAL: ${{ inputs.canonical }}
+        run: |
+          set -euo pipefail
+          umask 077
+
+          case "$CANONICAL" in
+            CURBOX-UNLOCK-V1\|*) ;;
+            *) echo "canonical string must start with CURBOX-UNLOCK-V1|" >&2; exit 1 ;;
+          esac
+
+          if [ -z "${UNLOCK_SIGNING_KEY:-}" ]; then
+            echo "UNLOCK_SIGNING_KEY secret is not set" >&2
+            exit 1
+          fi
+
+          printf '%s\n' "$UNLOCK_SIGNING_KEY" > key.pem
+          printf '%s' "$CANONICAL" > canon.txt
+
+          openssl dgst -sha256 -sign key.pem canon.txt | base64 -w0 > sig.b64
+          rm -f key.pem canon.txt
+
+          echo "signature=$(cat sig.b64)" >> "$GITHUB_OUTPUT"
+          {
+            echo '### Unlock signature'
+            echo ''
+            echo '```'
+            cat sig.b64
+            echo ''
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload signature
+        uses: actions/upload-artifact@v4
+        with:
+          name: unlock-signature
+          path: sig.b64
+          retention-days: 1

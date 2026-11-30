@@ -74,7 +74,7 @@ jobs:
             sleep 4
             adb shell screencap -p /sdcard/usage.png
             adb pull /sdcard/usage.png /tmp/usage-${{ strategy.job-index }}.png
-            adb shell uiautomator dump /sdcard/u2.xml && adb pull /sdcard/u2.xml /tmp/u2.xml && adb shell input tap $(python3 -c "import re;b=re.search(r'text=\"[^\"]*willpower[^\"]*\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"',open('/tmp/u2.xml').read());print((int(b.group(1))+int(b.group(3)))//2,(int(b.group(2))+int(b.group(4)))//2)")
+            adb shell uiautomator dump /sdcard/u2.xml && adb pull /sdcard/u2.xml /tmp/u2.xml && adb shell input tap $(python3 -c "import re;b=re.search(r'text=\"Reduce the load[^\"]*\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"',open('/tmp/u2.xml').read());print((int(b.group(1))+int(b.group(3)))//2,(int(b.group(2))+int(b.group(4)))//2)")
             sleep 6
             adb shell screencap -p /sdcard/next.png
             adb pull /sdcard/next.png /tmp/next-${{ strategy.job-index }}.png
