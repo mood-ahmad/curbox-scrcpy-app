@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download published 165 APK
+      - name: Download published 167 APK
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -28,9 +28,9 @@ jobs:
           set -euo pipefail
           gh release download debug-latest \
             --repo "$GITHUB_REPOSITORY" \
-            --pattern "horus-1.2.165-*.apk" \
+            --pattern "horus-1.2.167-*.apk" \
             --dir /tmp/apks --clobber
-          test "$(ls /tmp/apks/horus-1.2.165-*.apk | wc -l)" = "1"
+          test "$(ls /tmp/apks/horus-1.2.167-*.apk | wc -l)" = "1"
 
       - name: Enable KVM
         run: |
@@ -49,7 +49,7 @@ jobs:
           target: google_apis
           disable-animations: true
           script: |
-            adb install /tmp/apks/horus-1.2.165-*.apk
+            adb install /tmp/apks/horus-1.2.167-*.apk
             adb shell settings put global development_settings_enabled 1
             adb shell settings put global adb_wifi_enabled 1
             adb shell pm grant dev.mhmdahmd.horus android.permission.POST_NOTIFICATIONS || true
@@ -99,7 +99,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download published 165 APK
+      - name: Download published 167 APK
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -107,7 +107,7 @@ jobs:
           set -euo pipefail
           gh release download debug-latest \
             --repo "$GITHUB_REPOSITORY" \
-            --pattern "horus-1.2.165-*.apk" \
+            --pattern "horus-1.2.167-*.apk" \
             --dir /tmp/apks --clobber
 
       - name: Enable KVM
@@ -124,7 +124,7 @@ jobs:
           target: google_apis
           disable-animations: true
           script: |
-            adb install /tmp/apks/horus-1.2.165-*.apk
+            adb install /tmp/apks/horus-1.2.167-*.apk
             adb shell am start -n dev.mhmdahmd.horus/neth.iecal.curbox.ui.activity.FragmentActivity --es fragment direct_access_fragment
             sleep 8
             adb shell uiautomator dump /sdcard/u.xml && adb pull /sdcard/u.xml /tmp/u.xml && adb shell input tap $(python3 -c "import re;b=re.search(r'text=\"I agree\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"',open('/tmp/u.xml').read());print((int(b.group(1))+int(b.group(3)))//2,(int(b.group(2))+int(b.group(4)))//2)") || echo "no tos dialog"
@@ -142,4 +142,129 @@ jobs:
           path: |
             /tmp/da-api29.png
             /tmp/u2.xml
+          if-no-files-found: error
+
+  upgrade:
+    name: "Upgrade 165 to 167 API ${{ matrix.api }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30, 34, 36]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download published 165 and 167 APKs
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release download debug-latest \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern "horus-1.2.165-*.apk" \
+            --pattern "horus-1.2.167-*.apk" \
+            --dir /tmp/apks --clobber
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install 165, upgrade to 167, launch, capture
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: |
+            adb install /tmp/apks/horus-1.2.165-*.apk
+            adb shell am start -n dev.mhmdahmd.horus/neth.iecal.curbox.ui.activity.FragmentActivity || true
+            sleep 5
+            adb install -r /tmp/apks/horus-1.2.167-*.apk
+            adb logcat -c
+            adb shell am start -n dev.mhmdahmd.horus/neth.iecal.curbox.ui.activity.FragmentActivity
+            sleep 10
+            adb shell screencap -p /sdcard/upg.png
+            adb pull /sdcard/upg.png /tmp/upg.png
+            adb logcat -d > /tmp/upg-logcat.txt
+            echo "== fatal crash markers (want 0) =="
+            grep -c "FATAL EXCEPTION" /tmp/upg-logcat.txt || true
+            adb shell dumpsys package dev.mhmdahmd.horus | grep -E "versionName|versionCode" | head -2
+            echo "captured"
+
+      - name: Upload upgrade evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: upg-api${{ matrix.api }}
+          path: |
+            /tmp/upg.png
+            /tmp/upg-logcat.txt
+          if-no-files-found: error
+
+  glow:
+    name: "Glow shipped-APK shot ${{ matrix.profile }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: ['pixel_2', 'Nexus 10']
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download published 167 APK
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release download debug-latest \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern "horus-1.2.167-*.apk" \
+            --dir /tmp/apks --clobber
+          test "$(ls /tmp/apks/horus-1.2.167-*.apk | wc -l)" = "1"
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install 167, capture onboarding glow day and night
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: ${{ matrix.profile }}
+          disable-animations: true
+          script: |
+            adb install /tmp/apks/horus-1.2.167-*.apk
+            adb shell cmd uimode night no
+            adb shell am start -n dev.mhmdahmd.horus/neth.iecal.curbox.ui.activity.FragmentActivity
+            sleep 8
+            adb shell uiautomator dump /sdcard/u.xml && adb pull /sdcard/u.xml /tmp/u.xml && adb shell input tap $(python3 -c "import re;b=re.search(r'text=\"I agree\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"',open('/tmp/u.xml').read());print((int(b.group(1))+int(b.group(3)))//2,(int(b.group(2))+int(b.group(4)))//2)") || echo "no tos dialog"
+            sleep 4
+            adb shell screencap -p /sdcard/glow-day.png
+            adb pull /sdcard/glow-day.png /tmp/glow-day-${{ strategy.job-index }}.png
+            adb shell cmd uimode night yes
+            sleep 4
+            adb shell am start -n dev.mhmdahmd.horus/neth.iecal.curbox.ui.activity.FragmentActivity
+            sleep 6
+            adb shell screencap -p /sdcard/glow-night.png
+            adb pull /sdcard/glow-night.png /tmp/glow-night-${{ strategy.job-index }}.png
+            adb shell cmd uimode night no
+            echo "captured"
+
+      - name: Upload glow screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: glow-${{ matrix.profile }}
+          path: |
+            /tmp/glow-day-*.png
+            /tmp/glow-night-*.png
           if-no-files-found: error
