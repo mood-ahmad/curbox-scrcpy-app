@@ -16,6 +16,73 @@ class RemoteControlServiceBridge(
     private val appContext =
         context.applicationContext
 
+    /**
+     * Per-install secret shared between the signaling server
+     * (-device-secret) and the bundled agent (CLOUDPHONE_DEVICE_SECRET).
+     * Blocks foreign agents from registering with our signaling server,
+     * which previously accepted anyone who reached it (including through
+     * the public tunnel).
+     */
+    private fun getOrCreateDeviceSecret(): String {
+        val prefs =
+            appContext.getSharedPreferences(
+                DEVICE_SECRET_PREFS,
+                Context.MODE_PRIVATE
+            )
+
+        prefs.getString(KEY_DEVICE_SECRET, null)
+            ?.takeIf { it.length >= 32 }
+            ?.let { return it }
+
+        val secret =
+            java.util.UUID.randomUUID()
+                .toString()
+                .replace("-", "") +
+                java.util.UUID.randomUUID()
+                    .toString()
+                    .replace("-", "")
+                    .substring(0, 8)
+
+        prefs.edit()
+            .putString(KEY_DEVICE_SECRET, secret)
+            .apply()
+
+        return secret
+    }
+
+    /**
+     * Appends a diagnostic line to launch.log from the app side,
+     * fire-and-forget. Used to record engine start attempts that bail
+     * before the bridge's own launch sequence writes its markers.
+     */
+    fun noteStartAttempt(
+        note: String
+    ) {
+        val safe =
+            note
+                .replace(Regex("[^A-Za-z0-9_=;.:-]"), "_")
+                .take(160)
+
+        PrivilegedRunner.executeCommand(
+            "cd ${RemoteControlConfig.WORK_DIR} 2>/dev/null && " +
+                "echo \"START_ATTEMPT $safe\" >> launch.log || true",
+            object : PrivilegedBackend.CommandResultListener {
+                override fun onCommandResult(
+                    output: String,
+                    done: Boolean
+                ) {
+                }
+
+                override fun onCommandError(
+                    error: String
+                ) {
+                }
+            },
+            lineBundle = 1,
+            timeoutMs = 15_000
+        )
+    }
+
     interface StartCallback {
 
         /**
@@ -3305,7 +3372,8 @@ class RemoteControlServiceBridge(
         PrivilegedRunner.executeCommand(
             buildLaunchScript(
                 networkMode = networkMode,
-                operationId = operationId
+                operationId = operationId,
+                deviceSecret = getOrCreateDeviceSecret()
             ),
             object :
                 PrivilegedBackend.CommandResultListener {
@@ -3624,7 +3692,8 @@ class RemoteControlServiceBridge(
 
     private fun buildLaunchScript(
         networkMode: NetworkMode,
-        operationId: Long
+        operationId: Long,
+        deviceSecret: String
     ): String {
         val target =
             RemoteControlConfig.WORK_DIR
@@ -4383,6 +4452,7 @@ class RemoteControlServiceBridge(
                 -assets ./assets \
                 -cert ./certs/server.crt \
                 -key ./certs/server.key \
+                -device-secret "$deviceSecret" \
                 >> signaling.log 2>&1 &
 
             SIGNALING_PID=${'$'}!
@@ -4453,6 +4523,7 @@ class RemoteControlServiceBridge(
             export CP_AGENT_ID="$agentId"
             export CP_AGENT_SIGNALING="$signalingUrl"
             export CP_AGENT_JAR="$agentJar"
+            export CLOUDPHONE_DEVICE_SECRET="$deviceSecret"
 
             if ! token_is_valid; then
                 echo "NETWORK=$networkLabel"
@@ -5085,3 +5156,9 @@ class RemoteControlServiceBridge(
             AtomicLong(0L)
     }
 }
+
+private const val DEVICE_SECRET_PREFS =
+    "remote_control_bridge"
+
+private const val KEY_DEVICE_SECRET =
+    "device_secret"
