@@ -10,6 +10,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import neth.iecal.curbox.utils.privileged.PrivilegedRunner
@@ -124,7 +125,46 @@ object RemoteControlManager {
             }
         }
 
+        startLocationReporterFollower(context)
+
         EventLogger.init(context)
+    }
+
+    private var locationReporterFollowerStarted =
+        false
+
+    /**
+     * Follows the engine state: publishes the device's
+     * real location for the console's Live Location page
+     * while the engine is running.
+     */
+    private fun startLocationReporterFollower(
+        context: Context
+    ) {
+        synchronized(lifecycleLock) {
+            if (locationReporterFollowerStarted) {
+                return
+            }
+            locationReporterFollowerStarted = true
+        }
+
+        val appContext = context.applicationContext
+
+        scope.launch {
+            _state.collect { state ->
+                when (state) {
+                    is RemoteControlState.Ready ->
+                        LocationReporter.start(appContext)
+
+                    is RemoteControlState.Idle,
+                    is RemoteControlState.Error ->
+                        LocationReporter.stop()
+
+                    else ->
+                        Unit
+                }
+            }
+        }
     }
 
     fun autoStartIfEnabled(
