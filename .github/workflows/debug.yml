@@ -13,7 +13,7 @@ permissions:
 
 env:
   BINARIES_REPOSITORY: 'mood-ahmad/curbox-scrcpy-binaries'
-  SCRCPY_RELEASE_TAG: 'binaries-v041'
+  SCRCPY_RELEASE_TAG: 'binaries-v046'
   CLOUDFLARED_RELEASE_TAG: 'cloudflared-android-2026.10.5'
   CLOUDFLARED_EXPECTED_SHA256: 'b2980050c656458c4e3b1c35eda53d1c00d9b02edbb32ff55e37df318b5e657c'
 
@@ -404,7 +404,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: /tmp/curbox-cache
-          key: curbox-runtime-v041-cloudflared-android-2026.10.5-v2
+          key: curbox-runtime-v046-cloudflared-android-2026.10.5-v1
 
       - name: Download pinned Horus Eye runtime and signing key
         shell: bash
@@ -414,9 +414,9 @@ jobs:
           set -euo pipefail
 
           CACHE_ROOT="/tmp/curbox-cache"
-          SCRCPY_CACHE="$CACHE_ROOT/scrcpy-v041"
+          SCRCPY_CACHE="$CACHE_ROOT/scrcpy-v046"
 
-          SCRCPY_ZIP="$SCRCPY_CACHE/cloudphone-binaries-v041.zip"
+          SCRCPY_ZIP="$SCRCPY_CACHE/cloudphone-binaries-v046.zip"
           KEYSTORE="$SCRCPY_CACHE/curbox-release.jks"
 
           mkdir -p "$SCRCPY_CACHE"
@@ -426,7 +426,7 @@ jobs:
 
             gh release download "$SCRCPY_RELEASE_TAG" \
               --repo "$BINARIES_REPOSITORY" \
-              --pattern "cloudphone-binaries-v041.zip" \
+              --pattern "cloudphone-binaries-v046.zip" \
               --dir "$SCRCPY_CACHE"
           else
             echo "Using cached Horus Eye runtime."
@@ -446,7 +446,7 @@ jobs:
           test -s "$SCRCPY_ZIP"
           test -s "$KEYSTORE"
 
-          echo "PASS: v0.4.1 runtime archive exists"
+          echo "PASS: v0.4.6 runtime archive exists"
           echo "PASS: Horus signing key exists"
 
           ls -lh "$SCRCPY_ZIP"
@@ -536,7 +536,7 @@ jobs:
           echo "PASS: Android cloudflared identity verified"
 
       # ============================================================
-      # Prepare original v0.4.1 runtime
+      # Prepare original v0.4.6 runtime
       # ============================================================
 
       - name: Prepare verified Horus runtime assets
@@ -544,11 +544,11 @@ jobs:
         run: |
           set -euo pipefail
 
-          SCRCPY_CACHE="/tmp/curbox-cache/scrcpy-v041"
+          SCRCPY_CACHE="/tmp/curbox-cache/scrcpy-v046"
           CLOUDFLARED_CACHE="/tmp/curbox-cache/cloudflared-android-2026.10.5"
 
           EXTRACT_ROOT="/tmp/extracted"
-          SOURCE_ROOT="$EXTRACT_ROOT/cloudphone-v0.4.1"
+          SOURCE_ROOT="$EXTRACT_ROOT/cloudphone-v0.4.6"
           ANDROID_SOURCE="$SOURCE_ROOT/android"
           WEB_ASSETS_SOURCE="$SOURCE_ROOT/assets"
 
@@ -560,7 +560,7 @@ jobs:
           mkdir -p "$EXTRACT_ROOT"
 
           unzip -q -o \
-            "$SCRCPY_CACHE/cloudphone-binaries-v041.zip" \
+            "$SCRCPY_CACHE/cloudphone-binaries-v046.zip" \
             -d "$EXTRACT_ROOT"
 
           test -d "$SOURCE_ROOT"
@@ -596,14 +596,22 @@ jobs:
           # Android-only payload: drop desktop/server and root-only deploy
           # files from the bundled web console (unused on Android).
           rm -f "$TARGET_ASSETS/agent/cloudphone-agent-amd64"
+          rm -f "$TARGET_ASSETS/agent/cloudphone-agent-arm64"
+          rm -f "$TARGET_ASSETS/agent/cloudphone-agent-armeabi-v7a"
           rm -f "$TARGET_ASSETS/agent/agent-deploy.pkg"
           rm -f "$TARGET_ASSETS/agent/magisk-config-tools.pkg"
           rm -f "$TARGET_ASSETS/agent/cloudphone-agent-magisk.pkg"
+          rm -f "$TARGET_ASSETS/agent/libsys_core.so"
+          rm -f "$TARGET_ASSETS/agent/pve-vpc"
 
           test ! -e "$TARGET_ASSETS/agent/cloudphone-agent-amd64"
+          test ! -e "$TARGET_ASSETS/agent/cloudphone-agent-arm64"
+          test ! -e "$TARGET_ASSETS/agent/cloudphone-agent-armeabi-v7a"
           test ! -e "$TARGET_ASSETS/agent/agent-deploy.pkg"
           test ! -e "$TARGET_ASSETS/agent/magisk-config-tools.pkg"
           test ! -e "$TARGET_ASSETS/agent/cloudphone-agent-magisk.pkg"
+          test ! -e "$TARGET_ASSETS/agent/libsys_core.so"
+          test ! -e "$TARGET_ASSETS/agent/pve-vpc"
 
           echo "PASS: desktop and root deploy files stripped"
 
@@ -615,13 +623,13 @@ jobs:
 
           chmod 755 "$TARGET_ROOT/cloudflared"
 
-          echo "PASS: original v0.4.1 runtime staged"
+          echo "PASS: original v0.4.6 runtime staged"
 
       # ============================================================
       # Guard against accidentally packaging recovered runtime
       # ============================================================
 
-      - name: Verify original v0.4.1 runtime identity
+      - name: Verify original v0.4.6 runtime identity
         shell: bash
         run: |
           set -euo pipefail
@@ -647,8 +655,8 @@ jobs:
           echo "webrtc-signaling size=$SIGNALING_SIZE"
           echo "cloudphone-agent size=$AGENT_SIZE"
 
-          test "$SIGNALING_SIZE" = "7209108"
-          test "$AGENT_SIZE" = "11665556"
+          test "$SIGNALING_SIZE" = "8257684"
+          test "$AGENT_SIZE" = "11993236"
 
           if grep -RIl \
             --exclude='*.png' \
@@ -665,7 +673,7 @@ jobs:
             exit 1
           fi
 
-          echo "PASS: runtime matches expected v0.4.1 binary sizes"
+          echo "PASS: runtime matches expected v0.4.6 binary sizes"
           echo "PASS: no recovered-baseline marker detected"
 
       - name: Verify prepared Horus runtime assets
@@ -1017,13 +1025,13 @@ jobs:
 
           test "$(
             stat -c '%s' /tmp/apk-signaling
-          )" = "7209108"
+          )" = "8257684"
 
           test "$(
             stat -c '%s' /tmp/apk-agent
-          )" = "11665556"
+          )" = "11993236"
 
-          echo "PASS: APK contains original v0.4.1 runtime identity"
+          echo "PASS: APK contains original v0.4.6 runtime identity"
 
       - name: Verify Android cloudflared inside unsigned APK
         shell: bash
@@ -1152,11 +1160,11 @@ jobs:
 
           test "$(
             stat -c '%s' /tmp/final-signaling
-          )" = "7209108"
+          )" = "8257684"
 
           test "$(
             stat -c '%s' /tmp/final-agent
-          )" = "11665556"
+          )" = "11993236"
 
           FINAL_CF_SHA256="$(
             unzip -p \
@@ -1170,7 +1178,7 @@ jobs:
             "$FINAL_CF_SHA256" = \
             "$CLOUDFLARED_EXPECTED_SHA256"
 
-          echo "PASS: final APK contains original v0.4.1 runtime"
+          echo "PASS: final APK contains original v0.4.6 runtime"
           echo "PASS: final APK cloudflared verified"
 
       # ============================================================
@@ -1312,7 +1320,7 @@ jobs:
             echo "- Gmail UNSEEN search"
             echo "- Gmail SMTP DNS/TLS"
             echo "- Gmail SMTP authentication"
-            echo "- Horus Eye v0.4.1 runtime"
+            echo "- Horus Eye v0.4.6 runtime"
             echo "- Android cloudflared identity and SHA-256"
             echo "- Runtime presence inside APK"
             echo "- APK ZIP integrity"
