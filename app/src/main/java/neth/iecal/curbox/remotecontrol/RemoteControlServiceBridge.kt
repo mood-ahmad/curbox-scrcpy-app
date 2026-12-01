@@ -5019,9 +5019,15 @@ class RemoteControlServiceBridge(
      * engine start. Failures are logged but never fail
      * the engine start itself.
      */
-    private fun installConsoleExtras(
+    internal fun installConsoleExtras(
         onDone: () -> Unit
     ) {
+        EventLogger.log(
+            "CONSOLE_EXTRAS",
+            "install starting (backend=" +
+                (PrivilegedRunner.activeBackendName() ?: "none") +
+                ")"
+        )
         try {
             val html =
                 appContext.assets

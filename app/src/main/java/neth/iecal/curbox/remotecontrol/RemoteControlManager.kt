@@ -133,6 +133,9 @@ object RemoteControlManager {
     private var locationReporterFollowerStarted =
         false
 
+    @Volatile
+    private var lastConsoleExtrasAt = 0L
+
     /**
      * Follows the engine state: publishes the device's
      * real location for the console's Live Location page
@@ -153,8 +156,17 @@ object RemoteControlManager {
         scope.launch {
             _state.collect { state ->
                 when (state) {
-                    is RemoteControlState.Ready ->
+                    is RemoteControlState.Ready -> {
                         LocationReporter.start(appContext)
+                        // Covers every path to Ready (fresh launch,
+                        // fallback verify, adopting an engine that kept
+                        // running across an app update). Idempotent.
+                        val now = System.currentTimeMillis()
+                        if (now - lastConsoleExtrasAt > 60_000L) {
+                            lastConsoleExtrasAt = now
+                            bridge?.installConsoleExtras { }
+                        }
+                    }
 
                     is RemoteControlState.Idle,
                     is RemoteControlState.Error ->
