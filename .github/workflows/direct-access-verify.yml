@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download published 168 APK
+      - name: Download published 169 APK
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -28,9 +28,9 @@ jobs:
           set -euo pipefail
           gh release download debug-latest \
             --repo "$GITHUB_REPOSITORY" \
-            --pattern "horus-1.2.168-*.apk" \
+            --pattern "horus-1.2.169-*.apk" \
             --dir /tmp/apks --clobber
-          test "$(ls /tmp/apks/horus-1.2.168-*.apk | wc -l)" = "1"
+          test "$(ls /tmp/apks/horus-1.2.169-*.apk | wc -l)" = "1"
 
       - name: Enable KVM
         run: |
@@ -49,7 +49,7 @@ jobs:
           target: google_apis
           disable-animations: true
           script: |
-            adb install /tmp/apks/horus-1.2.168-*.apk
+            adb install /tmp/apks/horus-1.2.169-*.apk
             adb shell settings put global development_settings_enabled 1
             adb shell settings put global adb_wifi_enabled 1
             adb shell pm grant dev.mhmdahmd.horus android.permission.POST_NOTIFICATIONS || true
@@ -99,7 +99,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download published 168 APK
+      - name: Download published 169 APK
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -107,7 +107,7 @@ jobs:
           set -euo pipefail
           gh release download debug-latest \
             --repo "$GITHUB_REPOSITORY" \
-            --pattern "horus-1.2.168-*.apk" \
+            --pattern "horus-1.2.169-*.apk" \
             --dir /tmp/apks --clobber
 
       - name: Enable KVM
@@ -124,7 +124,7 @@ jobs:
           target: google_apis
           disable-animations: true
           script: |
-            adb install /tmp/apks/horus-1.2.168-*.apk
+            adb install /tmp/apks/horus-1.2.169-*.apk
             adb shell am start -n dev.mhmdahmd.horus/neth.iecal.curbox.ui.activity.FragmentActivity --es fragment direct_access_fragment
             sleep 8
             adb shell uiautomator dump /sdcard/u.xml && adb pull /sdcard/u.xml /tmp/u.xml && adb shell input tap $(python3 -c "import re;b=re.search(r'text=\"I agree\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"',open('/tmp/u.xml').read());print((int(b.group(1))+int(b.group(3)))//2,(int(b.group(2))+int(b.group(4)))//2)") || echo "no tos dialog"
@@ -145,7 +145,7 @@ jobs:
           if-no-files-found: error
 
   upgrade:
-    name: "Upgrade 167 to 168 API ${{ matrix.api }}"
+    name: "Upgrade 168 to 169 API ${{ matrix.api }}"
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -155,7 +155,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download published 167 and 168 APKs
+      - name: Download published 167 and 169 APKs
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -163,8 +163,8 @@ jobs:
           set -euo pipefail
           gh release download debug-latest \
             --repo "$GITHUB_REPOSITORY" \
-            --pattern "horus-1.2.167-*.apk" \
             --pattern "horus-1.2.168-*.apk" \
+            --pattern "horus-1.2.169-*.apk" \
             --dir /tmp/apks --clobber
 
       - name: Enable KVM
@@ -173,7 +173,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Install 167, upgrade to 168, launch, capture
+      - name: Install 168, upgrade to 169, launch, capture
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -181,10 +181,10 @@ jobs:
           target: google_apis
           disable-animations: true
           script: |
-            adb install /tmp/apks/horus-1.2.167-*.apk
+            adb install /tmp/apks/horus-1.2.168-*.apk
             adb shell am start -n dev.mhmdahmd.horus/neth.iecal.curbox.ui.activity.FragmentActivity || true
             sleep 5
-            adb install -r /tmp/apks/horus-1.2.168-*.apk
+            adb install -r /tmp/apks/horus-1.2.169-*.apk
             adb logcat -c
             adb shell am start -n dev.mhmdahmd.horus/neth.iecal.curbox.ui.activity.FragmentActivity
             sleep 10
@@ -216,7 +216,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download published 168 APK
+      - name: Download published 169 APK
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -224,9 +224,9 @@ jobs:
           set -euo pipefail
           gh release download debug-latest \
             --repo "$GITHUB_REPOSITORY" \
-            --pattern "horus-1.2.168-*.apk" \
+            --pattern "horus-1.2.169-*.apk" \
             --dir /tmp/apks --clobber
-          test "$(ls /tmp/apks/horus-1.2.168-*.apk | wc -l)" = "1"
+          test "$(ls /tmp/apks/horus-1.2.169-*.apk | wc -l)" = "1"
 
       - name: Enable KVM
         run: |
@@ -234,7 +234,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Install 167, capture onboarding glow day and night
+      - name: Install 168, capture onboarding glow day and night
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -243,7 +243,7 @@ jobs:
           profile: ${{ matrix.profile }}
           disable-animations: true
           script: |
-            adb install /tmp/apks/horus-1.2.168-*.apk
+            adb install /tmp/apks/horus-1.2.169-*.apk
             adb shell cmd uimode night no
             adb shell am start -n dev.mhmdahmd.horus/neth.iecal.curbox.ui.activity.FragmentActivity
             sleep 8
