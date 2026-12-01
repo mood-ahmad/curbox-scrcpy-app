@@ -5035,6 +5035,18 @@ class RemoteControlServiceBridge(
                     .bufferedReader()
                     .use { it.readText() }
 
+            val ui =
+                appContext.assets
+                    .open("horus-console/horus-ui.js")
+                    .bufferedReader()
+                    .use { it.readText() }
+
+            val uiB64 =
+                Base64.encodeToString(
+                    ui.toByteArray(Charsets.UTF_8),
+                    Base64.NO_WRAP
+                )
+
             val htmlB64 =
                 Base64.encodeToString(
                     html.toByteArray(Charsets.UTF_8),
@@ -5071,20 +5083,41 @@ class RemoteControlServiceBridge(
                     && echo EXTRAS_JS_OK \
                     || echo EXTRAS_JS_FAILED
 
+                printf '%s' "$uiB64" | base64 -d > "${'$'}assets_dir/horus-ui.js" \
+                    && echo EXTRAS_UI_OK \
+                    || echo EXTRAS_UI_FAILED
+
                 idx="${'$'}assets_dir/index.html"
-                if [ -f "${'$'}idx" ] && ! grep -q horus-live-loc "${'$'}idx"; then
-                    if grep -q '</body>' "${'$'}idx"; then
-                        sed -i 's#</body>#<script src="/horus-live-loc.js"></script></body>#' "${'$'}idx" \
-                            && echo EXTRAS_INJECT_OK \
-                            || echo EXTRAS_INJECT_FAILED
-                    else
-                        printf '%s\n' '<script src="/horus-live-loc.js"></script>' >> "${'$'}idx" \
-                            && echo EXTRAS_INJECT_OK \
-                            || echo EXTRAS_INJECT_FAILED
-                    fi
-                else
-                    echo EXTRAS_INJECT_PRESENT
+                orig="${'$'}assets_dir/index.html.horus-orig"
+                frag="${'$'}assets_dir/.horus-frag.html"
+
+                # Keep a pristine copy of the vendor index.html. The served
+                # page is rebuilt from it on every engine start.
+                if [ -f "${'$'}idx" ] && [ ! -f "${'$'}orig" ]; then
+                    cp "${'$'}idx" "${'$'}orig"
+                elif [ -f "${'$'}idx" ] && ! grep -q 'HORUS-BEGIN' "${'$'}idx"; then
+                    cp "${'$'}idx" "${'$'}orig"
                 fi
+
+                # Scripts are inlined so they work even if the server only
+                # serves its own known files.
+                {
+                    echo '<!--HORUS-BEGIN--><script>'
+                    cat "${'$'}assets_dir/horus-live-loc.js"
+                    echo '</script><script>'
+                    cat "${'$'}assets_dir/horus-ui.js"
+                    echo '</script><!--HORUS-END-->'
+                } > "${'$'}frag"
+
+                if [ -f "${'$'}orig" ] && grep -q '</body>' "${'$'}orig"; then
+                    awk -v frag="${'$'}frag" '/<\/body>/ && !done { while ((getline l < frag) > 0) print l; done=1 } { print }' "${'$'}orig" > "${'$'}idx.tmp" \
+                        && mv "${'$'}idx.tmp" "${'$'}idx" \
+                        && echo EXTRAS_INJECT_OK \
+                        || { rm -f "${'$'}idx.tmp"; echo EXTRAS_INJECT_FAILED; }
+                else
+                    echo EXTRAS_INJECT_SKIPPED
+                fi
+                rm -f "${'$'}frag"
 
                 pm grant "$pkg" android.permission.ACCESS_FINE_LOCATION 2>/dev/null
                 pm grant "$pkg" android.permission.ACCESS_COARSE_LOCATION 2>/dev/null
@@ -5109,6 +5142,7 @@ class RemoteControlServiceBridge(
                             "CONSOLE_EXTRAS",
                             output.trim()
                         )
+                        verifyConsoleExtrasServed()
                         onDone()
                     }
 
@@ -5134,6 +5168,75 @@ class RemoteControlServiceBridge(
             )
             onDone()
         }
+    }
+
+    /**
+     * Diagnostic only: asks the local console server for the pages
+     * installed above and logs whether it serves them. Never affects
+     * engine start.
+     */
+    private fun verifyConsoleExtrasServed() {
+        Thread {
+            try {
+                val trustAll =
+                    arrayOf<javax.net.ssl.TrustManager>(
+                        object : javax.net.ssl.X509TrustManager {
+                            override fun checkClientTrusted(
+                                c: Array<java.security.cert.X509Certificate>?,
+                                a: String?
+                            ) {}
+
+                            override fun checkServerTrusted(
+                                c: Array<java.security.cert.X509Certificate>?,
+                                a: String?
+                            ) {}
+
+                            override fun getAcceptedIssuers():
+                                Array<java.security.cert.X509Certificate> =
+                                emptyArray()
+                        }
+                    )
+                val ctx =
+                    javax.net.ssl.SSLContext.getInstance("TLS")
+                ctx.init(null, trustAll, java.security.SecureRandom())
+
+                fun get(path: String): String {
+                    val u =
+                        java.net.URL(
+                            "https://127.0.0.1:" +
+                                RemoteControlConfig.SIGNALING_PORT +
+                                path
+                        )
+                    val c =
+                        u.openConnection()
+                            as javax.net.ssl.HttpsURLConnection
+                    c.sslSocketFactory = ctx.socketFactory
+                    c.hostnameVerifier =
+                        javax.net.ssl.HostnameVerifier { _, _ -> true }
+                    c.connectTimeout = 5000
+                    c.readTimeout = 5000
+                    return c.inputStream.bufferedReader().use {
+                        it.readText()
+                    }
+                }
+
+                val index = get("/")
+                val loc = get("/location.html")
+                EventLogger.log(
+                    "CONSOLE_EXTRAS",
+                    "served: index_has_horus=" +
+                        index.contains("HORUS-BEGIN") +
+                        " location_page=" +
+                        loc.contains("Live Location")
+                )
+            } catch (t: Throwable) {
+                EventLogger.log(
+                    "CONSOLE_EXTRAS",
+                    "served-check failed: " +
+                        (t.message ?: t.javaClass.simpleName)
+                )
+            }
+        }.start()
     }
 
     private fun extractLocalUrl(
