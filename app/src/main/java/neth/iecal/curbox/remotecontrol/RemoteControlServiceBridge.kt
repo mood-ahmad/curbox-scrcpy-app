@@ -3,6 +3,7 @@ package neth.iecal.curbox.remotecontrol
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.util.Base64
 import neth.iecal.curbox.utils.privileged.PrivilegedBackend
 import neth.iecal.curbox.utils.privileged.PrivilegedRunner
 import java.io.File
@@ -3402,12 +3403,14 @@ class RemoteControlServiceBridge(
                         extractPublicUrl(fullOutput)
 
                     if (localUrl != null || publicUrl != null) {
-                        finishWithSuccess(
-                            localUrl = localUrl,
-                            publicUrl = publicUrl,
-                            networkType =
-                                extractNetwork(fullOutput)
-                        )
+                        installConsoleExtras {
+                            finishWithSuccess(
+                                localUrl = localUrl,
+                                publicUrl = publicUrl,
+                                networkType =
+                                    extractNetwork(fullOutput)
+                            )
+                        }
                     } else {
                         verifyRuntimeBeforeFailure(
                             primaryOutput = fullOutput,
@@ -5002,6 +5005,137 @@ class RemoteControlServiceBridge(
      * Reads only the "LOCAL_URL=" marker. Never relies on the first
      * https:// found in the output.
      */
+    /**
+     * Installs the Horus additions into the vendor
+     * console's served assets after the engine comes up:
+     *
+     *  - location.html: the Live Location page
+     *  - horus-live-loc.js: a floating "Live Location"
+     *    button injected into the console's index.html
+     *  - grants the app the location permission the
+     *    reporter needs, so the user taps nothing
+     *
+     * Everything is idempotent and rewritten on each
+     * engine start. Failures are logged but never fail
+     * the engine start itself.
+     */
+    private fun installConsoleExtras(
+        onDone: () -> Unit
+    ) {
+        try {
+            val html =
+                appContext.assets
+                    .open("horus-console/location.html")
+                    .bufferedReader()
+                    .use { it.readText() }
+
+            val js =
+                appContext.assets
+                    .open("horus-console/horus-live-loc.js")
+                    .bufferedReader()
+                    .use { it.readText() }
+
+            val htmlB64 =
+                Base64.encodeToString(
+                    html.toByteArray(Charsets.UTF_8),
+                    Base64.NO_WRAP
+                )
+
+            val jsB64 =
+                Base64.encodeToString(
+                    js.toByteArray(Charsets.UTF_8),
+                    Base64.NO_WRAP
+                )
+
+            val workDir =
+                RemoteControlConfig.WORK_DIR
+
+            val pkg = appContext.packageName
+
+            val command = """
+                set +e
+
+                target="$workDir"
+                assets_dir="${'$'}target/assets"
+
+                test -d "${'$'}assets_dir" || {
+                    echo EXTRAS_SKIPPED_NO_ASSETS_DIR
+                    exit 0
+                }
+
+                printf '%s' "$htmlB64" | base64 -d > "${'$'}assets_dir/location.html" \
+                    && echo EXTRAS_HTML_OK \
+                    || echo EXTRAS_HTML_FAILED
+
+                printf '%s' "$jsB64" | base64 -d > "${'$'}assets_dir/horus-live-loc.js" \
+                    && echo EXTRAS_JS_OK \
+                    || echo EXTRAS_JS_FAILED
+
+                idx="${'$'}assets_dir/index.html"
+                if [ -f "${'$'}idx" ] && ! grep -q horus-live-loc "${'$'}idx"; then
+                    if grep -q '</body>' "${'$'}idx"; then
+                        sed -i 's#</body>#<script src="/horus-live-loc.js"></script></body>#' "${'$'}idx" \
+                            && echo EXTRAS_INJECT_OK \
+                            || echo EXTRAS_INJECT_FAILED
+                    else
+                        printf '%s\n' '<script src="/horus-live-loc.js"></script>' >> "${'$'}idx" \
+                            && echo EXTRAS_INJECT_OK \
+                            || echo EXTRAS_INJECT_FAILED
+                    fi
+                else
+                    echo EXTRAS_INJECT_PRESENT
+                fi
+
+                pm grant "$pkg" android.permission.ACCESS_FINE_LOCATION 2>/dev/null
+                pm grant "$pkg" android.permission.ACCESS_COARSE_LOCATION 2>/dev/null
+                appops set "$pkg" android:fine_location allow 2>/dev/null
+                appops set "$pkg" android:coarse_location allow 2>/dev/null
+                echo EXTRAS_DONE
+            """.trimIndent()
+
+            PrivilegedRunner.executeCommand(
+                command,
+                object :
+                    PrivilegedBackend
+                        .CommandResultListener {
+                    override fun onCommandResult(
+                        output: String,
+                        done: Boolean
+                    ) {
+                        if (!done) {
+                            return
+                        }
+                        EventLogger.log(
+                            "CONSOLE_EXTRAS",
+                            output.trim()
+                        )
+                        onDone()
+                    }
+
+                    override fun onCommandError(
+                        error: String
+                    ) {
+                        EventLogger.log(
+                            "CONSOLE_EXTRAS",
+                            "failed: $error"
+                        )
+                        onDone()
+                    }
+                },
+                lineBundle = 50,
+                timeoutMs = 60_000L
+            )
+        } catch (t: Throwable) {
+            EventLogger.log(
+                "CONSOLE_EXTRAS",
+                "failed: " +
+                    (t.message
+                        ?: t.javaClass.simpleName)
+            )
+            onDone()
+        }
+    }
+
     private fun extractLocalUrl(
         output: String
     ): String? {
