@@ -133,6 +133,9 @@ object RemoteControlManager {
     private var locationReporterFollowerStarted =
         false
 
+    @Volatile
+    private var lastConsoleExtrasAt = 0L
+
     /**
      * Follows the engine state: publishes the device's
      * real location for the console's Live Location page
@@ -153,8 +156,13 @@ object RemoteControlManager {
         scope.launch {
             _state.collect { state ->
                 when (state) {
-                    is RemoteControlState.Ready ->
+                    is RemoteControlState.Ready -> {
                         LocationReporter.start(appContext)
+                        // Covers every path to Ready (fresh launch,
+                        // fallback verify, adopting an engine that kept
+                        // running across an update or reinstall).
+                        checkStaleEngineAndInstall(appContext)
+                    }
 
                     is RemoteControlState.Idle,
                     is RemoteControlState.Error ->
@@ -163,6 +171,50 @@ object RemoteControlManager {
                     else ->
                         Unit
                 }
+            }
+        }
+    }
+
+    @Volatile
+    private var staleRestartDone = false
+
+    /**
+     * An engine started by an earlier install keeps running and
+     * serves its old folder. Compare the version marker next to it
+     * with this build; on mismatch restart once so the engine is
+     * redeployed from this APK. Then (idempotently) install the
+     * console extras, which also write the marker.
+     */
+    private fun checkStaleEngineAndInstall(
+        appContext: Context
+    ) {
+        val currentBridge = bridge ?: return
+        val expected =
+            neth.iecal.curbox.BuildConfig.VERSION_CODE.toString()
+
+        currentBridge.readEngineVersionMarker { marker ->
+            val stale = marker != null && marker != expected
+            val act =
+                if (stale && !staleRestartDone) "restart"
+                else "install"
+            EventLogger.log(
+                "STALE_ENGINE_CHECK",
+                "marker=" + (marker ?: "unreadable") +
+                    " expected=" + expected +
+                    " stale=" + stale +
+                    " action=" + act
+            )
+
+            if (act == "restart") {
+                staleRestartDone = true
+                restart(appContext, StartReason.GUARDIAN_REPAIR)
+                return@readEngineVersionMarker
+            }
+
+            val now = System.currentTimeMillis()
+            if (now - lastConsoleExtrasAt > 60_000L) {
+                lastConsoleExtrasAt = now
+                currentBridge.installConsoleExtras { }
             }
         }
     }

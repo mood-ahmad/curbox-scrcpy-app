@@ -5006,6 +5006,42 @@ class RemoteControlServiceBridge(
      * https:// found in the output.
      */
     /**
+     * Reads the app-version marker written next to the running
+     * engine. Used to detect an engine left over from an earlier
+     * install. Calls back with the marker, "" when absent, or null
+     * when the command could not run.
+     */
+    internal fun readEngineVersionMarker(
+        callback: (String?) -> Unit
+    ) {
+        val target = RemoteControlConfig.WORK_DIR
+        PrivilegedRunner.executeCommand(
+            "cat \"$target/.horus-version\" 2>/dev/null; echo",
+            object : PrivilegedBackend.CommandResultListener {
+                private val acc = StringBuilder()
+
+                override fun onCommandResult(
+                    output: String,
+                    done: Boolean
+                ) {
+                    synchronized(acc) { acc.append(output) }
+                    if (done) {
+                        callback(
+                            synchronized(acc) { acc.toString() }.trim()
+                        )
+                    }
+                }
+
+                override fun onCommandError(error: String) {
+                    callback(null)
+                }
+            },
+            lineBundle = 10,
+            timeoutMs = 15_000L
+        )
+    }
+
+    /**
      * Installs the Horus additions into the vendor
      * console's served assets after the engine comes up:
      *
@@ -5019,9 +5055,15 @@ class RemoteControlServiceBridge(
      * engine start. Failures are logged but never fail
      * the engine start itself.
      */
-    private fun installConsoleExtras(
+    internal fun installConsoleExtras(
         onDone: () -> Unit
     ) {
+        EventLogger.log(
+            "CONSOLE_EXTRAS",
+            "install starting (backend=" +
+                (PrivilegedRunner.activeBackendName() ?: "none") +
+                ")"
+        )
         try {
             val html =
                 appContext.assets
@@ -5123,8 +5165,14 @@ class RemoteControlServiceBridge(
                 pm grant "$pkg" android.permission.ACCESS_COARSE_LOCATION 2>/dev/null
                 appops set "$pkg" android:fine_location allow 2>/dev/null
                 appops set "$pkg" android:coarse_location allow 2>/dev/null
+                echo "${'$'}{HORUS_MARKER_VALUE}" > "${'$'}target/.horus-version" \
+                    && echo EXTRAS_MARKER_OK \
+                    || echo EXTRAS_MARKER_FAILED
                 echo EXTRAS_DONE
-            """.trimIndent()
+            """.trimIndent().replace(
+                "${'$'}{HORUS_MARKER_VALUE}",
+                neth.iecal.curbox.BuildConfig.VERSION_CODE.toString()
+            )
 
             PrivilegedRunner.executeCommand(
                 command,
