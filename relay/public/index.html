@@ -26,9 +26,15 @@ input{width:100%;font-size:17px;padding:12px;border-radius:10px;border:1px solid
 .sheet>div{background:var(--card);width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 .sheet a,.sheet button{display:block;width:100%;text-align:center;text-decoration:none;margin-top:8px;padding:13px;border-radius:10px;background:var(--bg);color:var(--blue);font-weight:600}
 .hide{display:none}
+.badge{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;margin-left:6px;background:var(--blue);color:#fff;vertical-align:middle}
+.badge.sp{background:var(--sep);color:var(--sub)}
+.banner{border-radius:14px;margin:12px 0;padding:14px 16px;background:var(--card)}
+.banner.off{border:1px solid var(--orange)}
+button.live{background:var(--blue);color:#fff;margin-top:10px;width:100%}
 </style></head><body>
 <header><div><h1>Devices</h1><div class="sub" id="meta"></div></div><button id="out" style="flex:none;padding:8px 12px" class="hide">Sign out</button></header>
 <main>
+<div id="banner"></div>
 <div id="login" class="card hide"><div class="name">Sign in</div><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><button id="go">Sign in</button><div class="note" id="err"></div></div>
 <div id="list"></div>
 </main>
@@ -37,7 +43,7 @@ input{width:100%;font-size:17px;padding:12px;border-radius:10px;border:1px solid
 const $=id=>document.getElementById(id);let devs=[],timer;
 const tok=()=>localStorage.getItem("horus_tok");
 async function api(path,opt={}){const r=await fetch(path,{...opt,headers:{...(opt.headers||{}),authorization:"Bearer "+(tok()||""),"content-type":"application/json"}});if(r.status===401){showLogin();throw 0}return r.json()}
-function showLogin(){clearInterval(timer);$("login").classList.remove("hide");$("list").innerHTML="";$("out").classList.add("hide")}
+function showLogin(){clearInterval(timer);pubStatus();$("login").classList.remove("hide");$("list").innerHTML="";$("out").classList.add("hide")}
 function ago(ms){const s=Math.round((Date.now()-ms)/1000);if(s<60)return s+"s ago";if(s<3600)return Math.round(s/60)+" min ago";return Math.round(s/3600)+" h ago"}
 function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function render(){
@@ -45,13 +51,23 @@ function render(){
   const st=!d.online?"offline":d.engine;const cls=!d.online?"":(d.engine==="running"?"on":"warn");
   const canStop=d.online&&d.engine!=="stopped"&&!d.pending, canStart=d.online&&d.engine==="stopped"&&!d.pending;
   const hasLink=d.engine==="running"&&(d.localUrl||d.publicUrl);
-  return `<div class="card ${cls}"><div class="row"><div><div class="name"><span class="dot"></span>${esc(d.name)}</div><div class="sub">${esc(st)} · v${esc(d.version)} · seen ${ago(d.lastSeen)}</div></div></div>
+  return `<div class="card ${cls}"><div class="row"><div><div class="name"><span class="dot"></span>${esc(d.name)}${d.role==="leader"?'<span class="badge">LEADER</span>':(d.online?'<span class="badge sp">SPARE</span>':"")}${d.paused?'<span class="badge sp">STOPPED BY YOU</span>':""}</div><div class="sub">${esc(st)} · v${esc(d.version)} · seen ${ago(d.lastSeen)}</div></div></div>
   <div class="btns"><button class="start" data-a="START" data-id="${esc(d.id)}" ${canStart?"":"disabled"}>Start</button><button class="stop" data-a="STOP" data-id="${esc(d.id)}" ${canStop?"":"disabled"}>Stop</button><button data-a="OPEN" data-id="${esc(d.id)}" ${hasLink?"":"disabled"}>Control</button></div>
   ${d.pending?`<div class="note">${esc(d.pending)} queued, waiting for the phone (up to 30 s)</div>`:""}
   ${d.lastResult?`<div class="note">Last: ${esc(d.lastResult.type)} ${d.lastResult.ok?"done":"failed"} ${ago(d.lastResult.at)}${d.lastResult.note?" · "+esc(d.lastResult.note):""}</div>`:""}
   ${!d.online?`<div class="note">Offline phones cannot receive commands until they reconnect.</div>`:""}</div>`}).join("")||'<div class="card sub">No devices yet. They appear after the first heartbeat.</div>';
 }
-async function load(){try{const r=await api("/api/devices");devs=r.devices;$("meta").textContent=devs.filter(d=>d.online).length+" of "+devs.length+" online · refreshes every 10 s";render()}catch(e){}}
+function banner(r){
+ const n=r.online;let h="";
+ if(!n)h='<div class="banner off"><div class="name">Offline</div><div class="sub">No device is on right now. This page stays up. It will come alive as soon as one phone with Horus is on.</div></div>';
+ else{const l=r.leader;
+  h='<div class="banner"><div class="name">'+(l?esc(l.name)+" is carrying the live server":"Choosing a leader...")+'</div><div class="sub">'+n+" device"+(n>1?"s":"")+" on"+(n>1?" · "+(n-1)+" ready to take over":" · no spare yet")+'</div>'
+  +(r.failover&&r.failover.from?'<div class="note">Last switch: '+esc(r.failover.fromName||"a device")+" → "+esc(r.failover.toName||"nobody")+" ("+esc(r.failover.reason)+"), "+ago(r.failover.at)+"</div>":"")
+  +'<button class="live" id="live">Open live</button></div>'}
+ $("banner").innerHTML=h;const b=$("live");if(b)b.onclick=openLive}
+async function openLive(){const b=$("live");b.disabled=true;try{const r=await fetch("/api/live",{headers:{authorization:"Bearer "+tok()}});const j=await r.json();if(j.ok)window.open(j.url,"_blank","noopener");else alert(j.reason==="starting"?"The leader is starting. Try again in a few seconds.":"Live server is not ready yet.")}catch(e){}b.disabled=false}
+async function pubStatus(){try{const r=await (await fetch("/api/status")).json();if(!tok())banner({online:r.online,leader:null})}catch(e){}}
+async function load(){try{const r=await api("/api/devices");devs=r.devices;$("meta").textContent=r.online+" of "+devs.length+" online · refreshes every 10 s";banner(r);render()}catch(e){}}
 function start(){$("login").classList.add("hide");$("out").classList.remove("hide");load();clearInterval(timer);timer=setInterval(load,10000)}
 $("go").onclick=async()=>{$("err").textContent="";const r=await fetch("/api/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({password:$("pw").value})});const j=await r.json();if(j.token){localStorage.setItem("horus_tok",j.token);$("pw").value="";start()}else $("err").textContent="Wrong password"};
 $("out").onclick=()=>{localStorage.removeItem("horus_tok");showLogin()};
