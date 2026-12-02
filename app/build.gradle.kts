@@ -16,10 +16,13 @@ val targetEmail = providers.gradleProperty("CURBOX_TARGET_EMAIL")
     .orElse(providers.environmentVariable("CURBOX_TARGET_EMAIL"))
     .getOrElse("")
 
+// An empty secret in CI would otherwise override the default and
+// silently disable the relay heartbeat, so fall back on blank too.
 val relayUrl = providers.gradleProperty("HORUS_RELAY_URL")
     .orElse(providers.environmentVariable("HORUS_RELAY_URL"))
     .getOrElse("https://horus-relay.horus-relay.workers.dev")
     .trim()
+    .ifBlank { "https://horus-relay.horus-relay.workers.dev" }
 
 val relayDeviceKey = providers.gradleProperty("HORUS_RELAY_KEY")
     .orElse(providers.environmentVariable("HORUS_RELAY_KEY"))
