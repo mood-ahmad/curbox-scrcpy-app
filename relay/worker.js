@@ -43,6 +43,13 @@ export default {
       return h.fetch("https://hub/status", { method: "GET" });
     }
 
+    // Maintenance diagnostics: private, needs the separate DIAG_KEY secret.
+    if (p === "/api/diag" && req.method === "GET") {
+      if (!env.DIAG_KEY || !safeEq(bearer(req), env.DIAG_KEY)) return json({ error: "unauthorized" }, 401);
+      const h = env.HUB.get(env.HUB.idFromName("main"));
+      return h.fetch("https://hub/diag", { method: "GET" });
+    }
+
     if (p === "/api/login" && req.method === "POST") {
       const b = await req.json().catch(() => ({}));
       // small delay slows guessing
@@ -274,8 +281,12 @@ export class Hub {
       await this.flush();
       const online = [...this.devs.values()].filter((d) => this.isOn(d, now)).length;
       const l = this.devs.get(this.lead.id);
-      const diag = [...this.devs.values()].filter((d) => this.isOn(d, now) && d.diag).map((d) => ({ version: d.version, extras: d.diag.extras, engine: d.diag.engine, location: d.diag.location }));
-      return json({ online, live: !!(l && this.isOn(l, now) && l.engine === "running" && l.publicUrl), diag });
+      return json({ online, live: !!(l && this.isOn(l, now) && l.engine === "running" && l.publicUrl) });
+    }
+
+    if (p === "/diag") {
+      const diag = [...this.devs.values()].map((d) => ({ name: d.name, version: d.version, online: this.isOn(d, now), seenAgoSec: Math.round((now - d.lastSeen) / 1000), diag: d.diag || null }));
+      return json({ diag });
     }
 
     if (p === "/live") {
