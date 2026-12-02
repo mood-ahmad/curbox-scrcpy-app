@@ -29,7 +29,7 @@ input{width:100%;font-size:17px;padding:12px;border-radius:10px;border:1px solid
 .hide{display:none}
 .map{margin-top:12px;border-radius:10px;overflow:hidden;background:var(--bg)}.map iframe{display:block;width:100%;height:170px;border:0}.loc{font-size:12px;color:var(--sub);margin-top:6px;display:flex;justify-content:space-between;gap:8px}.loc a{color:var(--blue);text-decoration:none}
 #mapbox{height:260px;border-radius:14px;overflow:hidden;margin:12px 0;background:var(--card)}#mapbox.hide{display:none}.pick{display:flex;gap:8px;align-items:center;margin:12px 0}.pick select{flex:1;padding:10px;border-radius:10px;font-size:16px;background:var(--card);color:var(--tx);border:1px solid var(--sep)}.maplinks{display:flex;justify-content:space-between;font-size:12px;color:var(--sub)}.maplinks a{color:var(--blue);text-decoration:none}.badge{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;margin-left:6px;background:var(--blue);color:#fff;vertical-align:middle}
-.badge.sp{background:var(--sep);color:var(--sub)}
+.badge.on{background:var(--green)}.badge.off{background:var(--red)}.badge.sp{background:var(--sep);color:var(--sub)}
 .banner{border-radius:14px;margin:12px 0;padding:14px 16px;background:var(--card)}
 .banner.off{border:1px solid var(--orange)}
 button.live{background:var(--blue);color:#fff;margin-top:10px;width:100%}
@@ -76,8 +76,8 @@ function render(){
   const st=!d.online?"offline":d.engine;const cls=!d.online?"":(d.engine==="running"?"on":"warn");
   const canStop=d.online&&d.engine!=="stopped"&&!d.pending, canStart=d.online&&d.engine==="stopped"&&!d.pending;
   const hasLink=d.engine==="running"&&(d.localUrl||d.publicUrl);
-  return `<div class="card ${cls}"><div class="row"><div><div class="name"><span class="dot"></span>${esc(d.name)}${d.role==="leader"?'<span class="badge">LEADER</span>':(d.online?'<span class="badge sp">SPARE</span>':"")}${d.paused?'<span class="badge sp">STOPPED BY YOU</span>':""}</div><div class="sub">${esc(st)} · v${esc(d.version)} · seen <span data-seen="${d.lastSeen}">${ago(d.lastSeen)}</span></div></div></div>
-  <div class="btns"><button class="start" data-a="START" data-id="${esc(d.id)}" ${canStart?"":"disabled"}>Start</button><button class="stop" data-a="STOP" data-id="${esc(d.id)}" ${canStop?"":"disabled"}>Stop</button><button data-a="OPEN" data-id="${esc(d.id)}" ${hasLink?"":"disabled"}>Control</button></div>
+  return `<div class="card ${cls}"><div class="row"><div><div class="name"><span class="dot"></span>${esc(d.name)}<span class="badge ${d.online?"on":"off"}">${d.online?"ONLINE":"OFFLINE"}</span>${d.role==="leader"?'<span class="badge">LEADER</span>':(d.online?'<span class="badge sp">SPARE</span>':"")}${d.paused?'<span class="badge sp">STOPPED BY YOU</span>':""}</div><div class="sub">${esc(st)} · v${esc(d.version)} · seen <span data-seen="${d.lastSeen}">${ago(d.lastSeen)}</span></div></div></div>
+  <div class="btns"><button class="start" data-a="START" data-id="${esc(d.id)}" ${canStart?"":"disabled"}>Start</button><button class="stop" data-a="STOP" data-id="${esc(d.id)}" ${canStop?"":"disabled"}>Stop</button><button data-a="OPEN" data-id="${esc(d.id)}" ${hasLink?"":"disabled"}>Control</button><button data-a="MAP" data-id="${esc(d.id)}" ${d.loc?"":"disabled"}>Map</button></div>
   ${d.pending?`<div class="note">${esc(d.pending)} queued, waiting for the phone (up to 30 s)</div>`:""}
   ${d.lastResult?`<div class="note">Last: ${esc(d.lastResult.type)} ${d.lastResult.ok?"done":"failed"} ${ago(d.lastResult.at)}${d.lastResult.note?" · "+esc(d.lastResult.note):""}</div>`:""}
   ${!d.online?`<div class="note">Offline phones cannot receive commands until they reconnect.</div>`:""}</div>`}).join("")||'<div class="card sub">No devices yet. They appear after the first heartbeat.</div>';
@@ -99,6 +99,7 @@ $("out").onclick=()=>{localStorage.removeItem("horus_tok");showLogin()};
 $("sel").onchange=()=>{sel=$("sel").value;localStorage.setItem("horus_sel",sel);lastView="";mapRender();render()};
 $("sx").onclick=()=>$("sheet").classList.add("hide");
 $("list").onclick=async e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const id=b.dataset.id,a=b.dataset.a,d=devs.find(x=>x.id===id);
+ if(a==="MAP"){sel=id;localStorage.setItem("horus_sel",sel);lastView="";pickRender();mapRender();render();scrollTo({top:0,behavior:"smooth"});return}
  if(a==="OPEN"){const ls=[d.publicUrl,d.localUrl].filter(Boolean);if(ls.length===1){window.open(ls[0],"_blank","noopener");return}$("sname").textContent=d.name;$("slinks").innerHTML=(d.localUrl?`<a target="_blank" rel="noopener" href="${esc(d.localUrl)}">Local network link</a>`:"")+(d.publicUrl?`<a target="_blank" rel="noopener" href="${esc(d.publicUrl)}">Any-network link</a>`:"");$("sheet").classList.remove("hide");return}
  if(a==="STOP"&&!confirm("Stop the engine on "+d.name+"? Its console will close."))return;
  b.disabled=true;await api("/api/devices/"+encodeURIComponent(id)+"/command",{method:"POST",body:JSON.stringify({type:a})});load()};
