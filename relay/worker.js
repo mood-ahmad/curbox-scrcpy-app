@@ -81,6 +81,19 @@ export default {
 const FAIL_LIMIT = 3; // failed START acks before a device is rested
 const REST_MS = 10 * 60_000;
 
+// Location sent by the phone: { lat, lon, acc (m, -1 unknown), at (ms) }. Anything malformed is dropped.
+function cleanLoc(l, now) {
+  if (!l || typeof l !== "object") return null;
+  const lat = Number(l.lat), lon = Number(l.lon), acc = Number(l.acc), at = Number(l.at);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+  return {
+    lat: Math.round(lat * 1e6) / 1e6,
+    lon: Math.round(lon * 1e6) / 1e6,
+    acc: Number.isFinite(acc) ? Math.round(acc) : -1,
+    at: Number.isFinite(at) && at > 0 && at <= now + 60000 ? at : now,
+  };
+}
+
 export class Hub {
   constructor(state, env) {
     this.s = state.storage;
@@ -159,6 +172,7 @@ export class Hub {
       publicUrl: d.publicUrl,
       pending: d.cmd && now - d.cmd.at < CMD_TTL_MS ? d.cmd.type : null,
       lastResult: d.lastResult,
+      loc: d.loc || null,
     };
   }
 
@@ -188,6 +202,7 @@ export class Hub {
         paused: !!prev.paused && this.isOn(prev, now) && !(engine === "running" && !(prev.cmd && prev.cmd.type === "STOP")),
         fails: engine === "running" ? 0 : prev.fails || 0,
         restUntil: prev.restUntil || 0,
+        loc: cleanLoc(body.loc, now) || prev.loc || null,
       };
       this.devs.set(id, dev);
       this.dirty.add(id);
