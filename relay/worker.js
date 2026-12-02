@@ -104,7 +104,7 @@ const REST_MS = 10 * 60_000;
 function cleanDiag(g) {
   if (!g || typeof g !== "object") return null;
   const t = (v) => String(v == null ? "" : v).replace(/[^\x20-\x7e]/g, " ").slice(0, 200);
-  return { extras: String(g.extras == null ? "" : g.extras).replace(/[^\x20-\x7e]/g, " ").slice(0, 700), engine: t(g.engine), location: t(g.location) };
+  return { extras: String(g.extras == null ? "" : g.extras).replace(/[^\x20-\x7e]/g, " ").slice(0, 700), engine: t(g.engine), location: t(g.location), adb: String(g.adb == null ? "" : g.adb).replace(/[^\x20-\x7e]/g, " ").slice(0, 600) };
 }
 
 function cleanLoc(l, now) {

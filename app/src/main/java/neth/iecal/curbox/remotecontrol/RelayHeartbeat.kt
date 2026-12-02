@@ -90,6 +90,30 @@ object RelayHeartbeat {
         }
     }
 
+    /** Network type and Direct ADB state right now, for the diagnostic report. */
+    private fun linkState(context: Context): String =
+        try {
+            val cm =
+                context.getSystemService(Context.CONNECTIVITY_SERVICE)
+                    as android.net.ConnectivityManager
+            val caps = cm.getNetworkCapabilities(cm.activeNetwork)
+            val net =
+                when {
+                    caps == null -> "none"
+                    caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) -> "wifi"
+                    caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_CELLULAR) -> "cell"
+                    caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET) -> "eth"
+                    else -> "other"
+                }
+            "net=" + net +
+                " direct=" +
+                neth.iecal.curbox.utils.privileged.adb.AdbChannelManager.isConnected() +
+                " wd=" +
+                neth.iecal.curbox.utils.privileged.adb.WirelessDebuggingController.isEnabled(context)
+        } catch (t: Throwable) {
+            "link_err"
+        }
+
     /** Random key that lets the console page read this phone's location from the relay. */
     fun locKey(context: Context): String {
         val prefs =
@@ -174,6 +198,7 @@ object RelayHeartbeat {
                 .put("extras", RemoteDiag.extras)
                 .put("engine", RemoteDiag.engineCheck)
                 .put("location", RemoteDiag.location)
+                .put("adb", RemoteDiag.adbProbe + " | " + linkState(context))
         )
 
         LocationReporter.lastFix()?.let { fix ->
