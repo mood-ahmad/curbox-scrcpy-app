@@ -1,0 +1,21 @@
+name = "horus-relay"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[durable_objects.bindings]]
+name = "HUB"
+class_name = "Hub"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Hub"]
+
+# Secrets (set with: wrangler secret put NAME)
+#   PAGE_PASSWORD   password for the web page
+#   DEVICE_KEY      shared key the phones send as Bearer token
+#   SESSION_SECRET  random string used to sign page sessions

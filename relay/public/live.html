@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Horus Live</title>
+<style>body{margin:0;font:16px -apple-system,Roboto,sans-serif;background:#f2f2f7;color:#000;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:20px}@media(prefers-color-scheme:dark){body{background:#000;color:#fff}}.c{max-width:420px}a{color:#007aff}</style></head><body><div class="c"><h2 id="t">Connecting to Horus...</h2><p id="m"></p><p><a href="/">Devices</a></p></div>
+<script>
+const tok=localStorage.getItem("horus_tok");
+async function go(){
+ if(!tok){location.replace("/");return}
+ try{const r=await fetch("/api/live",{headers:{authorization:"Bearer "+tok}});
+  if(r.status===401){location.replace("/");return}
+  const j=await r.json();
+  if(j.ok){location.replace(j.url);return}
+  document.getElementById("t").textContent=j.reason==="offline"?"Offline":"Starting...";
+  document.getElementById("m").textContent=j.reason==="offline"?"No device is on right now. This page will open Horus automatically when one comes on.":"A phone is getting ready. This page retries by itself.";
+ }catch(e){document.getElementById("m").textContent="Network problem, retrying."}
+ setTimeout(go,5000)}
+go();
+</script></body></html>
