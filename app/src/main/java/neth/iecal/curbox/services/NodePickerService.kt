@@ -82,7 +82,7 @@ class NodePickerService : Service() {
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle(getString(R.string.node_picker_notif_title))
             .setContentText(getString(R.string.node_picker_notif_text))
-            .setSmallIcon(R.drawable.icon)
+            .setSmallIcon(R.drawable.ic_stat_horus)
             .setContentIntent(openIntent)
             .addAction(0, getString(R.string.node_picker_stop), stopIntent)
             .setPriority(NotificationCompat.PRIORITY_LOW)

@@ -22,9 +22,6 @@ class DirectAccessSetupFragment : Fragment() {
     companion object {
         private const val PAIRING_CODE_LENGTH =
             6
-
-        private const val SHIZUKU_PERMISSION_REQUEST_CODE =
-            1001
     }
 
     private var _binding:
@@ -40,8 +37,8 @@ class DirectAccessSetupFragment : Fragment() {
         false
 
     /**
-     * True after either Direct ADB or Shizuku has successfully applied the
-     * persistent privileges required by CurBox.
+     * True after Direct ADB has successfully applied the
+     * persistent privileges required by Horus.
      */
     private var privilegedAccessReady =
         false
@@ -50,7 +47,7 @@ class DirectAccessSetupFragment : Fragment() {
         false
 
     /**
-     * Android accepted CurBox's persistent ADB identity, but the normal
+     * Android accepted Horus's persistent ADB identity, but the normal
      * connection after pairing did not complete.
      */
     private var retryConnectionVisible =
@@ -67,7 +64,7 @@ class DirectAccessSetupFragment : Fragment() {
         false
 
     /**
-     * Set when CurBox sends the user to Accessibility Settings.
+     * Set when Horus sends the user to Accessibility Settings.
      *
      * When the user returns and AppBlockerService is enabled, automatic
      * pairing resumes without requiring another button press.
@@ -75,38 +72,7 @@ class DirectAccessSetupFragment : Fragment() {
     private var waitingForAccessibilityEnable =
         false
 
-    private val shizukuPermissionListener =
-        rikka.shizuku.Shizuku.OnRequestPermissionResultListener {
-                requestCode,
-                grantResult ->
 
-            if (
-                requestCode !=
-                SHIZUKU_PERMISSION_REQUEST_CODE
-            ) {
-                return@OnRequestPermissionResultListener
-            }
-
-            postToUi {
-                if (
-                    grantResult ==
-                    PackageManager.PERMISSION_GRANTED
-                ) {
-                    applyPersistentPrivilegesUsingShizuku()
-                } else {
-                    setOperationInProgress(
-                        false
-                    )
-
-                    updateShizukuState()
-
-                    binding
-                        .statusText
-                        .text =
-                        "Shizuku permission was not granted. You can retry Shizuku or use Direct ADB."
-                }
-            }
-        }
 
     override fun onCreate(
         savedInstanceState: Bundle?
@@ -114,14 +80,6 @@ class DirectAccessSetupFragment : Fragment() {
         super.onCreate(
             savedInstanceState
         )
-
-        try {
-            rikka.shizuku.Shizuku
-                .addRequestPermissionResultListener(
-                    shizukuPermissionListener
-                )
-        } catch (_: Throwable) {
-        }
     }
 
     override fun onCreateView(
@@ -194,15 +152,6 @@ class DirectAccessSetupFragment : Fragment() {
             }
 
         binding
-            .shizukuButton
-            .setOnClickListener {
-                waitingForAccessibilityEnable =
-                    false
-
-                startShizukuSetup()
-            }
-
-        binding
             .continueButton
             .setOnClickListener {
                 if (!privilegedAccessReady) {
@@ -217,7 +166,7 @@ class DirectAccessSetupFragment : Fragment() {
             }
 
         updateWirelessDebuggingStatus()
-        updateShizukuState()
+        refreshGuidance()
 
         when {
             orchestrator
@@ -246,7 +195,7 @@ class DirectAccessSetupFragment : Fragment() {
         }
 
         updateWirelessDebuggingStatus()
-        updateShizukuState()
+        refreshGuidance()
 
         resumeAfterAccessibilityEnable()
     }
@@ -273,13 +222,6 @@ class DirectAccessSetupFragment : Fragment() {
     }
 
     override fun onDestroy() {
-        try {
-            rikka.shizuku.Shizuku
-                .removeRequestPermissionResultListener(
-                    shizukuPermissionListener
-                )
-        } catch (_: Throwable) {
-        }
 
         super.onDestroy()
     }
@@ -312,7 +254,7 @@ class DirectAccessSetupFragment : Fragment() {
             binding
                 .statusText
                 .text =
-                "Enable CurBox in Accessibility settings, then return here."
+                getString(neth.iecal.curbox.R.string.dax_038)
 
             return
         }
@@ -373,7 +315,7 @@ class DirectAccessSetupFragment : Fragment() {
         binding
             .statusText
             .text =
-            "Restoring Direct Access…"
+            getString(neth.iecal.curbox.R.string.dax_027)
 
         currentOrchestrator.ensureConnected(
             createListener(
@@ -386,7 +328,7 @@ class DirectAccessSetupFragment : Fragment() {
                     binding
                         .statusText
                         .text =
-                        "The stored Direct ADB identity could not be restored. Start automatic pairing to repair it."
+                        getString(neth.iecal.curbox.R.string.dax_025)
                 }
             )
         )
@@ -424,12 +366,12 @@ class DirectAccessSetupFragment : Fragment() {
         binding
             .pairButton
             .text =
-            "Automatic pairing"
+            getString(neth.iecal.curbox.R.string.dax_018)
 
         binding
             .statusText
             .text =
-            "Preparing automatic pairing…"
+            getString(neth.iecal.curbox.R.string.dax_019)
 
         currentOrchestrator.startAutoPairing(
             createListener(
@@ -461,7 +403,7 @@ class DirectAccessSetupFragment : Fragment() {
                     binding
                         .statusText
                         .text =
-                        "Enable Wireless Debugging, then return to CurBox and start automatic pairing again."
+                        getString(neth.iecal.curbox.R.string.dax_022)
 
                     updateWirelessDebuggingStatus()
 
@@ -516,12 +458,12 @@ class DirectAccessSetupFragment : Fragment() {
         binding
             .pairButton
             .text =
-            "Retry connection"
+            getString(neth.iecal.curbox.R.string.dax_017)
 
         binding
             .statusText
             .text =
-            "CurBox is already paired. Retrying the Direct ADB connection…"
+            getString(neth.iecal.curbox.R.string.dax_023)
 
         currentOrchestrator.ensureConnected(
             createListener(
@@ -534,7 +476,7 @@ class DirectAccessSetupFragment : Fragment() {
                     binding
                         .statusText
                         .text =
-                        "The saved Direct ADB pairing could not be restored. Start automatic pairing to repair it."
+                        getString(neth.iecal.curbox.R.string.dax_024)
                 }
             )
         )
@@ -579,7 +521,7 @@ class DirectAccessSetupFragment : Fragment() {
             binding
                 .pairingCodeLayout
                 .error =
-                "Enter the 6-digit pairing code."
+                getString(neth.iecal.curbox.R.string.dax_028)
 
             return
         }
@@ -596,7 +538,7 @@ class DirectAccessSetupFragment : Fragment() {
         binding
             .statusText
             .text =
-            "Pairing manually…"
+            getString(neth.iecal.curbox.R.string.dax_029)
 
         currentOrchestrator.pairAndConnect(
             pairingCode =
@@ -615,146 +557,9 @@ class DirectAccessSetupFragment : Fragment() {
         )
     }
 
-    private fun startShizukuSetup() {
-        if (operationInProgress) {
-            return
-        }
 
-        waitingForAccessibilityEnable =
-            false
 
-        if (
-            !PermissionUtils
-                .isShizukuAvailable()
-        ) {
-            updateShizukuState()
 
-            binding
-                .statusText
-                .text =
-                "Shizuku is not available. Start Shizuku first or use Direct ADB."
-
-            return
-        }
-
-        manualFallbackVisible =
-            false
-
-        retryConnectionVisible =
-            false
-
-        openSettingsWhenAccessibilityReady =
-            false
-
-        settingsOpenedForCurrentAttempt =
-            false
-
-        setOperationInProgress(
-            true
-        )
-
-        binding
-            .statusText
-            .text =
-            "Preparing Shizuku access…"
-
-        if (
-            PermissionUtils
-                .hasShizukuPermission()
-        ) {
-            applyPersistentPrivilegesUsingShizuku()
-            return
-        }
-
-        try {
-            rikka.shizuku.Shizuku
-                .requestPermission(
-                    SHIZUKU_PERMISSION_REQUEST_CODE
-                )
-        } catch (error: Throwable) {
-            setOperationInProgress(
-                false
-            )
-
-            updateShizukuState()
-
-            binding
-                .statusText
-                .text =
-                buildErrorMessage(
-                    prefix =
-                        "CurBox could not request Shizuku permission.",
-                    cause =
-                        error.message
-                )
-        }
-    }
-
-    private fun applyPersistentPrivilegesUsingShizuku() {
-        val appContext =
-            context
-                ?.applicationContext
-
-        if (appContext == null) {
-            setOperationInProgress(
-                false
-            )
-
-            return
-        }
-
-        binding
-            .statusText
-            .text =
-            "Shizuku connected. Applying CurBox privileges…"
-
-        PersistentPrivilegesManager.apply(
-            context =
-                appContext,
-            listener =
-                object :
-                    PersistentPrivilegesManager.Listener {
-
-                    override fun onComplete(
-                        result:
-                            PersistentPrivilegesManager.Result
-                    ) {
-                        postToUi {
-                            setOperationInProgress(
-                                false
-                            )
-
-                            updateShizukuState()
-
-                            if (result.success) {
-                                showPrivilegedAccessReady(
-                                    message =
-                                        "Shizuku access is ready."
-                                )
-                            } else {
-                                privilegedAccessReady =
-                                    false
-
-                                binding
-                                    .continueButton
-                                    .isEnabled =
-                                    false
-
-                                binding
-                                    .statusText
-                                    .text =
-                                    buildErrorMessage(
-                                        prefix =
-                                            "Shizuku is available, but CurBox could not apply persistent privileges.",
-                                        cause =
-                                            result.error
-                                    )
-                            }
-                        }
-                    }
-                }
-        )
-    }
 
     private fun applyPersistentPrivilegesAfterDirectAdb() {
         val appContext =
@@ -774,7 +579,7 @@ class DirectAccessSetupFragment : Fragment() {
         binding
             .statusText
             .text =
-            "Direct ADB connected. Applying CurBox privileges…"
+            getString(neth.iecal.curbox.R.string.dax_031)
 
         PersistentPrivilegesManager.apply(
             context =
@@ -808,7 +613,7 @@ class DirectAccessSetupFragment : Fragment() {
                                     .text =
                                     buildErrorMessage(
                                         prefix =
-                                            "Direct ADB connected, but CurBox could not apply persistent privileges.",
+                                            getString(neth.iecal.curbox.R.string.dax_033),
                                         cause =
                                             result.error
                                     )
@@ -1005,7 +810,7 @@ class DirectAccessSetupFragment : Fragment() {
         binding
             .pairButton
             .text =
-            "Retry connection"
+            getString(neth.iecal.curbox.R.string.dax_017)
 
         binding
             .openWirelessDebuggingButton
@@ -1022,10 +827,12 @@ class DirectAccessSetupFragment : Fragment() {
             .text =
             buildErrorMessage(
                 prefix =
-                    "CurBox paired successfully, but the Direct ADB connection is not ready yet. Retry the connection without pairing again.",
+                    getString(neth.iecal.curbox.R.string.dax_035),
                 cause =
                     cause?.message
             )
+
+        refreshGuidance()
     }
 
     private fun handleAutomaticPairingFailure(
@@ -1071,7 +878,7 @@ class DirectAccessSetupFragment : Fragment() {
             binding
                 .pairButton
                 .text =
-                "Start automatic pairing"
+                getString(neth.iecal.curbox.R.string.dax_008)
 
             binding
                 .openWirelessDebuggingButton
@@ -1086,7 +893,7 @@ class DirectAccessSetupFragment : Fragment() {
             binding
                 .statusText
                 .text =
-                "Enable CurBox in Accessibility settings. Automatic pairing will continue when you return."
+                getString(neth.iecal.curbox.R.string.dax_037)
 
             openAccessibilitySettings()
 
@@ -1109,7 +916,7 @@ class DirectAccessSetupFragment : Fragment() {
             binding
                 .statusText
                 .text =
-                "CurBox Accessibility is enabled, but the service did not become ready. Tap Start automatic pairing to retry."
+                getString(neth.iecal.curbox.R.string.dax_073)
 
             return
         }
@@ -1153,56 +960,56 @@ class DirectAccessSetupFragment : Fragment() {
             .text =
             when (state) {
                 DirectAccessOrchestrator.State.IDLE ->
-                    "Direct Access is not connected yet."
+                    getString(neth.iecal.curbox.R.string.dax_074)
 
                 DirectAccessOrchestrator.State.INITIALIZING ->
-                    "Preparing Direct Access…"
+                    getString(neth.iecal.curbox.R.string.dax_039)
 
                 DirectAccessOrchestrator.State.ENABLING_WIRELESS_DEBUGGING ->
-                    "Enabling Wireless Debugging…"
+                    getString(neth.iecal.curbox.R.string.dax_040)
 
                 DirectAccessOrchestrator.State.WIRELESS_DEBUGGING_REQUIRED ->
-                    "Wireless Debugging requires your attention."
+                    getString(neth.iecal.curbox.R.string.dax_041)
 
                 DirectAccessOrchestrator.State.DISCOVERING ->
-                    "Looking for the Wireless ADB connection…"
+                    getString(neth.iecal.curbox.R.string.dax_042)
 
                 DirectAccessOrchestrator.State.PAIRING_REQUIRED ->
-                    "Pairing is required."
+                    getString(neth.iecal.curbox.R.string.dax_075)
 
                 DirectAccessOrchestrator.State.WAITING_FOR_ACCESSIBILITY ->
-                    "Preparing automatic pairing. Waiting for Accessibility to become ready."
+                    getString(neth.iecal.curbox.R.string.dax_044)
 
                 DirectAccessOrchestrator.State.WAITING_FOR_PAIRING_DIALOG ->
-                    "Accessibility is ready. Opening Android's Wireless Debugging setup…"
+                    getString(neth.iecal.curbox.R.string.dax_045)
 
                 DirectAccessOrchestrator.State.DISCOVERING_PAIRING ->
-                    "Pairing code captured. Waiting for the pairing service…"
+                    getString(neth.iecal.curbox.R.string.dax_047)
 
                 DirectAccessOrchestrator.State.PAIRING ->
-                    "Pairing CurBox automatically…"
+                    getString(neth.iecal.curbox.R.string.dax_048)
 
                 DirectAccessOrchestrator.State.PAIRED ->
-                    "CurBox is paired. Preparing the Direct ADB connection…"
+                    getString(neth.iecal.curbox.R.string.dax_049)
 
                 DirectAccessOrchestrator.State.DISCOVERING_CONNECTION ->
-                    "CurBox is paired. Looking for the Direct ADB connection…"
+                    getString(neth.iecal.curbox.R.string.dax_050)
 
                 DirectAccessOrchestrator.State.CONNECTING ->
-                    "CurBox is paired. Connecting to Direct ADB…"
+                    getString(neth.iecal.curbox.R.string.dax_051)
 
                 DirectAccessOrchestrator.State.CONNECTED ->
-                    "Direct ADB connected."
+                    getString(neth.iecal.curbox.R.string.dax_052)
 
                 DirectAccessOrchestrator.State.ERROR ->
-                    "Direct Access operation failed."
+                    getString(neth.iecal.curbox.R.string.dax_053)
             }
     }
 
     private fun showConnectedState() {
         showPrivilegedAccessReady(
             message =
-                "Direct Access is ready."
+                getString(neth.iecal.curbox.R.string.dax_032)
         )
 
         binding
@@ -1255,7 +1062,6 @@ class DirectAccessSetupFragment : Fragment() {
             .isEnabled =
             true
 
-        updateShizukuState()
     }
 
     private fun showAutomaticPairingState() {
@@ -1293,7 +1099,7 @@ class DirectAccessSetupFragment : Fragment() {
         binding
             .pairButton
             .text =
-            "Start automatic pairing"
+            getString(neth.iecal.curbox.R.string.dax_008)
 
         binding
             .continueButton
@@ -1303,10 +1109,9 @@ class DirectAccessSetupFragment : Fragment() {
         binding
             .statusText
             .text =
-            "Choose Direct ADB or Shizuku to prepare privileged access."
+            getString(neth.iecal.curbox.R.string.dax_076)
 
         updateWirelessDebuggingStatus()
-        updateShizukuState()
     }
 
     private fun showManualFallback(
@@ -1341,7 +1146,7 @@ class DirectAccessSetupFragment : Fragment() {
         binding
             .pairButton
             .text =
-            "Pair manually"
+            getString(neth.iecal.curbox.R.string.dax_012)
 
         binding
             .openWirelessDebuggingButton
@@ -1358,10 +1163,31 @@ class DirectAccessSetupFragment : Fragment() {
             .text =
             buildErrorMessage(
                 prefix =
-                    "Automatic pairing could not complete. Manual pairing is available as a fallback.",
+                    getString(neth.iecal.curbox.R.string.dax_055),
                 cause =
                     cause?.message
             )
+
+        refreshGuidance()
+    }
+
+    /**
+     * Shows the guidance cards that match what the device needs right now.
+     * Conditions are probed from system state, never from Settings text.
+     */
+    private fun refreshGuidance() {
+        val currentBinding = _binding ?: return
+        val extra = mutableSetOf<neth.iecal.curbox.utils.privileged.adb.DirectAccessGuidance.Card>()
+        if (retryConnectionVisible) {
+            extra.add(neth.iecal.curbox.utils.privileged.adb.DirectAccessGuidance.Card.PAIRED_NOT_CONNECTED)
+        }
+        if (manualFallbackVisible) {
+            extra.add(neth.iecal.curbox.utils.privileged.adb.DirectAccessGuidance.Card.MANUAL_PAIRING)
+        }
+        neth.iecal.curbox.ui.views.GuidanceCards.render(
+            currentBinding.guidanceContainer,
+            extra
+        ) { refreshGuidance() }
     }
 
     private fun buildErrorMessage(
@@ -1430,13 +1256,6 @@ class DirectAccessSetupFragment : Fragment() {
             .openWirelessDebuggingButton
             .isEnabled =
             !inProgress
-
-        binding
-            .shizukuButton
-            .isEnabled =
-            !inProgress &&
-                PermissionUtils
-                    .isShizukuAvailable()
     }
 
     private fun updateWirelessDebuggingStatus() {
@@ -1449,63 +1268,16 @@ class DirectAccessSetupFragment : Fragment() {
             .wirelessDebuggingStatus
             .text =
             if (enabled) {
-                "Wireless Debugging is enabled."
+                getString(neth.iecal.curbox.R.string.dax_078)
             } else {
-                "Wireless Debugging is disabled."
+                getString(neth.iecal.curbox.R.string.dax_079)
             }
     }
 
-    private fun updateShizukuState() {
-        val currentBinding =
-            _binding
-                ?: return
 
-        val available =
-            PermissionUtils
-                .isShizukuAvailable()
-
-        currentBinding
-            .shizukuCard
-            .visibility =
-            if (available) {
-                View.VISIBLE
-            } else {
-                View.GONE
-            }
-
-        if (!available) {
-            return
-        }
-
-        val permissionGranted =
-            PermissionUtils
-                .hasShizukuPermission()
-
-        currentBinding
-            .shizukuStatus
-            .text =
-            if (permissionGranted) {
-                "Shizuku is available and CurBox has permission."
-            } else {
-                "Shizuku is available. CurBox permission is required."
-            }
-
-        currentBinding
-            .shizukuButton
-            .text =
-            if (permissionGranted) {
-                "Use Shizuku"
-            } else {
-                "Allow Shizuku access"
-            }
-
-        currentBinding
-            .shizukuButton
-            .isEnabled =
-            !operationInProgress
-    }
 
     private fun openAccessibilitySettings() {
+        neth.iecal.curbox.utils.privileged.adb.AccessibilityReturnRequest.request(requireContext())
         try {
             PermissionUtils
                 .openAccessibilityServiceScreen(
@@ -1532,21 +1304,7 @@ class DirectAccessSetupFragment : Fragment() {
     }
 
     private fun openDeveloperOptions() {
-        try {
-            startActivity(
-                Intent(
-                    Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS
-                )
-            )
-        } catch (
-            _: ActivityNotFoundException
-        ) {
-            startActivity(
-                Intent(
-                    Settings.ACTION_SETTINGS
-                )
-            )
-        }
+        neth.iecal.curbox.utils.privileged.adb.SettingsLauncher.openBest(requireContext())
     }
 
     private fun postToUi(

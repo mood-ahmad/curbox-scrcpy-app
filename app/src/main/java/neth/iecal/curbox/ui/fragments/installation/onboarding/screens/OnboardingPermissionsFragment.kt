@@ -43,7 +43,7 @@ import java.util.UUID
  *
  * DirectAccessSetupFragment has already prepared either Direct ADB or Shizuku
  * and PersistentPrivilegesManager has already attempted to configure the
- * persistent privileges CurBox can grant through that backend.
+ * persistent privileges Horus can grant through that backend.
  *
  * This screen:
  *
@@ -374,7 +374,7 @@ class OnboardingPermissionsFragment : Fragment() {
                         Intent(
                             Intent.ACTION_VIEW,
                             android.net.Uri.parse(
-                                "https://curbox.app/docs"
+                                "https://github.com/mood-ahmad/horus-app#readme"
                             )
                         )
 

@@ -5,6 +5,7 @@
     android:layout_height="match_parent">
 
     <HorizontalScrollView
+                android:layoutDirection="ltr"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:overScrollMode="never"
@@ -13,7 +14,13 @@
         app:layout_constraintTop_toTopOf="parent">
 
         <TextView
+        android:layoutDirection="ltr"
+        android:textDirection="ltr"
             android:id="@+id/ascii_art"
+                    android:shadowColor="@color/ascii_glow"
+                    android:shadowDx="0"
+                    android:shadowDy="0"
+                    android:shadowRadius="8"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:alpha="0.5"
@@ -48,7 +55,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="40dp"
-                app:cardCornerRadius="32dp"
+                app:cardCornerRadius="28dp"
                 app:cardElevation="8dp" />
 
             <TextView

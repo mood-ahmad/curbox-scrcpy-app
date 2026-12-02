@@ -29,14 +29,14 @@ import java.util.concurrent.TimeUnit
 import kotlin.random.Random
 
 /**
- * Owns CurBox's persistent ADB client identity.
+ * Owns Horus's persistent ADB client identity.
  *
  * libadb-android's pairing path requires an RSA private key that its crypto
- * provider can use directly. Therefore CurBox uses a normal software RSA key
+ * provider can use directly. Therefore Horus uses a normal software RSA key
  * pair here instead of passing an AndroidKeyStore-backed PrivateKey object to
  * Conscrypt.
  *
- * The identity is generated once, stored in CurBox's private app storage, and
+ * The identity is generated once, stored in Horus's private app storage, and
  * reused across process restarts. Replacing the identity requires pairing
  * again, so normal recovery must never regenerate it.
  */
@@ -61,7 +61,7 @@ object AdbIdentityManager {
      * Keep the certificate well beyond normal app-update/restart cycles.
      *
      * This does not control Android's pairing trust lifetime. It only avoids
-     * replacing CurBox's own identity because its local certificate expired.
+     * replacing Horus's own identity because its local certificate expired.
      */
     private val CERTIFICATE_VALIDITY_MS =
         TimeUnit.DAYS.toMillis(
@@ -142,7 +142,7 @@ object AdbIdentityManager {
     }
 
     /**
-     * Explicitly deletes CurBox's Direct ADB identity.
+     * Explicitly deletes Horus's Direct ADB identity.
      *
      * Existing Android Wireless Debugging trust refers to the old public key,
      * so the next Direct Access setup will require pairing again.
@@ -478,7 +478,7 @@ object AdbIdentityManager {
         ).delete()
 
         /*
-         * Remove the incompatible identity used by CurBox's earlier
+         * Remove the incompatible identity used by Horus's earlier
          * AndroidKeyStore-based implementation.
          *
          * Failure to remove it is harmless because the new implementation no

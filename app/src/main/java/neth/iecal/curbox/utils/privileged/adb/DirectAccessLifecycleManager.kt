@@ -38,8 +38,126 @@ object DirectAccessLifecycleManager {
     private var recoveryInProgress =
         false
 
+    private val tickHandler =
+        android.os.Handler(
+            android.os.Looper.getMainLooper()
+        )
+
+    private var failedTicks =
+        0
+
+    private var tickScheduled =
+        false
+
+    private val RETRY_DELAYS_MS =
+        longArrayOf(
+            10_000L,
+            20_000L,
+            40_000L,
+            80_000L,
+            160_000L,
+            300_000L
+        )
+
+    private const val CONNECTED_CHECK_MS =
+        60_000L
+
+    private val tickRunnable =
+        Runnable {
+            tick()
+        }
+
     /**
-     * Initialises lifecycle recovery for the main CurBox process.
+     * Keeps Direct Access alive without the Direct Access screen.
+     *
+     * While recovery is enabled and the connection is down, a reconnect is
+     * requested again and again with a growing delay (10 s up to 5 min).
+     * While connected, the link is checked once a minute so a silent drop is
+     * noticed. Network changes, boot, app start and Wireless Debugging
+     * setting changes still trigger an immediate attempt on top of this.
+     */
+    private fun tick() {
+        val context =
+            synchronized(lock) {
+                tickScheduled =
+                    false
+
+                if (!started) {
+                    return
+                }
+
+                appContext
+            } ?: return
+
+        var delay =
+            CONNECTED_CHECK_MS
+
+        if (isRecoveryEnabled(context)) {
+            if (AdbChannelManager.isConnected()) {
+                failedTicks =
+                    0
+            } else {
+                if (!UserPairingGate.isActive()) {
+                    requestRecovery()
+                }
+
+                delay =
+                    RETRY_DELAYS_MS[
+                        minOf(
+                            failedTicks,
+                            RETRY_DELAYS_MS.size - 1
+                        )
+                    ]
+
+                failedTicks++
+            }
+        }
+
+        scheduleTick(
+            delay
+        )
+    }
+
+    private fun scheduleTick(
+        delayMs: Long
+    ) {
+        synchronized(lock) {
+            if (
+                !started ||
+                tickScheduled
+            ) {
+                return
+            }
+
+            tickScheduled =
+                true
+        }
+
+        tickHandler.postDelayed(
+            tickRunnable,
+            delayMs
+        )
+    }
+
+    private fun restartTick(
+        delayMs: Long
+    ) {
+        tickHandler.removeCallbacks(
+            tickRunnable
+        )
+
+        synchronized(lock) {
+            tickScheduled =
+                false
+        }
+
+        scheduleTick(
+            delayMs
+        )
+    }
+
+    /**
+     * Initialises lifecycle recovery for the main Horus process.
      *
      * Calling this repeatedly is safe.
      *
@@ -73,6 +191,10 @@ object DirectAccessLifecycleManager {
         if (isRecoveryEnabled(contextToUse)) {
             requestRecovery()
         }
+
+        restartTick(
+            RETRY_DELAYS_MS[0]
+        )
     }
 
     /**
@@ -98,6 +220,15 @@ object DirectAccessLifecycleManager {
             )
             .apply()
 
+        if (enabled) {
+            failedTicks =
+                0
+
+            restartTick(
+                RETRY_DELAYS_MS[0]
+            )
+        }
+
         if (!enabled) {
             synchronized(lock) {
                 recoveryInProgress =
@@ -109,7 +240,7 @@ object DirectAccessLifecycleManager {
     }
 
     /**
-     * Returns whether CurBox should automatically restore Direct Access.
+     * Returns whether Horus should automatically restore Direct Access.
      */
     fun isRecoveryEnabled(
         context: Context
@@ -173,6 +304,14 @@ object DirectAccessLifecycleManager {
      * Only one lifecycle-owned reconnect attempt is allowed at a time.
      */
     fun requestRecovery() {
+        if (UserPairingGate.isActive()) {
+            NavLog.log(
+                appContext,
+                "recovery: skipped, a user pairing is in progress"
+            )
+            return
+        }
+
         val context =
             synchronized(lock) {
                 appContext
@@ -218,7 +357,7 @@ object DirectAccessLifecycleManager {
                 DirectAccessOrchestrator.Listener {
 
                 override fun onConnected() {
-                    finishRecovery()
+                    finishRecoveryConnected()
                 }
 
                 override fun onWirelessDebuggingRequired(
@@ -283,6 +422,26 @@ object DirectAccessLifecycleManager {
                 value
             }
 
+        tickHandler.removeCallbacks(
+            tickRunnable
+        )
+
+        current?.cancel()
+    }
+
+    /**
+     * Stops any lifecycle-owned reconnect so it cannot compete with a pairing
+     * the user just started.
+     */
+    fun pauseForUserPairing() {
+        val current =
+            synchronized(lock) {
+                recoveryInProgress =
+                    false
+
+                orchestrator
+            }
+
         current?.cancel()
     }
 
@@ -291,5 +450,12 @@ object DirectAccessLifecycleManager {
             recoveryInProgress =
                 false
         }
+    }
+
+    private fun finishRecoveryConnected() {
+        finishRecovery()
+
+        failedTicks =
+            0
     }
 }

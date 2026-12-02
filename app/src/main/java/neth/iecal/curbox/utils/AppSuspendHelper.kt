@@ -139,8 +139,7 @@ object AppSuspendHelper {
     /**
      * Returns true when any privileged command backend is ready.
      *
-     * During the foundation phase this still means Shizuku. Later,
-     * Direct ADB can satisfy the same check without changing callers.
+     * This means Direct ADB is paired, connected and verified.
      */
     fun isPrivilegedAccessAvailable(): Boolean {
         return PrivilegedRunner.isAvailable()
@@ -151,7 +150,5 @@ object AppSuspendHelper {
      * the project migrates from Shizuku-specific checks to the unified
      * privileged-access layer.
      */
-    fun isShizukuAvailable(): Boolean {
-        return isPrivilegedAccessAvailable()
-    }
+
 }

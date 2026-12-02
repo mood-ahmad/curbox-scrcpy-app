@@ -58,7 +58,7 @@ object NfcFocusHandler {
 
     /**
      * Parses a `curbox://focus/<action>[?group=&mins=]` URI into a [Request], or null if it isn't a
-     * Curbox focus URI.
+     * Horus focus URI.
      */
     fun parse(raw: String?): Request? {
         if (raw == null) return null

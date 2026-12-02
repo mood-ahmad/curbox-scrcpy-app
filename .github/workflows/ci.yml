@@ -99,7 +99,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [29, 34]
+        # Android 10 (29) through Android 16 (36): the supported floor-to-current
+        # install/launch/screens gate for the new app identity.
+        api: [29, 30, 31, 33, 34, 35, 36]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4.2.1

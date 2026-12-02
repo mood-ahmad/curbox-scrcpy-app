@@ -4,14 +4,14 @@ import android.content.Context
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Coordinates normal Direct ADB connection and reconnection after CurBox has
+ * Coordinates normal Direct ADB connection and reconnection after Horus has
  * already been paired.
  *
  * This class never performs pairing and never asks for a pairing code.
  *
  * Its job is:
  * 1. Ensure the Direct ADB transport is initialized.
- * 2. Reuse CurBox's persistent ADB identity.
+ * 2. Reuse Horus's persistent ADB identity.
  * 3. Discover the current TLS connection endpoint through mDNS.
  * 4. Connect and let the transport perform its health verification.
  *
@@ -168,7 +168,25 @@ class AdbConnectionManager(
             discoveryManager.stop()
         }
 
+        private val endpointSeen =
+            java.util.concurrent.atomic.AtomicBoolean(false)
+        private val failedEndpoints = mutableSetOf<String>()
+        private var connectFailures = 0
+        private val discoveryGeneration =
+            java.util.concurrent.atomic.AtomicInteger(0)
+
         private fun discoverConnectionEndpoint() {
+            discoverAttempt(0)
+        }
+
+        /*
+         * The first discovery can miss the connect announcement or the TLS
+         * port that opens a moment later, and then only the long timeout
+         * ends it. A fresh discovery (what the Retry button does) finds it
+         * at once, so restart discovery automatically every few seconds
+         * until an endpoint is seen.
+         */
+        private fun discoverAttempt(attempt: Int) {
             if (!isCurrent()) {
                 return
             }
@@ -177,8 +195,33 @@ class AdbConnectionManager(
                 Stage.DISCOVERING
             )
 
+            // Only the newest discovery may schedule restarts. Older timers
+            // used to pile up, restart discovery over and over and keep
+            // pushing the overall timeout back.
+            val generation =
+                discoveryGeneration.incrementAndGet()
+
+            if (attempt < 3) {
+                Thread {
+                    try {
+                        Thread.sleep(4_000L)
+                    } catch (_: InterruptedException) {
+                        return@Thread
+                    }
+                    if (isCurrent() && !endpointSeen.get() && discoveryGeneration.get() == generation) {
+                        NavLog.log(
+                            appContext,
+                            "connect: no endpoint after 6 s, restarting discovery (" + (attempt + 1) + ")"
+                        )
+                        discoveryManager.stop()
+                        discoverAttempt(attempt + 1)
+                    }
+                }.start()
+            }
+
             discoveryManager.discoverConnection(
-                object :
+                exclude = failedEndpoints.toSet(),
+                listener = object :
                     AdbDiscoveryManager.Listener {
 
                     override fun onEndpointFound(
@@ -186,6 +229,10 @@ class AdbConnectionManager(
                             AdbDiscoveryManager.Endpoint
                     ) {
                         if (!isCurrent()) {
+                            return
+                        }
+
+                        if (!endpointSeen.compareAndSet(false, true)) {
                             return
                         }
 
@@ -235,13 +282,51 @@ class AdbConnectionManager(
                 }
 
                 if (result.isFailure) {
+                    NavLog.log(
+                        appContext,
+                        "reconnect: " + endpoint.host + ":" + endpoint.port + " failed: " +
+                            (result.exceptionOrNull()?.javaClass?.simpleName ?: "?") + " " +
+                            (result.exceptionOrNull()?.message ?: "")
+                    )
+                    failedEndpoints.add(endpoint.host + ":" + endpoint.port)
+                    var cause: Throwable? = result.exceptionOrNull()
+                    var refused = false
+                    while (cause != null) {
+                        if (
+                            cause is java.net.ConnectException ||
+                            (cause.message ?: "").contains("ECONNREFUSED")
+                        ) {
+                            refused = true
+                        }
+                        cause = cause.cause
+                    }
+                    // A refused port is only a stale advertisement, not a
+                    // real failure of the live endpoint.
+                    if (!refused) {
+                        connectFailures++
+
+                        // Give a live endpoint one more try before giving up.
+                        if (connectFailures < 2) {
+                            failedEndpoints.remove(
+                                endpoint.host + ":" + endpoint.port
+                            )
+                        }
+                    }
+                    // After a second real failure, report it so the screen
+                    // can offer pairing again instead of searching until a
+                    // timeout.
+                    if (connectFailures < 2 && failedEndpoints.size < 4) {
+                        Thread.sleep(400L)
+                        endpointSeen.set(false)
+                        discoverAttempt(0)
+                        return@Thread
+                    }
                     finishWithError(
                         result.exceptionOrNull()
                             ?: IllegalStateException(
                                 "Direct ADB connection failed."
                             )
                     )
-
                     return@Thread
                 }
 

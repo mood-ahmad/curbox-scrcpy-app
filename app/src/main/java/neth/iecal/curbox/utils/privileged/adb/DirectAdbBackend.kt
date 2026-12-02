@@ -6,7 +6,7 @@ import java.nio.charset.StandardCharsets
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * PrivilegedBackend implementation powered by CurBox's verified Direct ADB
+ * PrivilegedBackend implementation powered by Horus's verified Direct ADB
  * connection.
  *
  * This backend does not perform pairing or reconnection itself. Those concerns
@@ -91,10 +91,10 @@ object DirectAdbBackend : PrivilegedBackend {
 
             /*
              * Use one interactive shell rather than embedding an arbitrary
-             * multi-line CurBox command directly inside the ADB service name.
+             * multi-line Horus command directly inside the ADB service name.
              *
              * This avoids the quoting restrictions of shell:<command> service
-             * arguments and lets CurBox send the command as raw shell input.
+             * arguments and lets Horus send the command as raw shell input.
              */
             val streamResult =
                 AdbChannelManager.openService(
@@ -114,7 +114,7 @@ object DirectAdbBackend : PrivilegedBackend {
             /*
              * Add an unambiguous sentinel after the original command.
              *
-             * The sentinel tells CurBox when this command has finished while
+             * The sentinel tells Horus when this command has finished while
              * keeping the interactive shell stream bounded by timeoutMs.
              */
             val token =
@@ -139,7 +139,7 @@ object DirectAdbBackend : PrivilegedBackend {
              */
             stream.write(
                 (
-                    "stty -echo -onlcr 2>/dev/null; " +
+                    "stty -echo -onlcr 2>/dev/null; set +m 2>/dev/null; " +
                         "printf '%s%s\\n' '" +
                         startMarker.substring(0, 12) +
                         "' '" +

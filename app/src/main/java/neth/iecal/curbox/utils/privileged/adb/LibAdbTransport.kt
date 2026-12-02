@@ -11,7 +11,7 @@ import java.security.cert.Certificate
  * Direct ADB transport backed by libadb-android 3.1.1.
  *
  * This is intentionally the only layer that exposes libadb-android types.
- * The rest of CurBox communicates through [AdbTransport] and
+ * The rest of Horus communicates through [AdbTransport] and
  * [AdbTransportStream].
  */
 class LibAdbTransport(
@@ -36,7 +36,7 @@ class LibAdbTransport(
         get() = currentState
 
     /**
-     * CurBox deliberately uses the persistent software RSA identity managed by
+     * Horus deliberately uses the persistent software RSA identity managed by
      * AdbIdentityManager instead of an AndroidKeyStore-backed RSA PrivateKey.
      *
      * AndroidKeyStore remains responsible only for protecting the encryption
@@ -48,7 +48,7 @@ class LibAdbTransport(
         )
 
     /**
-     * Concrete libadb connection manager using CurBox's persistent identity.
+     * Concrete libadb connection manager using Horus's persistent identity.
      */
     private val manager =
         object : AbsAdbConnectionManager() {
@@ -121,6 +121,7 @@ class LibAdbTransport(
                     )
                 }
             } catch (t: Throwable) {
+                NavLog.log(appContext, "transport: pair threw " + t.javaClass.name + " " + (t.message ?: ""))
                 currentState =
                     AdbTransport.State.DISCONNECTED
 
@@ -170,10 +171,11 @@ class LibAdbTransport(
                  * Do not trust connect() alone.
                  *
                  * Verify that the freshly connected channel can actually open
-                 * an ADB service. This protects CurBox from treating a stale or
+                 * an ADB service. This protects Horus from treating a stale or
                  * broken connection as ready.
                  */
-                verifyConnection()
+                NavLog.log(appContext, "transport: TLS connected to " + host + ":" + port + ", verifying shell")
+                verifyWithTimeout()
 
                 currentState =
                     AdbTransport.State.CONNECTED
@@ -182,6 +184,7 @@ class LibAdbTransport(
                     Unit
                 )
             } catch (t: Throwable) {
+                NavLog.log(appContext, "transport: connect " + host + ":" + port + " threw " + t.javaClass.name + " " + (t.message ?: "") + " @ " + (t.stackTrace.firstOrNull()?.toString() ?: ""))
                 try {
                     manager.disconnect()
                 } catch (_: Exception) {
@@ -203,7 +206,7 @@ class LibAdbTransport(
             try {
                 manager.disconnect()
             } catch (_: Exception) {
-                // Disconnect is idempotent from CurBox's point of view.
+                // Disconnect is idempotent from Horus's point of view.
             } finally {
                 currentState =
                     AdbTransport.State.DISCONNECTED
@@ -249,6 +252,26 @@ class LibAdbTransport(
      *
      * A successful manager.connect() is not considered sufficient on its own.
      */
+    private fun verifyWithTimeout() {
+        val failure = java.util.concurrent.atomic.AtomicReference<Throwable?>(null)
+        val done = java.util.concurrent.atomic.AtomicBoolean(false)
+        val t = Thread {
+            try {
+                verifyConnection()
+                done.set(true)
+            } catch (e: Throwable) {
+                failure.set(e)
+            }
+        }
+        t.start()
+        t.join(8_000L)
+        failure.get()?.let { throw it }
+        if (!done.get()) {
+            t.interrupt()
+            throw IllegalStateException("ADB shell health check did not answer within 8 s.")
+        }
+    }
+
     private fun verifyConnection() {
         val stream =
             manager.openStream(

@@ -3,14 +3,14 @@ package neth.iecal.curbox.utils.privileged.adb
 import android.content.Context
 
 /**
- * Central coordinator for CurBox's Direct ADB channel.
+ * Central coordinator for Horus's Direct ADB channel.
  *
  * The manager owns the currently active [AdbTransport] implementation and
  * provides a backend-independent entry point for pairing, connecting,
  * opening ADB services, and disconnecting.
  *
  * The transport is initialized explicitly instead of during object loading.
- * This avoids creating CurBox's persistent ADB identity until Direct Access
+ * This avoids creating Horus's persistent ADB identity until Direct Access
  * is actually being prepared for use.
  */
 object AdbChannelManager {
@@ -21,14 +21,14 @@ object AdbChannelManager {
     private var transport: AdbTransport? = null
 
     /**
-     * Ensures that CurBox's default Direct ADB transport is installed.
+     * Ensures that Horus's default Direct ADB transport is installed.
      *
      * Calling this method multiple times is safe. Once a transport is already
      * installed, the existing instance is preserved so its connection state
      * and persistent ADB identity are not disturbed.
      *
      * The application context is passed to the concrete transport because the
-     * persistent ADB identity is stored in CurBox's private application
+     * persistent ADB identity is stored in Horus's private application
      * storage.
      */
     fun initialize(
@@ -83,10 +83,10 @@ object AdbChannelManager {
      * Installs a transport implementation used by Direct ADB.
      *
      * This remains available so tests or future alternative transports can be
-     * installed without changing the rest of CurBox.
+     * installed without changing the rest of Horus.
      *
      * Replacing the transport first disconnects the previous transport so
-     * CurBox does not accidentally keep two ADB sessions alive.
+     * Horus does not accidentally keep two ADB sessions alive.
      */
     fun installTransport(
         newTransport: AdbTransport

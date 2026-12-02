@@ -25,7 +25,7 @@ class LayoutInflationTest {
     fun everyLayoutInflates() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val appContext: Context = instrumentation.targetContext
-        val themed = ContextThemeWrapper(appContext, R.style.Theme_Curbox)
+        val themed = ContextThemeWrapper(appContext, R.style.Theme_Horus)
 
         val failures = mutableListOf<String>()
         var count = 0

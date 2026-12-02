@@ -98,7 +98,7 @@ open class BaseBlockingService : AccessibilityService() {
         val notification = NotificationCompat.Builder(this, channelId)
             .setContentTitle(getString(R.string.blocking_service_notification_title, className))
             .setContentText(getString(R.string.blocking_service_notification_text))
-            .setSmallIcon(R.drawable.icon)
+            .setSmallIcon(R.drawable.ic_stat_horus)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setOngoing(true)
             .build()

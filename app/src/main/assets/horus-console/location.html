@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Horus · Live Location</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  html, body { height: 100%; margin: 0; background: #0b1220; color: #dbe4f3;
+    font-family: "Segoe UI", Roboto, system-ui, sans-serif; }
+  #bar { position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px; background: rgba(11, 18, 32, 0.92);
+    border-bottom: 1px solid #1e293b; }
+  #bar .title { font-size: 15px; font-weight: 600; letter-spacing: 0.3px; }
+  #status { font-size: 12px; color: #8fa3c2; flex: 1; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #64748b; flex: 0 0 auto; }
+  .dot.live { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
+  .dot.stale { background: #f59e0b; }
+  .dot.off { background: #ef4444; }
+  #map { position: absolute; top: 46px; bottom: 0; left: 0; right: 0; }
+  #fallback { position: absolute; top: 46px; bottom: 0; left: 0; right: 0;
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    gap: 8px; padding: 24px; text-align: center; }
+  #fallback .coords { font-size: 26px; font-weight: 600; color: #e2e8f0; }
+  #fallback .meta { font-size: 13px; color: #8fa3c2; }
+  #mock { display: none; font-size: 11px; font-weight: 600; color: #0b1220;
+    background: #f59e0b; border-radius: 999px; padding: 2px 8px; }
+  .leaflet-container { background: #0b1220; }
+</style>
+</head>
+<body>
+<div id="bar">
+  <span class="dot" id="dot"></span>
+  <span class="title">Live Location</span>
+  <span id="mock">SIMULATED</span>
+  <span id="status">waiting for first fix…</span>
+</div>
+<div id="map"></div>
+<div id="fallback">
+  <div class="coords" id="fbCoords">—</div>
+  <div class="meta" id="fbMeta">Map unavailable (CDN). Coordinates still update live.</div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function () {
+  var POLL_MS = 5000;
+  var STALE_MS = 120000;
+  var OFF_MS = 600000;
+  var dot = document.getElementById('dot');
+  var statusEl = document.getElementById('status');
+  var mockEl = document.getElementById('mock');
+  var mapEl = document.getElementById('map');
+  var fbEl = document.getElementById('fallback');
+  var fbCoords = document.getElementById('fbCoords');
+  var fbMeta = document.getElementById('fbMeta');
+
+  var map = null, marker = null, circle = null, trail = null, trailPts = [];
+  var mapReady = false, lastFix = null, failCount = 0;
+
+  function hasLeaflet() { return typeof L !== 'undefined'; }
+
+  function initMap(lat, lon) {
+    try {
+      map = L.map('map', { zoomControl: true, attributionControl: true });
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap'
+      }).addTo(map);
+      map.setView([lat, lon], 17);
+      marker = L.marker([lat, lon]).addTo(map);
+      circle = L.circle([lat, lon], { radius: 0, color: '#3b82f6', weight: 1, opacity: 0.6, fillOpacity: 0.12 }).addTo(map);
+      trail = L.polyline([], { color: '#3b82f6', weight: 2, opacity: 0.5 }).addTo(map);
+      mapReady = true;
+    } catch (e) { mapReady = false; }
+  }
+
+  function fmtAge(ms) {
+    var s = Math.max(0, Math.round(ms / 1000));
+    if (s < 60) return s + 's ago';
+    var m = Math.floor(s / 60);
+    if (m < 60) return m + 'm ago';
+    return Math.floor(m / 60) + 'h ' + (m % 60) + 'm ago';
+  }
+
+  function updateView(f) {
+    var age = Date.now() - f.ts;
+    var src = (f.src || '').toUpperCase();
+    var acc = (typeof f.acc === 'number') ? (' · ±' + Math.round(f.acc) + ' m') : '';
+    var spd = (typeof f.spd === 'number' && f.spd > 0.3) ? (' · ' + f.spd.toFixed(1) + ' m/s') : '';
+    statusEl.textContent = 'last fix ' + fmtAge(age) + ' · ' + src + acc + spd;
+
+    dot.className = 'dot ' + (age < STALE_MS ? 'live' : (age < OFF_MS ? 'stale' : 'off'));
+    mockEl.style.display = f.mock ? 'inline-block' : 'none';
+
+    if (!hasLeaflet()) {
+      fbEl.style.display = 'flex';
+      mapEl.style.display = 'none';
+      fbCoords.textContent = f.lat.toFixed(6) + ', ' + f.lon.toFixed(6);
+      fbMeta.textContent = statusEl.textContent;
+      return;
+    }
+    fbEl.style.display = 'none';
+    mapEl.style.display = 'block';
+
+    if (!mapReady) initMap(f.lat, f.lon);
+    if (!mapReady) return;
+
+    var ll = [f.lat, f.lon];
+    marker.setLatLng(ll);
+    if (typeof f.acc === 'number') circle.setLatLng(ll).setRadius(f.acc);
+    var prev = trailPts.length ? trailPts[trailPts.length - 1] : null;
+    if (!prev || prev[0] !== f.lat || prev[1] !== f.lon) {
+      trailPts.push(ll);
+      if (trailPts.length > 240) trailPts.shift();
+      trail.setLatLngs(trailPts);
+    }
+    if (age < STALE_MS) map.panTo(ll);
+  }
+
+  function poll() {
+    fetch('device-location.json', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (f) {
+        if (typeof f.lat !== 'number' || typeof f.lon !== 'number') throw new Error('bad payload');
+        failCount = 0;
+        lastFix = f;
+        updateView(f);
+      })
+      .catch(function () {
+        failCount++;
+        if (!lastFix) {
+          dot.className = 'dot off';
+          statusEl.textContent = (failCount >= 3)
+            ? 'no location data yet — remote control off, or first fix pending'
+            : 'waiting for first fix…';
+        }
+      })
+      .finally(function () { setTimeout(poll, POLL_MS); });
+  }
+
+  // refresh the "x s ago" label between polls
+  setInterval(function () { if (lastFix) updateView(lastFix); }, 1000);
+  poll();
+})();
+</script>
+</body>
+</html>

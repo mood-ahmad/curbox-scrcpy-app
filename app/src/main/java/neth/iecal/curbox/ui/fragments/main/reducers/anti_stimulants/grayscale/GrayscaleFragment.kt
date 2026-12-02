@@ -37,35 +37,12 @@ class GrayscaleFragment : Fragment() {
 
     private val viewModel: GrayscaleViewModel by activityViewModels()
 
-    private val shizukuPermissionListener =
-        rikka.shizuku.Shizuku.OnRequestPermissionResultListener { requestCode, grantResult ->
-            if (requestCode == 1001 && grantResult == PackageManager.PERMISSION_GRANTED) {
-                activity?.runOnUiThread {
-                    if (BuildConfig.SUPPORTS_WRITE_SECURE_SETTINGS) {
-                        grantSecureSettings()
-                    } else if (_binding != null) {
-                        checkGrayscalePermission()
-                    }
-                }
-            }
-        }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        try {
-            rikka.shizuku.Shizuku.addRequestPermissionResultListener(shizukuPermissionListener)
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
     }
 
     override fun onDestroy() {
         super.onDestroy()
-        try {
-            rikka.shizuku.Shizuku.removeRequestPermissionResultListener(shizukuPermissionListener)
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
     }
 
     override fun onCreateView(
@@ -82,7 +59,7 @@ class GrayscaleFragment : Fragment() {
         }
 
         binding.btnHelp.setOnClickListener {
-            ViewUtils.showHelpPopup(it, "Reduce visual stimulation by turning your screen grayscale for specific apps.", "https://curbox.app/docs/reducers/grayscale/")
+            ViewUtils.showHelpPopup(it, "Reduce visual stimulation by turning your screen grayscale for specific apps.", "https://github.com/mood-ahmad/horus-app#readme")
         }
 
         binding.rvGrayscaleGroups.layoutManager = LinearLayoutManager(requireContext())
@@ -152,8 +129,8 @@ class GrayscaleFragment : Fragment() {
     }
 
     private fun checkGrayscalePermission() {
-        // Full and fdroid hold WRITE_SECURE_SETTINGS themselves; Shizuku is only
-        // needed once to grant it. Playstore shells out via Shizuku on every toggle.
+        // Full and fdroid hold WRITE_SECURE_SETTINGS themselves; Direct ADB is only
+        // needed once to grant it. Playstore shells out via Direct ADB on every toggle.
         val hasAccess = if (BuildConfig.SUPPORTS_WRITE_SECURE_SETTINGS) {
             PermissionUtils.hasWriteSecureSettings(requireContext())
         } else {
@@ -171,18 +148,10 @@ class GrayscaleFragment : Fragment() {
         binding.btnActionShizuku.setOnClickListener {
             when {
                 PermissionUtils.hasPrivilegedAccess() -> grantSecureSettings()
-                !PermissionUtils.isShizukuAvailable() -> {
-                    // No Shizuku needed: pair Direct ADB inside CurBox.
+                else -> {
+                    // Pair Direct ADB inside Horus.
                     PermissionUtils.openDirectAccess(requireContext())
                 }
-                !PermissionUtils.hasShizukuPermission() -> {
-                    try {
-                        rikka.shizuku.Shizuku.requestPermission(1001)
-                    } catch (e: Exception) {
-                        e.printStackTrace()
-                    }
-                }
-                else -> grantSecureSettings()
             }
         }
     }

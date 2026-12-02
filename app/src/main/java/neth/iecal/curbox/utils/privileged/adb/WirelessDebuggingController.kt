@@ -10,7 +10,7 @@ import neth.iecal.curbox.utils.privileged.PrivilegedRunner
  *
  * AOSP exposes the state through Settings.Global.ADB_WIFI_ENABLED.
  *
- * CurBox never treats successful command submission as proof that Wireless
+ * Horus never treats successful command submission as proof that Wireless
  * Debugging changed. The state is read again after the privileged command
  * completes and only then is success reported.
  */
@@ -102,6 +102,22 @@ object WirelessDebuggingController {
         ) {
             listener.onResult(enabled)
             return
+        }
+
+        if (neth.iecal.curbox.utils.privileged.PermissionKeeper.hasSecureSettings(appContext)) {
+            try {
+                Settings.Global.putInt(
+                    appContext.contentResolver,
+                    ADB_WIFI_ENABLED,
+                    if (enabled) 1 else 0
+                )
+                val actual = isEnabled(appContext)
+                if (actual == enabled) {
+                    listener.onResult(actual)
+                    return
+                }
+            } catch (_: Throwable) {
+            }
         }
 
         if (!PrivilegedRunner.isAvailable()) {

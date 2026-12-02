@@ -4,7 +4,7 @@ import android.content.Context
 import java.util.concurrent.atomic.AtomicLong
 
 /**
- * High-level coordinator for CurBox Direct Access.
+ * High-level coordinator for Horus Direct Access.
  *
  * This is the entry point that UI and lifecycle components should use instead
  * of talking directly to Wireless Debugging, discovery, pairing, connection,
@@ -146,8 +146,27 @@ class DirectAccessOrchestrator(
     fun startAutoPairing(
         listener: Listener
     ) {
+        UserPairingGate.begin()
+
         val operationId =
             beginNewOperation()
+
+        // Step 1 of the single pairing path: Accessibility must be granted
+        // before anything else (Developer options, Wireless debugging, pairing).
+        if (
+            !AccessibilityServiceStatus
+                .isAppBlockerServiceEnabled(
+                    appContext
+                )
+        ) {
+            listener.onError(
+                IllegalStateException(
+                    "Horus Accessibility service must be enabled before automatic pairing."
+                )
+            )
+
+            return
+        }
 
         publishState(
             operationId,
@@ -175,6 +194,8 @@ class DirectAccessOrchestrator(
         pairingCode: String,
         listener: Listener
     ) {
+        UserPairingGate.begin()
+
         val operationId =
             beginNewOperation()
 
@@ -209,6 +230,8 @@ class DirectAccessOrchestrator(
     }
 
     fun cancel() {
+        UserPairingGate.end()
+        NavLog.log(appContext, "orchestrator cancel() by " + NavLog.caller())
         operationCounter.incrementAndGet()
 
         connectionManager.cancel()
@@ -470,7 +493,7 @@ class DirectAccessOrchestrator(
 
                         enableRecoveryAfterPairing()
 
-                        bringCurboxToFront()
+                        bringHorusToFront()
 
                         publishState(
                             operationId,
@@ -490,7 +513,7 @@ class DirectAccessOrchestrator(
 
                         if (pairingSucceeded) {
                             /*
-                             * Android has already accepted CurBox's persistent
+                             * Android has already accepted Horus's persistent
                              * ADB identity. Do not present another pairing flow
                              * merely because post-pair discovery or connection
                              * failed.
@@ -613,9 +636,19 @@ class DirectAccessOrchestrator(
 
     /**
      * After automatic pairing finishes the user is still inside Android
-     * Settings. Bring CurBox back so onboarding can continue.
+     * Settings. Bring Horus back so onboarding can continue.
      */
-    private fun bringCurboxToFront() {
+    private fun bringHorusToFront() {
+        NavLog.log(appContext, "orchestrator: bringHorusToFront (pairing/connection reported connected) by " + NavLog.caller())
+        // The accessibility service may start activities from the background
+        // and presses Back until Horus is foreground; ask it to do so first.
+        try {
+            appContext.sendBroadcast(
+                android.content.Intent("neth.iecal.curbox.action.RETURN_TO_APP")
+                    .setPackage(appContext.packageName)
+            )
+        } catch (_: Throwable) {
+        }
         try {
             val launch =
                 appContext
@@ -670,6 +703,7 @@ class DirectAccessOrchestrator(
     }
 
     private fun beginNewOperation(): Long {
+        NavLog.log(appContext, "orchestrator beginNewOperation by " + NavLog.caller())
         connectionManager.cancel()
         pairingManager.cancel()
         autoPairingCoordinator.stop()
@@ -696,6 +730,14 @@ class DirectAccessOrchestrator(
 
         currentState =
             state
+
+        if (
+            state == State.CONNECTED ||
+            state == State.ERROR ||
+            state == State.PAIRING_REQUIRED
+        ) {
+            UserPairingGate.end()
+        }
 
         listener.onStateChanged(
             state

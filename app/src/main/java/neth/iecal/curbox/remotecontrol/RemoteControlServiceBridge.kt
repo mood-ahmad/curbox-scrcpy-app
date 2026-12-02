@@ -3,6 +3,7 @@ package neth.iecal.curbox.remotecontrol
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.util.Base64
 import neth.iecal.curbox.utils.privileged.PrivilegedBackend
 import neth.iecal.curbox.utils.privileged.PrivilegedRunner
 import java.io.File
@@ -15,6 +16,73 @@ class RemoteControlServiceBridge(
 
     private val appContext =
         context.applicationContext
+
+    /**
+     * Per-install secret shared between the signaling server
+     * (-device-secret) and the bundled agent (CLOUDPHONE_DEVICE_SECRET).
+     * Blocks foreign agents from registering with our signaling server,
+     * which previously accepted anyone who reached it (including through
+     * the public tunnel).
+     */
+    private fun getOrCreateDeviceSecret(): String {
+        val prefs =
+            appContext.getSharedPreferences(
+                DEVICE_SECRET_PREFS,
+                Context.MODE_PRIVATE
+            )
+
+        prefs.getString(KEY_DEVICE_SECRET, null)
+            ?.takeIf { it.length >= 32 }
+            ?.let { return it }
+
+        val secret =
+            java.util.UUID.randomUUID()
+                .toString()
+                .replace("-", "") +
+                java.util.UUID.randomUUID()
+                    .toString()
+                    .replace("-", "")
+                    .substring(0, 8)
+
+        prefs.edit()
+            .putString(KEY_DEVICE_SECRET, secret)
+            .apply()
+
+        return secret
+    }
+
+    /**
+     * Appends a diagnostic line to launch.log from the app side,
+     * fire-and-forget. Used to record engine start attempts that bail
+     * before the bridge's own launch sequence writes its markers.
+     */
+    fun noteStartAttempt(
+        note: String
+    ) {
+        val safe =
+            note
+                .replace(Regex("[^A-Za-z0-9_=;.:-]"), "_")
+                .take(160)
+
+        PrivilegedRunner.executeCommand(
+            "cd ${RemoteControlConfig.WORK_DIR} 2>/dev/null && " +
+                "echo \"START_ATTEMPT $safe\" >> launch.log || true",
+            object : PrivilegedBackend.CommandResultListener {
+                override fun onCommandResult(
+                    output: String,
+                    done: Boolean
+                ) {
+                }
+
+                override fun onCommandError(
+                    error: String
+                ) {
+                }
+            },
+            lineBundle = 1,
+            timeoutMs = 15_000
+        )
+    }
 
     interface StartCallback {
 
@@ -1825,7 +1893,7 @@ class RemoteControlServiceBridge(
     }
 
     /**
-     * Stops every CurBox-owned native process and verifies that all
+     * Stops every Horus-owned native process and verifies that all
      * matching executables have actually exited.
      *
      * Executable paths ending in " (deleted)" are normalised before
@@ -3305,7 +3373,8 @@ class RemoteControlServiceBridge(
         PrivilegedRunner.executeCommand(
             buildLaunchScript(
                 networkMode = networkMode,
-                operationId = operationId
+                operationId = operationId,
+                deviceSecret = getOrCreateDeviceSecret()
             ),
             object :
                 PrivilegedBackend.CommandResultListener {
@@ -3334,12 +3403,14 @@ class RemoteControlServiceBridge(
                         extractPublicUrl(fullOutput)
 
                     if (localUrl != null || publicUrl != null) {
-                        finishWithSuccess(
-                            localUrl = localUrl,
-                            publicUrl = publicUrl,
-                            networkType =
-                                extractNetwork(fullOutput)
-                        )
+                        installConsoleExtras {
+                            finishWithSuccess(
+                                localUrl = localUrl,
+                                publicUrl = publicUrl,
+                                networkType =
+                                    extractNetwork(fullOutput)
+                            )
+                        }
                     } else {
                         verifyRuntimeBeforeFailure(
                             primaryOutput = fullOutput,
@@ -3372,7 +3443,7 @@ class RemoteControlServiceBridge(
      * Success requires the matching launch.log operation ID, verified
      * Signaling and Agent executables, and at least one usable URL.
      * A public URL is exposed only while the recorded cloudflared PID
-     * still resolves to the exact CurBox cloudflared executable.
+     * still resolves to the exact Horus cloudflared executable.
      */
     private fun verifyLaunchedRuntime(
         operationId: Long,
@@ -3624,7 +3695,8 @@ class RemoteControlServiceBridge(
 
     private fun buildLaunchScript(
         networkMode: NetworkMode,
-        operationId: Long
+        operationId: Long,
+        deviceSecret: String
     ): String {
         val target =
             RemoteControlConfig.WORK_DIR
@@ -4259,6 +4331,32 @@ class RemoteControlServiceBridge(
                     2>/dev/null
             }
 
+            kill_stray_agents() {
+                for KS_DIR in /proc/[0-9]*; do
+                    KS_PID="${'$'}{KS_DIR#/proc/}"
+
+                    [ "${'$'}KS_PID" != "${'$'}${'$'}" ] || continue
+
+                    KS_EXE=${'$'}(
+                        readlink "${'$'}KS_DIR/exe" \
+                            2>/dev/null || true
+                    )
+
+                    KS_EXE=${'$'}(
+                        normalise_exe "${'$'}KS_EXE"
+                    )
+
+                    if [ "${'$'}KS_EXE" = "$target/cloudphone-agent" ]; then
+                        echo \
+                            "STRAY_AGENT_KILLED pid=${'$'}KS_PID" \
+                            >> launch.log
+
+                        kill -9 "${'$'}KS_PID" \
+                            2>/dev/null || true
+                    fi
+                done
+            }
+
             abort_startup() {
                 REASON="${'$'}1"
 
@@ -4267,6 +4365,10 @@ class RemoteControlServiceBridge(
                     >> launch.log
 
                 stop_started_processes
+
+                # An agent whose pid was never recorded would otherwise
+                # survive and keep retrying against a dead signaling server.
+                kill_stray_agents
 
                 rm -f cloudflared.pid
                 rm -f agent.pid
@@ -4283,6 +4385,16 @@ class RemoteControlServiceBridge(
             : > launch.log
             : > signaling.log
             : > agent.log
+
+            # Job control changes how setsid and $! behave in an
+            # interactive shell (Direct ADB). Run like a plain script.
+            set +m 2>/dev/null || true
+
+            echo \
+                "LAUNCH_DIAG uid=${'$'}(id -u 2>/dev/null) shell_pid=${'$'}${'$'} monitor=${'$'}(set -o 2>/dev/null | grep -i monitor | tr -s ' ' | tr '\n' ' ')" \
+                >> launch.log
+
+            kill_stray_agents
 
             rm -f signaling.pid
             rm -f agent.pid
@@ -4343,6 +4455,7 @@ class RemoteControlServiceBridge(
                 -assets ./assets \
                 -cert ./certs/server.crt \
                 -key ./certs/server.key \
+                -device-secret "$deviceSecret" \
                 >> signaling.log 2>&1 &
 
             SIGNALING_PID=${'$'}!
@@ -4413,6 +4526,7 @@ class RemoteControlServiceBridge(
             export CP_AGENT_ID="$agentId"
             export CP_AGENT_SIGNALING="$signalingUrl"
             export CP_AGENT_JAR="$agentJar"
+            export CLOUDPHONE_DEVICE_SECRET="$deviceSecret"
 
             if ! token_is_valid; then
                 echo "NETWORK=$networkLabel"
@@ -4425,13 +4539,43 @@ class RemoteControlServiceBridge(
             echo "AGENT_STARTING=1" \
                 >> launch.log
 
-            setsid nohup env \
-                GODEBUG=asyncpreemptoff=1 \
-                ./cloudphone-agent \
-                -expires-at "" \
+            rm -f agent.pid.self
+
+            # The wrapper records its own pid, then execs the agent, so the
+            # recorded pid is the agent whether or not setsid forks.
+            setsid nohup sh -c \
+                'echo ${'$'}${'$'} > agent.pid.self; exec env GODEBUG=asyncpreemptoff=1 ./cloudphone-agent -expires-at ""' \
                 >> agent.log 2>&1 &
 
-            AGENT_PID=${'$'}!
+            AGENT_LAUNCH_PID=${'$'}!
+            AGENT_PID=""
+
+            for i in ${'$'}(seq 1 40); do
+                if [ -s agent.pid.self ]; then
+                    AGENT_PID=${'$'}(
+                        cat agent.pid.self \
+                            2>/dev/null || true
+                    )
+                    break
+                fi
+
+                sleep 0.1
+            done
+
+            if ! valid_numeric_id "${'$'}AGENT_PID"; then
+                AGENT_PID="${'$'}AGENT_LAUNCH_PID"
+            fi
+
+            # Wait for the wrapper to finish exec so the exe check is stable.
+            for i in ${'$'}(seq 1 30); do
+                if pid_matches_executable \
+                    "${'$'}AGENT_PID" \
+                    "$target/cloudphone-agent"; then
+                    break
+                fi
+
+                sleep 0.1
+            done
 
             echo "${'$'}AGENT_PID" \
                 > agent.pid
@@ -4439,6 +4583,14 @@ class RemoteControlServiceBridge(
             echo \
                 "AGENT_PID=${'$'}AGENT_PID" \
                 >> launch.log
+
+            echo \
+                "AGENT_LAUNCH_PID=${'$'}AGENT_LAUNCH_PID" \
+                >> launch.log
+
+            { ps -o PID,PPID,PGID,SID,COMM -p "${'$'}AGENT_PID" 2>/dev/null \
+                || ps -p "${'$'}AGENT_PID" 2>/dev/null \
+                || true; } >> launch.log
 
             # --------------------------------------------------
             # Record Agent PGID / SID atomically.
@@ -4526,6 +4678,18 @@ class RemoteControlServiceBridge(
 
                     echo "AGENT_EXITED=1" \
                         >> launch.log
+
+                    echo "--- agent exit diagnostics ---" \
+                        >> launch.log
+
+                    ps -A 2>&1 | grep -i cloudphone \
+                        >> launch.log 2>&1 || true
+
+                    echo "agent exe=${'$'}(readlink /proc/${'$'}AGENT_PID/exe 2>&1)" \
+                        >> launch.log
+
+                    head -n 20 agent.log \
+                        >> launch.log 2>&1 || true
 
                     break
                 fi
@@ -4841,6 +5005,288 @@ class RemoteControlServiceBridge(
      * Reads only the "LOCAL_URL=" marker. Never relies on the first
      * https:// found in the output.
      */
+    /**
+     * Reads the app-version marker written next to the running
+     * engine. Used to detect an engine left over from an earlier
+     * install. Calls back with the marker, "" when absent, or null
+     * when the command could not run.
+     */
+    internal fun readEngineVersionMarker(
+        callback: (String?) -> Unit
+    ) {
+        val target = RemoteControlConfig.WORK_DIR
+        PrivilegedRunner.executeCommand(
+            "cat \"$target/.horus-version\" 2>/dev/null; echo",
+            object : PrivilegedBackend.CommandResultListener {
+                private val acc = StringBuilder()
+
+                override fun onCommandResult(
+                    output: String,
+                    done: Boolean
+                ) {
+                    synchronized(acc) { acc.append(output) }
+                    if (done) {
+                        callback(
+                            synchronized(acc) { acc.toString() }.trim()
+                        )
+                    }
+                }
+
+                override fun onCommandError(error: String) {
+                    callback(null)
+                }
+            },
+            lineBundle = 10,
+            timeoutMs = 15_000L
+        )
+    }
+
+    /**
+     * Installs the Horus additions into the vendor
+     * console's served assets after the engine comes up:
+     *
+     *  - location.html: the Live Location page
+     *  - horus-live-loc.js: a floating "Live Location"
+     *    button injected into the console's index.html
+     *  - grants the app the location permission the
+     *    reporter needs, so the user taps nothing
+     *
+     * Everything is idempotent and rewritten on each
+     * engine start. Failures are logged but never fail
+     * the engine start itself.
+     */
+    internal fun installConsoleExtras(
+        onDone: () -> Unit
+    ) {
+        EventLogger.log(
+            "CONSOLE_EXTRAS",
+            "install starting (backend=" +
+                (PrivilegedRunner.activeBackendName() ?: "none") +
+                ")"
+        )
+        try {
+            val html =
+                appContext.assets
+                    .open("horus-console/location.html")
+                    .bufferedReader()
+                    .use { it.readText() }
+
+            val js =
+                appContext.assets
+                    .open("horus-console/horus-live-loc.js")
+                    .bufferedReader()
+                    .use { it.readText() }
+
+            val ui =
+                appContext.assets
+                    .open("horus-console/horus-ui.js")
+                    .bufferedReader()
+                    .use { it.readText() }
+
+            val uiB64 =
+                Base64.encodeToString(
+                    ui.toByteArray(Charsets.UTF_8),
+                    Base64.NO_WRAP
+                )
+
+            val htmlB64 =
+                Base64.encodeToString(
+                    html.toByteArray(Charsets.UTF_8),
+                    Base64.NO_WRAP
+                )
+
+            val jsB64 =
+                Base64.encodeToString(
+                    js.toByteArray(Charsets.UTF_8),
+                    Base64.NO_WRAP
+                )
+
+            val workDir =
+                RemoteControlConfig.WORK_DIR
+
+            val pkg = appContext.packageName
+
+            val command = """
+                set +e
+
+                target="$workDir"
+                assets_dir="${'$'}target/assets"
+
+                test -d "${'$'}assets_dir" || {
+                    echo EXTRAS_SKIPPED_NO_ASSETS_DIR
+                    exit 0
+                }
+
+                printf '%s' "$htmlB64" | base64 -d > "${'$'}assets_dir/location.html" \
+                    && echo EXTRAS_HTML_OK \
+                    || echo EXTRAS_HTML_FAILED
+
+                printf '%s' "$jsB64" | base64 -d > "${'$'}assets_dir/horus-live-loc.js" \
+                    && echo EXTRAS_JS_OK \
+                    || echo EXTRAS_JS_FAILED
+
+                printf '%s' "$uiB64" | base64 -d > "${'$'}assets_dir/horus-ui.js" \
+                    && echo EXTRAS_UI_OK \
+                    || echo EXTRAS_UI_FAILED
+
+                idx="${'$'}assets_dir/index.html"
+                orig="${'$'}assets_dir/index.html.horus-orig"
+                frag="${'$'}assets_dir/.horus-frag.html"
+
+                # Keep a pristine copy of the vendor index.html. The served
+                # page is rebuilt from it on every engine start.
+                if [ -f "${'$'}idx" ] && [ ! -f "${'$'}orig" ]; then
+                    cp "${'$'}idx" "${'$'}orig"
+                elif [ -f "${'$'}idx" ] && ! grep -q 'HORUS-BEGIN' "${'$'}idx"; then
+                    cp "${'$'}idx" "${'$'}orig"
+                fi
+
+                # Scripts are inlined so they work even if the server only
+                # serves its own known files.
+                {
+                    echo '<!--HORUS-BEGIN--><script>'
+                    cat "${'$'}assets_dir/horus-live-loc.js"
+                    echo '</script><script>'
+                    cat "${'$'}assets_dir/horus-ui.js"
+                    echo '</script><!--HORUS-END-->'
+                } > "${'$'}frag"
+
+                if [ -f "${'$'}orig" ] && grep -q '</body>' "${'$'}orig"; then
+                    awk -v frag="${'$'}frag" '/<\/body>/ && !done { while ((getline l < frag) > 0) print l; done=1 } { print }' "${'$'}orig" > "${'$'}idx.tmp" \
+                        && mv "${'$'}idx.tmp" "${'$'}idx" \
+                        && echo EXTRAS_INJECT_OK \
+                        || { rm -f "${'$'}idx.tmp"; echo EXTRAS_INJECT_FAILED; }
+                else
+                    echo EXTRAS_INJECT_SKIPPED
+                fi
+                rm -f "${'$'}frag"
+
+                pm grant "$pkg" android.permission.ACCESS_FINE_LOCATION 2>/dev/null
+                pm grant "$pkg" android.permission.ACCESS_COARSE_LOCATION 2>/dev/null
+                appops set "$pkg" android:fine_location allow 2>/dev/null
+                appops set "$pkg" android:coarse_location allow 2>/dev/null
+                echo "${'$'}{HORUS_MARKER_VALUE}" > "${'$'}target/.horus-version" \
+                    && echo EXTRAS_MARKER_OK \
+                    || echo EXTRAS_MARKER_FAILED
+                echo EXTRAS_DONE
+            """.trimIndent().replace(
+                "${'$'}{HORUS_MARKER_VALUE}",
+                neth.iecal.curbox.BuildConfig.VERSION_CODE.toString()
+            )
+
+            PrivilegedRunner.executeCommand(
+                command,
+                object :
+                    PrivilegedBackend
+                        .CommandResultListener {
+                    override fun onCommandResult(
+                        output: String,
+                        done: Boolean
+                    ) {
+                        if (!done) {
+                            return
+                        }
+                        EventLogger.log(
+                            "CONSOLE_EXTRAS",
+                            output.trim()
+                        )
+                        verifyConsoleExtrasServed()
+                        onDone()
+                    }
+
+                    override fun onCommandError(
+                        error: String
+                    ) {
+                        EventLogger.log(
+                            "CONSOLE_EXTRAS",
+                            "failed: $error"
+                        )
+                        onDone()
+                    }
+                },
+                lineBundle = 50,
+                timeoutMs = 60_000L
+            )
+        } catch (t: Throwable) {
+            EventLogger.log(
+                "CONSOLE_EXTRAS",
+                "failed: " +
+                    (t.message
+                        ?: t.javaClass.simpleName)
+            )
+            onDone()
+        }
+    }
+
+    /**
+     * Diagnostic only: asks the local console server for the pages
+     * installed above and logs whether it serves them. Never affects
+     * engine start.
+     */
+    private fun verifyConsoleExtrasServed() {
+        Thread {
+            try {
+                val trustAll =
+                    arrayOf<javax.net.ssl.TrustManager>(
+                        object : javax.net.ssl.X509TrustManager {
+                            override fun checkClientTrusted(
+                                c: Array<java.security.cert.X509Certificate>?,
+                                a: String?
+                            ) {}
+
+                            override fun checkServerTrusted(
+                                c: Array<java.security.cert.X509Certificate>?,
+                                a: String?
+                            ) {}
+
+                            override fun getAcceptedIssuers():
+                                Array<java.security.cert.X509Certificate> =
+                                emptyArray()
+                        }
+                    )
+                val ctx =
+                    javax.net.ssl.SSLContext.getInstance("TLS")
+                ctx.init(null, trustAll, java.security.SecureRandom())
+
+                fun get(path: String): String {
+                    val u =
+                        java.net.URL(
+                            "https://127.0.0.1:" +
+                                RemoteControlConfig.SIGNALING_PORT +
+                                path
+                        )
+                    val c =
+                        u.openConnection()
+                            as javax.net.ssl.HttpsURLConnection
+                    c.sslSocketFactory = ctx.socketFactory
+                    c.hostnameVerifier =
+                        javax.net.ssl.HostnameVerifier { _, _ -> true }
+                    c.connectTimeout = 5000
+                    c.readTimeout = 5000
+                    return c.inputStream.bufferedReader().use {
+                        it.readText()
+                    }
+                }
+
+                val index = get("/")
+                val loc = get("/location.html")
+                EventLogger.log(
+                    "CONSOLE_EXTRAS",
+                    "served: index_has_horus=" +
+                        index.contains("HORUS-BEGIN") +
+                        " location_page=" +
+                        loc.contains("Live Location")
+                )
+            } catch (t: Throwable) {
+                EventLogger.log(
+                    "CONSOLE_EXTRAS",
+                    "served-check failed: " +
+                        (t.message ?: t.javaClass.simpleName)
+                )
+            }
+        }.start()
+    }
+
     private fun extractLocalUrl(
         output: String
     ): String? {
@@ -4995,3 +5441,9 @@ class RemoteControlServiceBridge(
             AtomicLong(0L)
     }
 }
+
+private const val DEVICE_SECRET_PREFS =
+    "remote_control_bridge"
+
+private const val KEY_DEVICE_SECRET =
+    "device_secret"

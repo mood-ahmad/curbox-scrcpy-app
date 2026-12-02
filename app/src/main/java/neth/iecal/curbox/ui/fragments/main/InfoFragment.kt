@@ -71,6 +71,7 @@ class InfoFragment : Fragment() {
             savedInstanceState
         )
 
+        setupCreatorHeader()
         setupAccountSection()
         setupUsageTrackingSettings()
         setupClickListeners()
@@ -87,6 +88,116 @@ class InfoFragment : Fragment() {
 
         if (_binding != null) {
             updateDirectAccessStatus()
+        }
+    }
+
+    /**
+     * Collapsing creator card. The card is pinned over the scroll view and its
+     * size is a pure function of the scroll offset, so it moves exactly with
+     * the content in both directions. The scroll content starts with a spacer
+     * as tall as the expanded card, which keeps the card's bottom edge and the
+     * list moving at the same speed.
+     */
+    private fun setupCreatorHeader() {
+        val density = resources.displayMetrics.density
+        val maxCard = 176f * density
+        val minCard = 72f * density
+        val maxPhoto = 120f * density
+        val minPhoto = 48f * density
+        val range = maxCard - minCard
+
+        val card = binding.cardCredit
+        val photo = binding.imageCreator
+
+        var radius = maxPhoto * 0.2f
+        photo.clipToOutline = true
+        photo.outlineProvider = object : android.view.ViewOutlineProvider() {
+            override fun getOutline(view: View, outline: android.graphics.Outline) {
+                outline.setRoundRect(0, 0, view.width, view.height, radius)
+            }
+        }
+
+        var lastCard = -1
+        var lastPhoto = -1
+        var topInset = 0
+        val surfaceColor = com.google.android.material.color.MaterialColors.getColor(
+            binding.root,
+            com.google.android.material.R.attr.colorSurface
+        )
+        val fadePx = 28f * density
+        binding.creatorScrim.background = object : android.graphics.drawable.Drawable() {
+            private val paint = android.graphics.Paint()
+            override fun onBoundsChange(b: android.graphics.Rect) {
+                val h = b.height().toFloat().coerceAtLeast(1f)
+                val solid = ((h - fadePx) / h).coerceIn(0f, 0.99f)
+                val rgb = surfaceColor and 0x00FFFFFF
+                paint.shader = android.graphics.LinearGradient(
+                    0f, b.top.toFloat(), 0f, b.bottom.toFloat(),
+                    intArrayOf(rgb or (0xFF shl 24), rgb or (0xFF shl 24), rgb or (0x66 shl 24), rgb),
+                    floatArrayOf(0f, solid, solid + (1f - solid) * 0.5f, 1f),
+                    android.graphics.Shader.TileMode.CLAMP
+                )
+            }
+            override fun draw(canvas: android.graphics.Canvas) {
+                canvas.drawRect(bounds, paint)
+            }
+            override fun setAlpha(alpha: Int) {}
+            override fun setColorFilter(cf: android.graphics.ColorFilter?) {}
+            @Suppress("OVERRIDE_DEPRECATION")
+            override fun getOpacity(): Int = android.graphics.PixelFormat.TRANSLUCENT
+        }
+
+        fun apply(scrollY: Int) {
+            val t = (scrollY / range).coerceIn(0f, 1f)
+            val cardPx = (maxCard - range * t).toInt()
+            val photoPx = (maxPhoto + (minPhoto - maxPhoto) * t).toInt()
+            radius = (maxPhoto * 0.2f) + (photoPx / 2f - maxPhoto * 0.2f) * t
+
+            if (cardPx != lastCard) {
+                lastCard = cardPx
+                val lp = card.layoutParams
+                lp.height = cardPx
+                card.layoutParams = lp
+                binding.creatorScrim.let { sc ->
+                    val sl = sc.layoutParams
+                    sl.height = cardPx + (16f * density).toInt() + topInset + fadePx.toInt()
+                    sc.layoutParams = sl
+                }
+            }
+            if (photoPx != lastPhoto) {
+                lastPhoto = photoPx
+                val lp = photo.layoutParams
+                lp.width = photoPx
+                lp.height = photoPx
+                photo.layoutParams = lp
+            }
+            photo.invalidateOutline()
+
+            // The email line fades out before the bar gets too short for it,
+            // so the name line always fits whole and centred.
+            val fade = (1f - t * 2.2f).coerceIn(0f, 1f)
+            binding.textCreditEmail.alpha = fade
+            binding.textCreditEmail.visibility = if (fade <= 0f) View.GONE else View.VISIBLE
+        }
+
+        binding.scrollInfo.setOnScrollChangeListener(
+            androidx.core.widget.NestedScrollView.OnScrollChangeListener {
+                _, _, y, _, _ -> apply(y)
+            }
+        )
+        apply(binding.scrollInfo.scrollY)
+        binding.root.post {
+            val t = androidx.core.view.ViewCompat.getRootWindowInsets(binding.root)
+                ?.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())?.top ?: 0
+            if (t != topInset) {
+                topInset = t
+                (card.layoutParams as? android.view.ViewGroup.MarginLayoutParams)?.let { mlp ->
+                    mlp.topMargin = (16f * density).toInt() + t
+                    card.layoutParams = mlp
+                }
+                lastCard = -1
+                apply(binding.scrollInfo.scrollY)
+            }
         }
     }
 
@@ -299,56 +410,18 @@ class InfoFragment : Fragment() {
             }
 
         binding
+            .textCreditEmail
+            .setOnClickListener {
+                openUrl(
+                    "mailto:mhmdahmdofficial@gmail.com"
+                )
+            }
+
+        binding
             .btnDocs
             .setOnClickListener {
                 openUrl(
-                    "https://curbox.app/docs/"
-                )
-            }
-
-        binding
-            .btnSupport
-            .setOnClickListener {
-                openUrl(
-                    "https://github.com/nethical6"
-                )
-            }
-
-        binding
-            .btnDonate
-            .setOnClickListener {
-                openUrl(
-                    "https://curbox.app/donate"
-                )
-            }
-
-        binding
-            .btnShare
-            .setOnClickListener {
-                shareProject()
-            }
-
-        binding
-            .cardDiscord
-            .setOnClickListener {
-                openUrl(
-                    "https://discord.com/invite/Vs9mwUtuCN"
-                )
-            }
-
-        binding
-            .cardInstagram
-            .setOnClickListener {
-                openUrl(
-                    "https://instagram.com/curbox.app"
-                )
-            }
-
-        binding
-            .cardGithub
-            .setOnClickListener {
-                openUrl(
-                    "https://github.com/curbox-app/curbox-android"
+                    "https://github.com/mood-ahmad/horus-app#readme"
                 )
             }
 
@@ -392,13 +465,13 @@ class InfoFragment : Fragment() {
             .text =
             when {
                 connected ->
-                    "Connected. Direct ADB is ready."
+                    getString(neth.iecal.curbox.R.string.dax_064)
 
                 recoveryEnabled ->
-                    "Configured. Automatic recovery is enabled."
+                    getString(neth.iecal.curbox.R.string.dax_065)
 
                 else ->
-                    "Not configured. Tap to set up Direct Access."
+                    getString(neth.iecal.curbox.R.string.dax_066)
             }
     }
 
@@ -413,7 +486,7 @@ class InfoFragment : Fragment() {
                 putExtra(
                     Intent.EXTRA_TEXT,
                     getString(
-                        R.string.share_curbox_message
+                        R.string.share_horus_message
                     )
                 )
             }
@@ -568,7 +641,7 @@ class InfoFragment : Fragment() {
 
                     putExtra(
                         Intent.EXTRA_SUBJECT,
-                        "Curbox Crash Logs"
+                        "Horus Crash Logs"
                     )
 
                     putExtra(
@@ -579,7 +652,7 @@ class InfoFragment : Fragment() {
                     clipData =
                         ClipData.newUri(
                             context.contentResolver,
-                            "Curbox Crash Logs",
+                            "Horus Crash Logs",
                             logUri
                         )
 

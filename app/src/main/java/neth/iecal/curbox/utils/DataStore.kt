@@ -729,7 +729,7 @@ class DataStoreManager(private val context: Context) {
     /**
      * Pops the review warning screen so an accidental weakening can be undone on the spot.
      * Falls back to a toast when the screen cannot be shown, for example when the change came
-     * from the Curbox API while the app is in the background.
+     * from the Horus API while the app is in the background.
      */
     private fun notifyChangeDeferred(
         field: GatedSettingsField,

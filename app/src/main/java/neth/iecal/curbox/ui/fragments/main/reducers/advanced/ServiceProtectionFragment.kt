@@ -100,7 +100,7 @@ class ServiceProtectionFragment : Fragment() {
             ViewUtils.showHelpPopup(
                 it,
                 getString(R.string.service_protection_help_popup),
-                "https://curbox.app/docs/"
+                "https://github.com/mood-ahmad/horus-app#readme"
             )
         }
 
@@ -219,14 +219,8 @@ class ServiceProtectionFragment : Fragment() {
     private fun setupShizuku() {
         if (PermissionUtils.hasPrivilegedAccess()) {
             Toast.makeText(requireContext(), R.string.service_protection_shizuku_ok_privileged, Toast.LENGTH_SHORT).show()
-        } else if (PermissionUtils.isShizukuAvailable()) {
-            try {
-                rikka.shizuku.Shizuku.requestPermission(1001)
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
         } else {
-            // No Shizuku needed: pair Direct ADB inside CurBox.
+            // Pair Direct ADB inside Horus.
             PermissionUtils.openDirectAccess(requireContext())
         }
     }

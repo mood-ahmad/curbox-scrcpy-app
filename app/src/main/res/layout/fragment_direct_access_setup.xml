@@ -7,9 +7,9 @@
     android:clipToPadding="false"
     android:fillViewport="true"
     android:overScrollMode="never"
-    android:paddingStart="24dp"
+    android:paddingStart="@dimen/direct_access_h_padding"
     android:paddingTop="24dp"
-    android:paddingEnd="24dp"
+    android:paddingEnd="@dimen/direct_access_h_padding"
     android:paddingBottom="100dp"
     android:scrollbars="none">
  
@@ -24,7 +24,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:text="Direct Access"
+            android:text="@string/dax_000"
             android:textColor="?attr/colorOnSurface"
             android:textStyle="bold" />
  
@@ -34,7 +34,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:gravity="center"
-            android:text="Choose Direct ADB or Shizuku to prepare the privileged access CurBox needs."
+            android:text="@string/dax_077"
             android:textColor="?attr/colorOnSurfaceVariant" />
  
         <com.google.android.material.card.MaterialCardView
@@ -42,7 +42,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="28dp"
             style="?attr/materialCardViewOutlinedStyle"
-            app:cardCornerRadius="24dp"
+            app:cardCornerRadius="28dp"
             app:strokeColor="?attr/colorOutlineVariant">
  
             <LinearLayout
@@ -55,7 +55,7 @@
                     style="@style/TextAppearance.Material3.TitleLarge"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Direct ADB"
+                    android:text="@string/dax_084"
                     android:textColor="?attr/colorOnSurface"
                     android:textStyle="bold" />
  
@@ -64,7 +64,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="CurBox can pair with Android Wireless Debugging, capture the temporary pairing code, and establish a persistent Direct ADB identity."
+                    android:text="@string/dax_085"
                     android:textColor="?attr/colorOnSurfaceVariant" />
  
                 <TextView
@@ -73,7 +73,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:text="Wireless Debugging is disabled."
+                    android:text="@string/dax_079"
                     android:textColor="?attr/colorPrimary" />
  
                 <com.google.android.material.button.MaterialButton
@@ -82,7 +82,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
                     android:layout_marginTop="20dp"
-                    android:text="Open Wireless Debugging"
+                    android:text="@string/dax_009"
                     app:cornerRadius="16dp" />
  
                 <com.google.android.material.textfield.TextInputLayout
@@ -110,75 +110,20 @@
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
                     android:layout_marginTop="16dp"
-                    android:text="Start automatic pairing"
+                    android:text="@string/dax_008"
                     app:cornerRadius="16dp" />
  
             </LinearLayout>
  
         </com.google.android.material.card.MaterialCardView>
  
-        <TextView
-            style="@style/TextAppearance.Material3.LabelLarge"
+        <LinearLayout
+            android:id="@+id/guidanceContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:gravity="center"
-            android:text="OR"
-            android:textColor="?attr/colorOnSurfaceVariant" />
- 
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/shizukuCard"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:visibility="gone"
-            style="?attr/materialCardViewOutlinedStyle"
-            app:cardCornerRadius="24dp"
-            app:strokeColor="?attr/colorOutlineVariant">
- 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="24dp">
- 
-                <TextView
-                    style="@style/TextAppearance.Material3.TitleLarge"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Shizuku"
-                    android:textColor="?attr/colorOnSurface"
-                    android:textStyle="bold" />
- 
-                <TextView
-                    style="@style/TextAppearance.Material3.BodyMedium"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="If Shizuku is already running, CurBox can use it instead of Direct ADB."
-                    android:textColor="?attr/colorOnSurfaceVariant" />
- 
-                <TextView
-                    android:id="@+id/shizukuStatus"
-                    style="@style/TextAppearance.Material3.BodyMedium"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:text="Checking Shizuku…"
-                    android:textColor="?attr/colorPrimary" />
- 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/shizukuButton"
-                    style="@style/Widget.Material3.Button.TonalButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="56dp"
-                    android:layout_marginTop="20dp"
-                    android:text="Use Shizuku"
-                    app:cornerRadius="16dp" />
- 
-            </LinearLayout>
- 
-        </com.google.android.material.card.MaterialCardView>
+            android:orientation="vertical"
+            android:visibility="gone" />
+
  
         <com.google.android.material.progressindicator.LinearProgressIndicator
             android:id="@+id/progressIndicator"
@@ -195,7 +140,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:gravity="center"
-            android:text="Choose Direct ADB or Shizuku to prepare privileged access."
+            android:text="@string/dax_076"
             android:textColor="?attr/colorOnSurfaceVariant" />
  
         <com.google.android.material.button.MaterialButton
@@ -204,7 +149,7 @@
             android:layout_height="56dp"
             android:layout_marginTop="24dp"
             android:enabled="false"
-            android:text="Continue"
+            android:text="@string/dax_087"
             app:cornerRadius="16dp" />
  
     </LinearLayout>

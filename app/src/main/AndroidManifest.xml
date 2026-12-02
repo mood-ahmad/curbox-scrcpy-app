@@ -20,6 +20,8 @@
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <!-- Required for Horus Eye and Direct ADB network access. -->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -27,25 +29,25 @@
     <!-- Required for monitoring Wi-Fi and network state changes. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
-    <!-- Required by the legacy mDNS compatibility path when CurBox acquires
+    <!-- Required by the legacy mDNS compatibility path when Horus acquires
          WifiManager.MulticastLock during Direct ADB discovery. -->
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
 
-    <!-- Granted once through a privileged backend so CurBox can write secure
+    <!-- Granted once through a privileged backend so Horus can write secure
          settings directly where supported. -->
     <uses-permission
         android:name="android.permission.WRITE_SECURE_SETTINGS"
         tools:ignore="ProtectedPermissions" />
 
     <application
-        android:name=".Curbox"
+        android:name=".HorusApplication"
         android:allowBackup="true"
         android:hardwareAccelerated="true"
-        android:icon="@drawable/curbox_launcher"
+        android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
-        android:roundIcon="@drawable/curbox_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Curbox"
+        android:theme="@style/Theme.Horus"
         tools:targetApi="34">
 
         <activity
@@ -53,14 +55,14 @@
             android:excludeFromRecents="true"
             android:exported="false"
             android:launchMode="singleTop"
-            android:theme="@style/Theme.Curbox.TransparentDialog" />
+            android:theme="@style/Theme.Horus.TransparentDialog" />
 
         <activity
             android:name=".ui.activity.PendingChangeReviewActivity"
             android:excludeFromRecents="true"
             android:exported="false"
             android:launchMode="singleTop"
-            android:theme="@style/Theme.Curbox.TransparentDialog" />
+            android:theme="@style/Theme.Horus.TransparentDialog" />
 
         <activity
             android:name=".ui.activity.FragmentActivity"
@@ -99,12 +101,12 @@
             android:name=".ui.activity.CrashLogActivity"
             android:process=":crash_handler"
             android:exported="false"
-            android:theme="@style/Theme.Curbox" />
+            android:theme="@style/Theme.Horus" />
 
         <service
             android:name=".services.AppBlockerService"
             android:exported="true"
-            android:label="Curbox App Blocker"
+            android:label="Horus App Blocker"
             android:process=":app_blocker_service"
             android:foregroundServiceType="specialUse"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
@@ -184,14 +186,6 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
-        <provider
-            android:name="rikka.shizuku.ShizukuProvider"
-            android:authorities="${applicationId}.shizuku"
-            android:enabled="true"
-            android:exported="true"
-            android:multiprocess="false"
-            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
-
         <meta-data
             android:name="android.app.shortcuts"
             android:resource="@xml/shortcuts" />
@@ -233,7 +227,7 @@
             android:theme="@style/zxing_CaptureTheme"
             android:windowSoftInputMode="stateAlwaysHidden" />
 
-        <!-- Curbox API: bound service other apps talk to, Shizuku style -->
+        <!-- Horus API: bound service other apps talk to, Shizuku style -->
         <service
             android:name=".api.CurboxApiService"
             android:exported="true">
@@ -243,12 +237,12 @@
             </intent-filter>
         </service>
 
-        <!-- Curbox API: the Allow or Deny screen a client opens to ask for access -->
+        <!-- Horus API: the Allow or Deny screen a client opens to ask for access -->
         <activity
             android:name=".api.ApiPermissionActivity"
             android:exported="true"
             android:excludeFromRecents="true"
-            android:theme="@style/Theme.Curbox.TransparentDialog">
+            android:theme="@style/Theme.Horus.TransparentDialog">
 
             <intent-filter>
                 <action android:name="neth.iecal.curbox.api.REQUEST_PERMISSION" />

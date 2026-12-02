@@ -16,16 +16,23 @@
             android:layout_height="wrap_content">
 
             <HorizontalScrollView
+                android:layoutDirection="ltr"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:overScrollMode="never"
                 android:scrollbars="none">
 
                 <TextView
+        android:layoutDirection="ltr"
+        android:textDirection="ltr"
                     android:id="@+id/ascii_art"
+                    android:shadowColor="@color/ascii_glow_strong"
+                    android:shadowDx="0"
+                    android:shadowDy="0"
+                    android:shadowRadius="6"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:alpha="0.5"
+                    android:alpha="0.3"
                     android:breakStrategy="simple"
                     android:ellipsize="none"
                     android:fontFamily="monospace"
@@ -48,7 +55,7 @@
                 <RelativeLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="100dp">
+                    android:layout_marginTop="132dp">
 
                     <Button
                         android:id="@+id/open_menu"
@@ -85,11 +92,27 @@
                     </LinearLayout>
                 </RelativeLayout>
 
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    app:cardBackgroundColor="?attr/colorSurfaceContainer"
+                    app:cardCornerRadius="28dp"
+                    app:cardElevation="0dp"
+                    app:strokeWidth="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="8dp"
+                        android:paddingVertical="12dp">
+
                 <neth.iecal.curbox.ui.views.WeeklyBarGraphView
                     android:id="@+id/weekly_bar_graph"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
+                    android:layout_marginTop="4dp"
                     android:contentDescription="@string/usage_daily_chart_description"
                     android:padding="0dp" />
 
@@ -97,7 +120,7 @@
                     android:id="@+id/week_navigation_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginTop="0dp"
                     android:gravity="center">
 
                     <ImageButton
@@ -130,38 +153,52 @@
                         app:tint="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
 
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/app_usage_recycler_view"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="32dp"
+                    android:layout_marginTop="20dp"
                     android:clipToPadding="false"
                     android:nestedScrollingEnabled="false"
                     android:paddingBottom="16dp"
                     app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
 
-                <Space
-                    android:layout_width="1dp"
-                    android:layout_height="300dp" />
             </LinearLayout>
         </FrameLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <LinearLayout
+    <androidx.core.widget.NestedScrollView
         android:id="@+id/welcome_state"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:paddingHorizontal="40dp"
-        android:paddingBottom="96dp"
+        android:fillViewport="true"
+        android:overScrollMode="never"
         android:visibility="gone">
 
+    <LinearLayout
+        android:id="@+id/welcome_content"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="32dp"
+        android:paddingTop="40dp"
+        android:paddingBottom="140dp">
+
         <TextView
+        android:layoutDirection="ltr"
+        android:textDirection="ltr"
             android:id="@+id/welcome_ascii"
+                    android:shadowColor="@color/ascii_glow"
+                    android:shadowDx="0"
+                    android:shadowDy="0"
+                    android:shadowRadius="4"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:alpha="0.6"
+            android:alpha="0.9"
             android:breakStrategy="simple"
             android:ellipsize="none"
             android:fontFamily="monospace"
@@ -170,7 +207,7 @@
             android:lineSpacingMultiplier="0.85"
             android:singleLine="false"
             android:text="@string/ascii_hello"
-            android:textSize="4sp" />
+            android:textSize="5sp" />
 
         <TextView
             android:layout_width="match_parent"
@@ -180,7 +217,7 @@
             android:gravity="center"
             android:text="@string/usage_welcome_title"
             android:textColor="?attr/colorOnSurface"
-            android:textSize="48sp"
+            android:textSize="40sp"
             android:textStyle="bold" />
 
         <TextView
@@ -219,6 +256,7 @@
             android:text="@string/join_the_discord" />
 
     </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 
     <LinearLayout
         android:id="@+id/loading_overlay"

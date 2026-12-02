@@ -69,7 +69,7 @@ class FragmentActivity : AppCompatActivity() {
             OnboardingFragment.FRAGMENT_ID
         ) {
             setTheme(
-                R.style.Theme_Curbox_Onboarding
+                R.style.Theme_Horus_Onboarding
             )
         }
 
@@ -109,12 +109,60 @@ class FragmentActivity : AppCompatActivity() {
         maybeShowTermsConsent()
         maybeShowWhatsNew()
 
+        supportFragmentManager.registerFragmentLifecycleCallbacks(
+            object : androidx.fragment.app.FragmentManager.FragmentLifecycleCallbacks() {
+                override fun onFragmentViewCreated(
+                    fm: androidx.fragment.app.FragmentManager,
+                    f: androidx.fragment.app.Fragment,
+                    v: android.view.View,
+                    savedInstanceState: Bundle?
+                ) {
+                    v.post {
+                        applyNavClearance(v)
+                        neth.iecal.curbox.ui.views.TopFade.applyTopInset(v, lastSystemTop)
+                    }
+                }
+            },
+            true
+        )
+
         val bottomNav =
             findViewById<
                 com.google.android.material.bottomnavigation.BottomNavigationView
                 >(
                 R.id.bottom_nav
             )
+
+        setupNavGlass()
+
+        // Soft fade under the status bar (content scrolls under it).
+        val topFade = neth.iecal.curbox.ui.views.TopFade.FadeView(this)
+        findViewById<android.view.ViewGroup>(R.id.main).addView(
+            topFade,
+            android.widget.RelativeLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                0
+            ).apply { addRule(android.widget.RelativeLayout.ALIGN_PARENT_TOP) }
+        )
+
+        // Thin soft fade in the gap around the nav pill (under the pill).
+        val bottomFade = neth.iecal.curbox.ui.views.BottomFadeView(this)
+        run {
+            val main = findViewById<android.view.ViewGroup>(R.id.main)
+            val nav = findViewById<android.view.View>(R.id.bottom_nav)
+            main.addView(
+                bottomFade,
+                main.indexOfChild(nav),
+                android.widget.RelativeLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    bottomFade.heightFor((12 * resources.displayMetrics.density).toInt())
+                ).apply { addRule(android.widget.RelativeLayout.ALIGN_PARENT_BOTTOM) }
+            )
+            nav.viewTreeObserver.addOnPreDrawListener {
+                bottomFade.visibility = nav.visibility
+                true
+            }
+        }
 
         ViewCompat.setOnApplyWindowInsetsListener(
             findViewById(
@@ -142,12 +190,58 @@ class FragmentActivity : AppCompatActivity() {
                     )
                 }
 
+            // The status bar inset goes to the screen content (and the fade
+            // view) instead of this root, so lists can scroll under it.
             v.setPadding(
                 systemBars.left,
-                systemBars.top,
+                0,
                 systemBars.right,
                 bottomPadding
             )
+            lastSystemTop = systemBars.top
+            topFade.layoutParams = (topFade.layoutParams as android.widget.RelativeLayout.LayoutParams).apply {
+                height = topFade.heightFor(systemBars.top)
+            }
+            topFade.setInset(systemBars.top)
+
+            // Floating bottom bar: lift it above the system bar and keep
+            // page content clear of it.
+            val density =
+                resources.displayMetrics.density
+
+            (bottomNav.layoutParams as? android.view.ViewGroup.MarginLayoutParams)
+                ?.let { lp ->
+                    lp.bottomMargin =
+                        (12 * density).toInt() +
+                        systemBars.bottom
+                    bottomNav.layoutParams = lp
+                }
+
+            bottomFade.setGap(
+                (12 * density).toInt() + systemBars.bottom
+            )
+
+            // Content runs full height, under the floating bar: the bar's own
+            // rounded shape is its only edge. Scrollers get bottom padding
+            // (clipToPadding=false) so the last item scrolls fully clear.
+            lastSystemBottom = systemBars.bottom
+
+            findViewById<android.view.View>(
+                R.id.fragment_holder
+            )?.let { holder ->
+                (holder.layoutParams as? android.view.ViewGroup.MarginLayoutParams)
+                    ?.let { lp ->
+                        lp.bottomMargin = 0
+                        holder.layoutParams = lp
+                    }
+            }
+
+            supportFragmentManager.fragments.forEach { f ->
+                f.view?.let {
+                    applyNavClearance(it)
+                    neth.iecal.curbox.ui.views.TopFade.applyTopInset(it, lastSystemTop)
+                }
+            }
 
             insets
         }
@@ -282,7 +376,7 @@ class FragmentActivity : AppCompatActivity() {
                                 )
 
                             setIcon(
-                                R.drawable.baseline_settings_24
+                                R.drawable.ic_nav_settings
                             )
                         }
                 }
@@ -319,6 +413,26 @@ class FragmentActivity : AppCompatActivity() {
                     switchTab(
                         item.itemId
                     )
+
+                    // Small pop on the selected tab, like a tap response.
+                    bottomNav
+                        .findViewById<android.view.View>(
+                            item.itemId
+                        )
+                        ?.let { tab ->
+                            tab.animate()
+                                .scaleX(1.15f)
+                                .scaleY(1.15f)
+                                .setDuration(110L)
+                                .withEndAction {
+                                    tab.animate()
+                                        .scaleX(1f)
+                                        .scaleY(1f)
+                                        .setDuration(160L)
+                                        .start()
+                                }
+                                .start()
+                        }
 
                     true
                 }
@@ -500,8 +614,6 @@ class FragmentActivity : AppCompatActivity() {
                 "tab_usage",
             R.id.nav_focus to
                 "tab_focus",
-            R.id.nav_direct_access to
-                "tab_direct_access",
             R.id.nav_reducers to
                 "tab_reducers",
             R.id.nav_info to
@@ -517,9 +629,6 @@ class FragmentActivity : AppCompatActivity() {
 
             R.id.nav_focus ->
                 FocusFragment()
-
-            R.id.nav_direct_access ->
-                DirectAccessFragment()
 
             R.id.nav_reducers ->
                 ReducersFragment()
@@ -626,6 +735,114 @@ class FragmentActivity : AppCompatActivity() {
             showTab(
                 itemId
             )
+        }
+    }
+
+    private var lastSystemBottom = 0
+    private var lastSystemTop = 0
+
+    /**
+     * Real backdrop blur behind the floating nav pill on Android 12+ (API 31).
+     * Older devices, or any failure, keep the translucent glass fill, which is
+     * more opaque there so it stays readable without blur.
+     */
+    private fun setupNavGlass() {
+        // Readability first: the pill is an opaque fill (no live blur layer,
+        // which painted an opaque blob over the items on some screens).
+        //
+        // Children are clipped to the pill's rounded shape. The selected tab
+        // highlight has its own, smaller corner radius, so without this it
+        // paints past the pill's rounded ends and shows as a coloured block
+        // at the edge of the bar.
+        val nav =
+            findViewById<android.view.View>(R.id.bottom_nav)
+                ?: return
+
+        val radius =
+            34 * resources.displayMetrics.density
+
+        nav.outlineProvider =
+            object : android.view.ViewOutlineProvider() {
+                override fun getOutline(
+                    view: android.view.View,
+                    outline: android.graphics.Outline
+                ) {
+                    outline.setRoundRect(
+                        0,
+                        0,
+                        view.width,
+                        view.height,
+                        radius
+                    )
+                }
+            }
+
+        nav.clipToOutline = true
+    }
+
+    private val navClearancePx: Int
+        get() {
+            val nav = findViewById<android.view.View>(R.id.bottom_nav)
+            return if (nav != null && nav.visibility == android.view.View.VISIBLE) {
+                (92 * resources.displayMetrics.density).toInt() + lastSystemBottom
+            } else {
+                0
+            }
+        }
+
+    /**
+     * Gives each top-level vertical scroller bottom padding equal to the
+     * floating bar clearance, without clipping to it.
+     */
+    private fun applyNavClearance(root: android.view.View) {
+        // A screen whose own layout already ends in a pinned row (buttons
+        // under a scrolling output) asks for the padding on its root, so the
+        // row clears the bar instead of sitting under it.
+        if (root.tag == "navClearanceRoot" && root is android.view.ViewGroup) {
+            val applied = root.getTag(R.id.main) as? Int ?: 0
+            val base = root.paddingBottom - applied
+            root.clipToPadding = false
+            root.setPadding(
+                root.paddingLeft,
+                root.paddingTop,
+                root.paddingRight,
+                base + navClearancePx
+            )
+            root.setTag(R.id.main, navClearancePx)
+            return
+        }
+        var handled = false
+        fun visit(v: android.view.View, insideScroller: Boolean) {
+            val isScroller =
+                (v is androidx.core.widget.NestedScrollView) ||
+                    (v is android.widget.ScrollView) ||
+                    (v is androidx.recyclerview.widget.RecyclerView) ||
+                    (v is android.widget.ListView)
+            if (v.tag == "noNavClearance") {
+                handled = true
+                return
+            }
+            if (isScroller && !insideScroller) {
+                handled = true
+                val tag = v.getTag(R.id.main) as? Int ?: 0
+                val base = v.paddingBottom - tag
+                (v as? android.view.ViewGroup)?.clipToPadding = false
+                v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, base + navClearancePx)
+                v.setTag(R.id.main, navClearancePx)
+                return
+            }
+            if (v is android.view.ViewGroup) {
+                for (i in 0 until v.childCount) visit(v.getChildAt(i), insideScroller || isScroller)
+            }
+        }
+        visit(root, false)
+        // Screens without any scroller (plain stacked views): pad the root itself.
+        if (!handled && root is android.view.ViewGroup) {
+            val tag = root.getTag(R.id.main) as? Int ?: 0
+            val base = root.paddingBottom - tag
+            root.clipToPadding = false
+            root.setPadding(root.paddingLeft, root.paddingTop, root.paddingRight, base + navClearancePx)
+            root.setTag(R.id.main, navClearancePx)
         }
     }
 }

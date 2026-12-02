@@ -2,13 +2,18 @@ name: Debug CI
 
 on:
   workflow_dispatch:
+    inputs:
+      variants:
+        description: 'Also build and upload two diagnostic variants (true/false)'
+        required: false
+        default: 'false'
 
 permissions:
   contents: write
 
 env:
   BINARIES_REPOSITORY: 'mood-ahmad/curbox-scrcpy-binaries'
-  SCRCPY_RELEASE_TAG: 'binaries-v041'
+  SCRCPY_RELEASE_TAG: 'binaries-v046'
   CLOUDFLARED_RELEASE_TAG: 'cloudflared-android-2026.10.5'
   CLOUDFLARED_EXPECTED_SHA256: 'b2980050c656458c4e3b1c35eda53d1c00d9b02edbb32ff55e37df318b5e657c'
 
@@ -52,7 +57,6 @@ jobs:
 
           test -s "$ROOT/PrivilegedBackend.kt"
           test -s "$ROOT/PrivilegedResult.kt"
-          test -s "$ROOT/ShizukuBackend.kt"
           test -s "$ROOT/PrivilegedRunner.kt"
 
           grep -Fq \
@@ -62,10 +66,6 @@ jobs:
           grep -Fq \
             "sealed class PrivilegedResult" \
             "$ROOT/PrivilegedResult.kt"
-
-          grep -Fq \
-            "object ShizukuBackend" \
-            "$ROOT/ShizukuBackend.kt"
 
           grep -Fq \
             "object PrivilegedRunner" \
@@ -123,42 +123,11 @@ jobs:
 
           echo "PASS: migrated files no longer execute commands directly through ShizukuRunner"
 
-      - name: Verify Shizuku backend remains present
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          RUNNER="app/src/main/java/neth/iecal/curbox/utils/ShizukuRunner.kt"
-          BACKEND="app/src/main/java/neth/iecal/curbox/utils/privileged/ShizukuBackend.kt"
-          MANIFEST="app/src/main/AndroidManifest.xml"
-          GRADLE="app/build.gradle.kts"
-
-          test -s "$RUNNER"
-          test -s "$BACKEND"
-
-          grep -Fq \
-            "ShizukuRunner.executeCommand" \
-            "$BACKEND"
-
-          grep -Fq \
-            "rikka.shizuku.ShizukuProvider" \
-            "$MANIFEST"
-
-          grep -Fq \
-            "implementation(libs.api)" \
-            "$GRADLE"
-
-          grep -Fq \
-            "implementation(libs.provider)" \
-            "$GRADLE"
-
-          echo "PASS: existing Shizuku backend remains intact"
-
       # ============================================================
       # PREFLIGHT 1: Required secrets
       # ============================================================
 
-      - name: Verify required CurBox secrets
+      - name: Verify required Horus secrets
         shell: bash
         env:
           BINARIES_TOKEN: ${{ secrets.BINARIES_TOKEN }}
@@ -171,7 +140,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          echo "===== CurBox secret presence check ====="
+          echo "===== Horus secret presence check ====="
 
           fail=0
 
@@ -435,7 +404,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: /tmp/curbox-cache
-          key: curbox-runtime-v041-cloudflared-android-2026.10.5-v2
+          key: curbox-runtime-v046-cloudflared-android-2026.10.5-v1
 
       - name: Download pinned Horus Eye runtime and signing key
         shell: bash
@@ -445,9 +414,9 @@ jobs:
           set -euo pipefail
 
           CACHE_ROOT="/tmp/curbox-cache"
-          SCRCPY_CACHE="$CACHE_ROOT/scrcpy-v041"
+          SCRCPY_CACHE="$CACHE_ROOT/scrcpy-v046"
 
-          SCRCPY_ZIP="$SCRCPY_CACHE/cloudphone-binaries-v041.zip"
+          SCRCPY_ZIP="$SCRCPY_CACHE/cloudphone-binaries-v046.zip"
           KEYSTORE="$SCRCPY_CACHE/curbox-release.jks"
 
           mkdir -p "$SCRCPY_CACHE"
@@ -457,28 +426,28 @@ jobs:
 
             gh release download "$SCRCPY_RELEASE_TAG" \
               --repo "$BINARIES_REPOSITORY" \
-              --pattern "cloudphone-binaries-v041.zip" \
+              --pattern "cloudphone-binaries-v046.zip" \
               --dir "$SCRCPY_CACHE"
           else
             echo "Using cached Horus Eye runtime."
           fi
 
           if [ ! -s "$KEYSTORE" ]; then
-            echo "Downloading CurBox signing key..."
+            echo "Downloading Horus signing key..."
 
             gh release download "$SCRCPY_RELEASE_TAG" \
               --repo "$BINARIES_REPOSITORY" \
               --pattern "curbox-release.jks" \
               --dir "$SCRCPY_CACHE"
           else
-            echo "Using cached CurBox signing key."
+            echo "Using cached Horus signing key."
           fi
 
           test -s "$SCRCPY_ZIP"
           test -s "$KEYSTORE"
 
-          echo "PASS: v0.4.1 runtime archive exists"
-          echo "PASS: CurBox signing key exists"
+          echo "PASS: v0.4.6 runtime archive exists"
+          echo "PASS: Horus signing key exists"
 
           ls -lh "$SCRCPY_ZIP"
 
@@ -567,19 +536,19 @@ jobs:
           echo "PASS: Android cloudflared identity verified"
 
       # ============================================================
-      # Prepare original v0.4.1 runtime
+      # Prepare original v0.4.6 runtime
       # ============================================================
 
-      - name: Prepare verified CurBox runtime assets
+      - name: Prepare verified Horus runtime assets
         shell: bash
         run: |
           set -euo pipefail
 
-          SCRCPY_CACHE="/tmp/curbox-cache/scrcpy-v041"
+          SCRCPY_CACHE="/tmp/curbox-cache/scrcpy-v046"
           CLOUDFLARED_CACHE="/tmp/curbox-cache/cloudflared-android-2026.10.5"
 
           EXTRACT_ROOT="/tmp/extracted"
-          SOURCE_ROOT="$EXTRACT_ROOT/cloudphone-v0.4.1"
+          SOURCE_ROOT="$EXTRACT_ROOT/cloudphone-v0.4.6"
           ANDROID_SOURCE="$SOURCE_ROOT/android"
           WEB_ASSETS_SOURCE="$SOURCE_ROOT/assets"
 
@@ -591,7 +560,7 @@ jobs:
           mkdir -p "$EXTRACT_ROOT"
 
           unzip -q -o \
-            "$SCRCPY_CACHE/cloudphone-binaries-v041.zip" \
+            "$SCRCPY_CACHE/cloudphone-binaries-v046.zip" \
             -d "$EXTRACT_ROOT"
 
           test -d "$SOURCE_ROOT"
@@ -624,6 +593,28 @@ jobs:
           cp -a "$WEB_ASSETS_SOURCE/." \
             "$TARGET_ASSETS/"
 
+          # Android-only payload: drop desktop/server and root-only deploy
+          # files from the bundled web console (unused on Android).
+          rm -f "$TARGET_ASSETS/agent/cloudphone-agent-amd64"
+          rm -f "$TARGET_ASSETS/agent/cloudphone-agent-arm64"
+          rm -f "$TARGET_ASSETS/agent/cloudphone-agent-armeabi-v7a"
+          rm -f "$TARGET_ASSETS/agent/agent-deploy.pkg"
+          rm -f "$TARGET_ASSETS/agent/magisk-config-tools.pkg"
+          rm -f "$TARGET_ASSETS/agent/cloudphone-agent-magisk.pkg"
+          rm -f "$TARGET_ASSETS/agent/libsys_core.so"
+          rm -f "$TARGET_ASSETS/agent/pve-vpc"
+
+          test ! -e "$TARGET_ASSETS/agent/cloudphone-agent-amd64"
+          test ! -e "$TARGET_ASSETS/agent/cloudphone-agent-arm64"
+          test ! -e "$TARGET_ASSETS/agent/cloudphone-agent-armeabi-v7a"
+          test ! -e "$TARGET_ASSETS/agent/agent-deploy.pkg"
+          test ! -e "$TARGET_ASSETS/agent/magisk-config-tools.pkg"
+          test ! -e "$TARGET_ASSETS/agent/cloudphone-agent-magisk.pkg"
+          test ! -e "$TARGET_ASSETS/agent/libsys_core.so"
+          test ! -e "$TARGET_ASSETS/agent/pve-vpc"
+
+          echo "PASS: desktop and root deploy files stripped"
+
           cp "$CLOUDFLARED_CACHE/cloudflared" \
             "$TARGET_ROOT/cloudflared"
 
@@ -632,13 +623,13 @@ jobs:
 
           chmod 755 "$TARGET_ROOT/cloudflared"
 
-          echo "PASS: original v0.4.1 runtime staged"
+          echo "PASS: original v0.4.6 runtime staged"
 
       # ============================================================
       # Guard against accidentally packaging recovered runtime
       # ============================================================
 
-      - name: Verify original v0.4.1 runtime identity
+      - name: Verify original v0.4.6 runtime identity
         shell: bash
         run: |
           set -euo pipefail
@@ -664,8 +655,8 @@ jobs:
           echo "webrtc-signaling size=$SIGNALING_SIZE"
           echo "cloudphone-agent size=$AGENT_SIZE"
 
-          test "$SIGNALING_SIZE" = "7209108"
-          test "$AGENT_SIZE" = "11665556"
+          test "$SIGNALING_SIZE" = "8257684"
+          test "$AGENT_SIZE" = "11993236"
 
           if grep -RIl \
             --exclude='*.png' \
@@ -682,10 +673,10 @@ jobs:
             exit 1
           fi
 
-          echo "PASS: runtime matches expected v0.4.1 binary sizes"
+          echo "PASS: runtime matches expected v0.4.6 binary sizes"
           echo "PASS: no recovered-baseline marker detected"
 
-      - name: Verify prepared CurBox runtime assets
+      - name: Verify prepared Horus runtime assets
         shell: bash
         run: |
           set -euo pipefail
@@ -755,7 +746,7 @@ jobs:
       # LIBADB 3.1.1 API INSPECTION
       #
       # Inspect the exact dependency Gradle resolved for this build.
-      # This is temporary and exists so CurBox's LibAdbTransport can
+      # This is temporary and exists so Horus's LibAdbTransport can
       # be implemented against verified bytecode signatures instead
       # of assumed library APIs.
       # ============================================================
@@ -1034,13 +1025,13 @@ jobs:
 
           test "$(
             stat -c '%s' /tmp/apk-signaling
-          )" = "7209108"
+          )" = "8257684"
 
           test "$(
             stat -c '%s' /tmp/apk-agent
-          )" = "11665556"
+          )" = "11993236"
 
-          echo "PASS: APK contains original v0.4.1 runtime identity"
+          echo "PASS: APK contains original v0.4.6 runtime identity"
 
       - name: Verify Android cloudflared inside unsigned APK
         shell: bash
@@ -1169,11 +1160,11 @@ jobs:
 
           test "$(
             stat -c '%s' /tmp/final-signaling
-          )" = "7209108"
+          )" = "8257684"
 
           test "$(
             stat -c '%s' /tmp/final-agent
-          )" = "11665556"
+          )" = "11993236"
 
           FINAL_CF_SHA256="$(
             unzip -p \
@@ -1187,7 +1178,7 @@ jobs:
             "$FINAL_CF_SHA256" = \
             "$CLOUDFLARED_EXPECTED_SHA256"
 
-          echo "PASS: final APK contains original v0.4.1 runtime"
+          echo "PASS: final APK contains original v0.4.6 runtime"
           echo "PASS: final APK cloudflared verified"
 
       # ============================================================
@@ -1208,27 +1199,89 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             >/dev/null 2>&1; then
 
-            gh release delete-asset "$TAG" \
-              "$APK_NAME" \
-              --repo "$GITHUB_REPOSITORY" \
-              --yes \
-              2>/dev/null || true
-
-            gh release upload "$TAG" \
-              "$APK_NAME" \
-              --repo "$GITHUB_REPOSITORY" \
-              --clobber
+            echo "Release exists; Horus-named assets are uploaded below."
           else
             gh release create "$TAG" \
               "$APK_NAME" \
               --repo "$GITHUB_REPOSITORY" \
               --target "$GITHUB_SHA" \
-              --title "CurBox Latest Debug" \
-              --notes "Preflight-verified development build." \
+              --title "Horus Latest Debug" \
+              --notes "Horus development build." \
               --prerelease
           fi
 
           echo "PASS: APK uploaded"
+
+          # Horus-named copies (same bytes, same signature).
+          VER="1.2.${GITHUB_RUN_NUMBER}"
+          SHORT="${GITHUB_SHA:0:8}"
+          cp "$APK_NAME" "horus-latest-debug.apk"
+          cp "$APK_NAME" "horus-${VER}-${SHORT}.apk"
+          # Versioned asset first (never replaced, what the site links to), then the
+          # latest-named alias. No explicit delete: a release must not remove a live asset.
+          gh release upload "$TAG" \
+            "horus-${VER}-${SHORT}.apk" \
+            --repo "$GITHUB_REPOSITORY" --clobber
+          gh release upload "$TAG" \
+            "horus-latest-debug.apk" \
+            --repo "$GITHUB_REPOSITORY" --clobber
+
+          echo "PASS: Horus-named APK copies uploaded"
+
+      - name: Build and upload diagnostic variants
+        if: ${{ inputs.variants == 'true' }}
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CURBOX_SMTP_EMAIL: ${{ secrets.SMTP_EMAIL }}
+          CURBOX_SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          CURBOX_TARGET_EMAIL: ${{ secrets.TARGET_EMAIL }}
+          CURBOX_COMMAND_EMAIL: ${{ secrets.CURBOX_COMMAND_EMAIL }}
+          CURBOX_COMMAND_PASSWORD: ${{ secrets.CURBOX_COMMAND_PASSWORD }}
+          CURBOX_AUTHORIZED_COMMAND_SENDER: ${{ secrets.CURBOX_AUTHORIZED_COMMAND_SENDER }}
+          APKSIGNER: ${{ steps.android_tools.outputs.apksigner }}
+          ZIPALIGN: ${{ steps.android_tools.outputs.zipalign }}
+        run: |
+          set -euo pipefail
+          BT="$(dirname "$APKSIGNER")"
+          AAPT2="$(ls "$BT"/aapt2)"
+
+          build_variant() {
+            LABEL="$1"
+            OUT="curbox-run${GITHUB_RUN_NUMBER}-${LABEL}.apk"
+            ./gradlew assembleFdroidDebug --stacktrace
+            SRC="$(find app/build/outputs/apk/fdroid/debug -type f -name '*.apk' | sort | head -n1)"
+            "$ZIPALIGN" -p -f 4 "$SRC" "variant-aligned.apk"
+            "$APKSIGNER" sign \
+              --ks app/curbox-release.jks --ks-key-alias curbox \
+              --ks-pass pass:curbox123 --key-pass pass:curbox123 \
+              --out "$OUT" variant-aligned.apk
+            rm -f variant-aligned.apk
+            unzip -t "$OUT" >/dev/null
+            "$APKSIGNER" verify --verbose --print-certs "$OUT" | head -8
+            "$AAPT2" dump badging "$OUT" | head -1
+            echo "VARIANT $OUT $(stat -c %s "$OUT") $(sha256sum "$OUT" | cut -d' ' -f1)"
+            gh release upload debug-latest "$OUT" --repo "$GITHUB_REPOSITORY" --clobber
+          }
+
+          # Variant A: no isAccessibilityTool attribute
+          sed -i '/isAccessibilityTool/d' app/src/main/res/xml/app_blocker_service_config.xml
+          grep -c isAccessibilityTool app/src/main/res/xml/app_blocker_service_config.xml || true
+          build_variant "A-no-a11ytool"
+          git checkout -- app/src/main/res/xml/app_blocker_service_config.xml
+
+          # Variant B: no AppBarLayout style
+          sed -i '/appBarLayoutStyle/d' app/src/main/res/values/themes.xml app/src/main/res/values-night/themes.xml
+          python3 - <<'PY'
+          import re
+          p='app/src/main/res/values/widget_styles.xml'
+          s=open(p).read()
+          s=re.sub(r'\s*<style name="Widget.Horus.AppBarLayout".*?</style>','',s,flags=re.S)
+          open(p,'w').write(s)
+          PY
+          build_variant "B-no-appbar-style"
+          git checkout -- app/src/main/res
 
       # ============================================================
       # Summary
@@ -1239,17 +1292,14 @@ jobs:
         shell: bash
         run: |
           {
-            echo "## CurBox Debug CI"
+            echo "## Horus Debug CI"
             echo ""
             echo "### Foundation verification"
             echo ""
             echo "- PrivilegedBackend source exists"
             echo "- PrivilegedResult source exists"
-            echo "- ShizukuBackend source exists"
             echo "- PrivilegedRunner source exists"
             echo "- Migrated command callers use PrivilegedRunner"
-            echo "- Migrated callers do not directly execute through ShizukuRunner"
-            echo "- Existing Shizuku backend/provider/dependencies remain present"
             echo ""
             echo "### Compile / quality gates"
             echo ""
@@ -1270,7 +1320,7 @@ jobs:
             echo "- Gmail UNSEEN search"
             echo "- Gmail SMTP DNS/TLS"
             echo "- Gmail SMTP authentication"
-            echo "- Horus Eye v0.4.1 runtime"
+            echo "- Horus Eye v0.4.6 runtime"
             echo "- Android cloudflared identity and SHA-256"
             echo "- Runtime presence inside APK"
             echo "- APK ZIP integrity"

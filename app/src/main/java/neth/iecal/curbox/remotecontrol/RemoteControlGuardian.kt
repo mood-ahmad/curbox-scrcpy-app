@@ -11,7 +11,6 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import neth.iecal.curbox.utils.privileged.PrivilegedRunner
-import rikka.shizuku.Shizuku
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
@@ -41,7 +40,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 object RemoteControlGuardian {
 
     private const val CHECK_INTERVAL_MS =
-        30_000L
+        90_000L
 
     private const val INITIAL_SETTLE_MS =
         30_000L
@@ -304,8 +303,8 @@ object RemoteControlGuardian {
     }
 
     /**
-     * Probes Shizuku binder and permission without ever requesting
-     * permission from the Guardian.
+     * Probes whether a privileged backend (Direct ADB) is ready, without ever
+     * requesting anything from the Guardian.
      *
      * Any Throwable during the probe is treated as the binder being
      * unavailable. checkSelfPermission is only called after a
@@ -316,20 +315,8 @@ object RemoteControlGuardian {
             try {
                 if (PrivilegedRunner.isAvailable()) {
                     ShizukuReadiness.READY
-                } else if (!Shizuku.pingBinder()) {
-                    ShizukuReadiness.BINDER_UNAVAILABLE
                 } else {
-                    val permission =
-                        Shizuku.checkSelfPermission()
-
-                    if (
-                        permission ==
-                        PackageManager.PERMISSION_GRANTED
-                    ) {
-                        ShizukuReadiness.READY
-                    } else {
-                        ShizukuReadiness.PERMISSION_DENIED
-                    }
+                    ShizukuReadiness.BINDER_UNAVAILABLE
                 }
             } catch (t: Throwable) {
                 ShizukuReadiness.BINDER_UNAVAILABLE
@@ -350,6 +337,17 @@ object RemoteControlGuardian {
         generation: Long
     ) {
         if (!isGuardianGenerationCurrent(generation)) {
+            return
+        }
+
+        // Pairing or connecting is running: a health check now only competes
+        // for the same CPU and, on failure, could start a repair on top of it.
+        if (neth.iecal.curbox.utils.privileged.adb.AdbConnectHint.isBusy()) {
+            EventLogger.logStage(
+                stage = "GUARDIAN_CHECK",
+                status = "SKIPPED",
+                details = "reason=direct_access_setup_running"
+            )
             return
         }
 
@@ -490,7 +488,7 @@ object RemoteControlGuardian {
 
             EventLogger.log(
                 "GUARDIAN",
-                "Check skipped: Shizuku binder is unavailable"
+                "Check skipped: Direct ADB binder is unavailable"
             )
 
             return
@@ -505,7 +503,7 @@ object RemoteControlGuardian {
 
             EventLogger.log(
                 "GUARDIAN",
-                "Check skipped: Shizuku permission is not granted"
+                "Check skipped: Direct ADB permission is not granted"
             )
 
             return

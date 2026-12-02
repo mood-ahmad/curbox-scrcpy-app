@@ -74,7 +74,7 @@ class CreateAutoDndGroupFragment : Fragment() {
         binding.fabSaveGroup.setOnClickListener {
             val name = binding.etGroupName.text.toString().trim()
             if (name.isEmpty()) {
-                binding.etGroupName.error = "Please enter a group name"
+                binding.etGroupName.error = getString(neth.iecal.curbox.R.string.hx_group_name_required)
                 return@setOnClickListener
             }
             

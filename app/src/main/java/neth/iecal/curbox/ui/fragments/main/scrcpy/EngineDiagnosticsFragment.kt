@@ -17,7 +17,7 @@ import neth.iecal.curbox.utils.privileged.PrivilegedRunner
 import java.util.concurrent.atomic.AtomicLong
 
 /**
- * Diagnostics for the CurBox remote-control engine.
+ * Diagnostics for the Horus remote-control engine.
  *
  * Shell-based diagnostics run through privileged access (Shizuku or Direct ADB).
  *
@@ -66,6 +66,10 @@ class EngineDiagnosticsFragment : Fragment() {
             requireContext()
         )
 
+        binding.btnEventLog.setOnClickListener {
+            showEventLog()
+        }
+
         binding.btnEngineStatus.setOnClickListener {
             runDiagnostic(
                 label = "Engine Status",
@@ -78,7 +82,7 @@ class EngineDiagnosticsFragment : Fragment() {
         binding.btnCheckShizuku.setOnClickListener {
             runDiagnostic(
                 label =
-                    "Check Shizuku, Files & DNS",
+                    "Check Direct ADB, Files & DNS",
                 command = """
                     set +e
 
@@ -674,6 +678,46 @@ class EngineDiagnosticsFragment : Fragment() {
         )
     }
 
+    /**
+     * Shows the general remote-control event log on its own.
+     *
+     * The navigator writes its DIRECT_ADB_NAV route-chain lines here, so
+     * this has to be reachable without running Engine Status first.
+     */
+    private fun showEventLog() {
+        if (isRunning) {
+            showAlreadyRunningToast()
+            return
+        }
+
+        appendOutput(
+            "\n══════ General Event Log ══════\n"
+        )
+
+        val events =
+            EventLogger.getAll()
+
+        if (events.isBlank()) {
+            appendOutput(
+                "[No general remote-control events recorded yet]\n"
+            )
+        } else {
+            appendOutput(
+                events
+            )
+
+            if (!events.endsWith("\n")) {
+                appendOutput(
+                    "\n"
+                )
+            }
+        }
+
+        appendOutput(
+            "\n[${getString(R.string.engine_done)}]\n"
+        )
+    }
+
     private fun appendGeneralEventLog(
         runGeneration: Long
     ) {
@@ -929,7 +973,7 @@ class EngineDiagnosticsFragment : Fragment() {
 
         clipboard.setPrimaryClip(
             ClipData.newPlainText(
-                "CurBox Engine Diagnostics",
+                "Horus Engine Diagnostics",
                 b.outputText.text
             )
         )

@@ -284,7 +284,7 @@ class WarningActivity : AppCompatActivity() {
             .setOnCancelListener {
                 finishAffinity()
             }
-            .show()
+            .show().also { neth.iecal.curbox.utils.GlassDialog.apply(it) }
 
         binding.warningMsg.text = warningScreenConfig.message.random()
 
@@ -680,7 +680,7 @@ class WarningActivity : AppCompatActivity() {
             .setMessage(R.string.nfc_tap_message)
             .setNegativeButton(R.string.cancel) { _, _ -> stopNfcUnlockScan() }
             .setOnDismissListener { stopNfcUnlockScan() }
-            .show()
+            .show().also { neth.iecal.curbox.utils.GlassDialog.apply(it) }
     }
 
     private fun stopNfcUnlockScan() {

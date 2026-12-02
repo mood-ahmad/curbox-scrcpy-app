@@ -1,6 +1,6 @@
 <resources>
     <!-- Base application theme. -->
-    <style name="Base.Theme.Curbox" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Base.Theme.Horus" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/md_theme_primary</item>
         <item name="colorOnPrimary">@color/md_theme_onPrimary</item>
         <item name="colorPrimaryContainer">@color/md_theme_primaryContainer</item>
@@ -50,16 +50,34 @@
 
         <item name="android:fontFamily">@font/inter</item>
         <item name="fontFamily">@font/inter</item>
+        <item name="android:windowAnimationStyle">@style/Animation.Horus.Activity</item>
+        <item name="materialCardViewElevatedStyle">@style/Widget.Horus.Card.Elevated</item>
+        <item name="materialCardViewFilledStyle">@style/Widget.Horus.Card.Filled</item>
+        <item name="materialCardViewOutlinedStyle">@style/Widget.Horus.Card.Outlined</item>
+        <item name="appBarLayoutStyle">@style/Widget.Horus.AppBarLayout</item>
+        <item name="materialSwitchStyle">@style/Widget.Horus.Switch</item>
+        <item name="switchStyle">@style/Widget.Horus.SwitchMaterial</item>
+        <item name="sliderStyle">@style/Widget.Horus.Slider</item>
+        <item name="popupMenuStyle">@style/Widget.Horus.PopupMenu</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Horus.Dialog</item>
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.Horus.Small</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.Horus.Medium</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.Horus.Large</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.Horus.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.Horus.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.Horus.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.Horus.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.Horus.TitleMedium</item>
     </style>
 
-    <style name="Theme.Curbox" parent="Base.Theme.Curbox" />
+    <style name="Theme.Horus" parent="Base.Theme.Horus" />
 
-    <style name="Theme.Curbox.Onboarding" parent="Theme.Curbox">
+    <style name="Theme.Horus.Onboarding" parent="Theme.Horus">
         <item name="android:fontFamily">@font/coolvetica</item>
         <item name="fontFamily">@font/coolvetica</item>
     </style>
 
-    <style name="Theme.Curbox.TransparentDialog" parent="Theme.Material3.DayNight">
+    <style name="Theme.Horus.TransparentDialog" parent="Base.Theme.Horus">
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>

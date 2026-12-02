@@ -38,7 +38,7 @@ class DirectAccessFragment : Fragment() {
         false
 
     /**
-     * Android accepted CurBox's persistent ADB identity, but the normal
+     * Android accepted Horus's persistent ADB identity, but the normal
      * Direct ADB connection failed afterwards.
      *
      * While true, the automatic-pairing button retries connection only.
@@ -47,10 +47,18 @@ class DirectAccessFragment : Fragment() {
         false
 
     /**
+     * True while the running operation is only a reconnect, not a pairing.
+     * Pairing buttons stay usable then, and starting pairing replaces the
+     * reconnect, the same as on first run.
+     */
+    private var reconnectOnly =
+        false
+
+    /**
      * True after automatic pairing encountered disabled Accessibility and
      * opened Android Accessibility Settings.
      *
-     * When CurBox resumes and Accessibility is enabled, automatic pairing
+     * When Horus resumes and Accessibility is enabled, automatic pairing
      * continues without requiring another button press.
      */
     private var waitingForAccessibilityReturn =
@@ -92,6 +100,12 @@ class DirectAccessFragment : Fragment() {
         super.onViewCreated(
             view,
             savedInstanceState
+        )
+
+        neth.iecal.curbox.ui.utils.LargeHeader.install(
+            view,
+            getString(neth.iecal.curbox.R.string.direct_access_tab),
+            view.findViewById(neth.iecal.curbox.R.id.title)
         )
 
         orchestrator =
@@ -149,6 +163,14 @@ class DirectAccessFragment : Fragment() {
         renderStatus()
     }
 
+    private fun refreshGuidance() {
+        val b = _binding ?: return
+        neth.iecal.curbox.ui.views.GuidanceCards.render(
+            b.guidanceContainer,
+            emptySet()
+        ) { refreshGuidance() }
+    }
+
     override fun onResume() {
         super.onResume()
 
@@ -157,6 +179,19 @@ class DirectAccessFragment : Fragment() {
         }
 
         renderStatus()
+        refreshGuidance()
+
+        if (
+            !operationInProgress &&
+            neth.iecal.curbox.utils.privileged.adb.WirelessEnableRequest
+                .consumeEnabled(requireContext())
+        ) {
+            startAutomaticPairing(
+                openSettingsAfterReady =
+                    true
+            )
+            return
+        }
 
         if (
             waitingForAccessibilityReturn &&
@@ -174,6 +209,7 @@ class DirectAccessFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        neth.iecal.curbox.utils.privileged.adb.NavLog.log(context, "fragment onDestroyView (cancels orchestrator)")
         waitingForAccessibilityReturn =
             false
 
@@ -200,13 +236,20 @@ class DirectAccessFragment : Fragment() {
     private fun startAutomaticPairing(
         openSettingsAfterReady: Boolean
     ) {
-        if (operationInProgress) {
+        neth.iecal.curbox.utils.privileged.adb.NavLog.log(
+            context,
+            "fragment startAutomaticPairing openSettings=$openSettingsAfterReady inProgress=$operationInProgress"
+        )
+        if (operationInProgress && !reconnectOnly) {
             return
         }
 
         val currentOrchestrator =
             orchestrator
                 ?: return
+
+        reconnectOnly =
+            false
 
         hideManualPairing()
 
@@ -229,12 +272,12 @@ class DirectAccessFragment : Fragment() {
         binding
             .autoPairButton
             .text =
-            "Automatic pairing"
+            getString(neth.iecal.curbox.R.string.dax_018)
 
         binding
             .operationStatus
             .text =
-            "Preparing automatic pairing…"
+            getString(neth.iecal.curbox.R.string.dax_019)
 
         currentOrchestrator.startAutoPairing(
             createListener(
@@ -248,6 +291,10 @@ class DirectAccessFragment : Fragment() {
                 },
 
                 onWirelessRequired = {
+                    neth.iecal.curbox.utils.privileged.adb.NavLog.log(
+                        context,
+                        "fragment: Wireless debugging required, accessibility=${isCurBoxAccessibilityEnabled()}"
+                    )
                     openSettingsWhenAccessibilityReady =
                         false
 
@@ -264,17 +311,27 @@ class DirectAccessFragment : Fragment() {
                     binding
                         .autoPairButton
                         .text =
-                        "Start automatic pairing"
-
-                    binding
-                        .operationStatus
-                        .text =
-                        "Wireless Debugging must be enabled. Enable it in Developer Options, then return to CurBox and start automatic pairing again."
+                        getString(neth.iecal.curbox.R.string.dax_008)
 
                     renderStatus()
 
-                    if (openSettingsAfterReady) {
+                    if (isCurBoxAccessibilityEnabled()) {
+                        // Switch it on for the user, then come back and resume.
+                        binding
+                            .operationStatus
+                            .text =
+                            getString(neth.iecal.curbox.R.string.dax_020)
+                        neth.iecal.curbox.utils.privileged.adb.WirelessEnableRequest
+                            .request(requireContext())
                         openDeveloperOptions()
+                    } else {
+                        binding
+                            .operationStatus
+                            .text =
+                            getString(neth.iecal.curbox.R.string.dax_021)
+                        if (openSettingsAfterReady) {
+                            openDeveloperOptions()
+                        }
                     }
                 },
 
@@ -289,7 +346,7 @@ class DirectAccessFragment : Fragment() {
 
     /**
      * Retries the normal TLS connection without requesting another pairing
-     * code. Android has already accepted CurBox's persistent ADB identity.
+     * code. Android has already accepted Horus's persistent ADB identity.
      */
     private fun retryPairedConnection() {
         if (operationInProgress) {
@@ -314,6 +371,9 @@ class DirectAccessFragment : Fragment() {
 
         hideManualPairing()
 
+        reconnectOnly =
+            true
+
         setOperationInProgress(
             true
         )
@@ -321,12 +381,12 @@ class DirectAccessFragment : Fragment() {
         binding
             .autoPairButton
             .text =
-            "Retry connection"
+            getString(neth.iecal.curbox.R.string.dax_017)
 
         binding
             .operationStatus
             .text =
-            "CurBox is already paired. Retrying the Direct ADB connection…"
+            getString(neth.iecal.curbox.R.string.dax_023)
 
         currentOrchestrator.ensureConnected(
             createListener(
@@ -344,12 +404,12 @@ class DirectAccessFragment : Fragment() {
                     binding
                         .autoPairButton
                         .text =
-                        "Start automatic pairing"
+                        getString(neth.iecal.curbox.R.string.dax_008)
 
                     binding
                         .operationStatus
                         .text =
-                        "The saved Direct ADB pairing could not be restored. Start automatic pairing to repair it."
+                        getString(neth.iecal.curbox.R.string.dax_024)
 
                     renderStatus()
                 },
@@ -384,6 +444,9 @@ class DirectAccessFragment : Fragment() {
         settingsOpenedForCurrentAttempt =
             false
 
+        reconnectOnly =
+            true
+
         setOperationInProgress(
             true
         )
@@ -391,7 +454,7 @@ class DirectAccessFragment : Fragment() {
         binding
             .operationStatus
             .text =
-            "Restoring Direct Access…"
+            getString(neth.iecal.curbox.R.string.dax_027)
 
         currentOrchestrator.ensureConnected(
             createListener(
@@ -406,12 +469,12 @@ class DirectAccessFragment : Fragment() {
                     binding
                         .autoPairButton
                         .text =
-                        "Start automatic pairing"
+                        getString(neth.iecal.curbox.R.string.dax_008)
 
                     binding
                         .operationStatus
                         .text =
-                        "The stored Direct Access identity could not reconnect. Use automatic pairing to repair the connection."
+                        getString(neth.iecal.curbox.R.string.dax_026)
 
                     renderStatus()
                 }
@@ -420,7 +483,7 @@ class DirectAccessFragment : Fragment() {
     }
 
     private fun startManualPairing() {
-        if (operationInProgress) {
+        if (operationInProgress && !reconnectOnly) {
             return
         }
 
@@ -458,7 +521,7 @@ class DirectAccessFragment : Fragment() {
             binding
                 .manualPairingCodeLayout
                 .error =
-                "Enter the 6-digit pairing code."
+                getString(neth.iecal.curbox.R.string.dax_028)
 
             return
         }
@@ -468,6 +531,9 @@ class DirectAccessFragment : Fragment() {
             .error =
             null
 
+        reconnectOnly =
+            false
+
         setOperationInProgress(
             true
         )
@@ -475,7 +541,7 @@ class DirectAccessFragment : Fragment() {
         binding
             .operationStatus
             .text =
-            "Pairing manually…"
+            getString(neth.iecal.curbox.R.string.dax_029)
 
         currentOrchestrator.pairAndConnect(
             pairingCode =
@@ -496,7 +562,7 @@ class DirectAccessFragment : Fragment() {
                             .text =
                             buildString {
                                 append(
-                                    "Manual pairing failed."
+                                    getString(neth.iecal.curbox.R.string.dax_030)
                                 )
 
                                 error
@@ -539,7 +605,7 @@ class DirectAccessFragment : Fragment() {
         binding
             .operationStatus
             .text =
-            "Direct ADB connected. Applying CurBox privileges…"
+            getString(neth.iecal.curbox.R.string.dax_031)
 
         PersistentPrivilegesManager.apply(
             context =
@@ -567,19 +633,19 @@ class DirectAccessFragment : Fragment() {
                                 binding
                                     .autoPairButton
                                     .text =
-                                    "Start automatic pairing"
+                                    getString(neth.iecal.curbox.R.string.dax_008)
 
                                 binding
                                     .operationStatus
                                     .text =
-                                    "Direct Access is ready."
+                                    getString(neth.iecal.curbox.R.string.dax_032)
                             } else {
                                 binding
                                     .operationStatus
                                     .text =
                                     buildString {
                                         append(
-                                            "Direct ADB connected, but CurBox could not apply persistent privileges."
+                                            getString(neth.iecal.curbox.R.string.dax_033)
                                         )
 
                                         result.error
@@ -628,12 +694,12 @@ class DirectAccessFragment : Fragment() {
         binding
             .autoPairButton
             .text =
-            "Start automatic pairing"
+            getString(neth.iecal.curbox.R.string.dax_008)
 
         binding
             .operationStatus
             .text =
-            "Direct ADB disconnected. The stored pairing identity was preserved."
+            getString(neth.iecal.curbox.R.string.dax_034)
 
         renderStatus()
     }
@@ -801,14 +867,14 @@ class DirectAccessFragment : Fragment() {
         binding
             .autoPairButton
             .text =
-            "Retry connection"
+            getString(neth.iecal.curbox.R.string.dax_017)
 
         binding
             .operationStatus
             .text =
             buildString {
                 append(
-                    "CurBox paired successfully, but the Direct ADB connection is not ready yet. Retry the connection without pairing again."
+                    getString(neth.iecal.curbox.R.string.dax_035)
                 )
 
                 cause
@@ -859,12 +925,12 @@ class DirectAccessFragment : Fragment() {
             binding
                 .autoPairButton
                 .text =
-                "Start automatic pairing"
+                getString(neth.iecal.curbox.R.string.dax_008)
 
             binding
                 .operationStatus
                 .text =
-                "Enable CurBox Accessibility. When you return to CurBox, automatic pairing will continue."
+                getString(neth.iecal.curbox.R.string.dax_036)
 
             openAccessibilitySettings()
 
@@ -939,49 +1005,49 @@ class DirectAccessFragment : Fragment() {
             .text =
             when (state) {
                 DirectAccessOrchestrator.State.IDLE ->
-                    "No Direct Access operation is running."
+                    getString(neth.iecal.curbox.R.string.dax_010)
 
                 DirectAccessOrchestrator.State.INITIALIZING ->
-                    "Preparing Direct Access…"
+                    getString(neth.iecal.curbox.R.string.dax_039)
 
                 DirectAccessOrchestrator.State.ENABLING_WIRELESS_DEBUGGING ->
-                    "Enabling Wireless Debugging…"
+                    getString(neth.iecal.curbox.R.string.dax_040)
 
                 DirectAccessOrchestrator.State.WIRELESS_DEBUGGING_REQUIRED ->
-                    "Wireless Debugging requires your attention."
+                    getString(neth.iecal.curbox.R.string.dax_041)
 
                 DirectAccessOrchestrator.State.DISCOVERING ->
-                    "Looking for the Wireless ADB connection…"
+                    getString(neth.iecal.curbox.R.string.dax_042)
 
                 DirectAccessOrchestrator.State.PAIRING_REQUIRED ->
-                    "The stored identity needs pairing again."
+                    getString(neth.iecal.curbox.R.string.dax_043)
 
                 DirectAccessOrchestrator.State.WAITING_FOR_ACCESSIBILITY ->
-                    "Preparing automatic pairing. Waiting for Accessibility to become ready."
+                    getString(neth.iecal.curbox.R.string.dax_044)
 
                 DirectAccessOrchestrator.State.WAITING_FOR_PAIRING_DIALOG ->
-                    "Accessibility is ready. Opening Android's Wireless Debugging setup…"
+                    getString(neth.iecal.curbox.R.string.dax_045)
 
                 DirectAccessOrchestrator.State.DISCOVERING_PAIRING ->
-                    "Pairing information captured. Waiting for the pairing service…"
+                    getString(neth.iecal.curbox.R.string.dax_046)
 
                 DirectAccessOrchestrator.State.PAIRING ->
-                    "Pairing CurBox automatically…"
+                    getString(neth.iecal.curbox.R.string.dax_048)
 
                 DirectAccessOrchestrator.State.PAIRED ->
-                    "CurBox is paired. Preparing the Direct ADB connection…"
+                    getString(neth.iecal.curbox.R.string.dax_049)
 
                 DirectAccessOrchestrator.State.DISCOVERING_CONNECTION ->
-                    "CurBox is paired. Looking for the Direct ADB connection…"
+                    getString(neth.iecal.curbox.R.string.dax_050)
 
                 DirectAccessOrchestrator.State.CONNECTING ->
-                    "CurBox is paired. Connecting to Direct ADB…"
+                    getString(neth.iecal.curbox.R.string.dax_051)
 
                 DirectAccessOrchestrator.State.CONNECTED ->
-                    "Direct ADB connected."
+                    getString(neth.iecal.curbox.R.string.dax_052)
 
                 DirectAccessOrchestrator.State.ERROR ->
-                    "Direct Access operation failed."
+                    getString(neth.iecal.curbox.R.string.dax_053)
             }
     }
 
@@ -997,7 +1063,7 @@ class DirectAccessFragment : Fragment() {
         binding
             .autoPairButton
             .text =
-            "Start automatic pairing"
+            getString(neth.iecal.curbox.R.string.dax_008)
 
         showManualPairing()
 
@@ -1006,7 +1072,7 @@ class DirectAccessFragment : Fragment() {
             .text =
             buildString {
                 append(
-                    "Automatic pairing could not complete. You can retry automatic setup or use manual pairing."
+                    getString(neth.iecal.curbox.R.string.dax_054)
                 )
 
                 cause
@@ -1088,39 +1154,43 @@ class DirectAccessFragment : Fragment() {
                     appContext
                 )
 
+        // Re-pairing is only needed while not connected.
+        binding.autoSetupCard.visibility =
+            if (connected) android.view.View.GONE else android.view.View.VISIBLE
+
         binding
             .directAccessStatus
             .text =
             when {
                 connected ->
-                    "Connected"
+                    getString(neth.iecal.curbox.R.string.dax_056)
 
                 retryConnectionVisible ->
-                    "Paired, connection required"
+                    getString(neth.iecal.curbox.R.string.dax_057)
 
                 recoveryEnabled ->
-                    "Configured, currently disconnected"
+                    getString(neth.iecal.curbox.R.string.dax_058)
 
                 else ->
-                    "Not configured"
+                    getString(neth.iecal.curbox.R.string.dax_059)
             }
 
         binding
             .wirelessDebuggingStatus
             .text =
             if (wirelessEnabled) {
-                "Wireless Debugging: On"
+                getString(neth.iecal.curbox.R.string.dax_060)
             } else {
-                "Wireless Debugging: Off"
+                getString(neth.iecal.curbox.R.string.dax_061)
             }
 
         binding
             .recoveryStatus
             .text =
             if (recoveryEnabled) {
-                "Automatic recovery: Enabled"
+                getString(neth.iecal.curbox.R.string.dax_062)
             } else {
-                "Automatic recovery: Not configured"
+                getString(neth.iecal.curbox.R.string.dax_063)
             }
 
         binding
@@ -1139,7 +1209,12 @@ class DirectAccessFragment : Fragment() {
         binding
             .autoPairButton
             .isEnabled =
-            !operationInProgress
+            !operationInProgress || reconnectOnly
+
+        binding
+            .openWirelessDebuggingButton
+            .isEnabled =
+            !operationInProgress || reconnectOnly
     }
 
     private fun setOperationInProgress(
@@ -1157,15 +1232,20 @@ class DirectAccessFragment : Fragment() {
                 View.GONE
             }
 
+        if (!inProgress) {
+            reconnectOnly =
+                false
+        }
+
         binding
             .autoPairButton
             .isEnabled =
-            !inProgress
+            !inProgress || reconnectOnly
 
         binding
             .openWirelessDebuggingButton
             .isEnabled =
-            !inProgress
+            !inProgress || reconnectOnly
 
         binding
             .manualPairingCodeInput
@@ -1175,7 +1255,7 @@ class DirectAccessFragment : Fragment() {
         binding
             .manualPairButton
             .isEnabled =
-            !inProgress
+            !inProgress || reconnectOnly
 
         binding
             .showManualPairing
@@ -1186,6 +1266,16 @@ class DirectAccessFragment : Fragment() {
     }
 
     private fun openAccessibilitySettings() {
+        // Ask the service to bring Horus back once it is granted (step 2).
+        neth.iecal.curbox.utils.privileged.adb.AccessibilityReturnRequest.request(requireContext())
+        try {
+            PermissionUtils.openAccessibilityServiceScreen(
+                requireContext(),
+                AppBlockerService::class.java
+            )
+            return
+        } catch (_: Throwable) {
+        }
         try {
             startActivity(
                 Intent(
@@ -1204,21 +1294,7 @@ class DirectAccessFragment : Fragment() {
     }
 
     private fun openDeveloperOptions() {
-        try {
-            startActivity(
-                Intent(
-                    Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS
-                )
-            )
-        } catch (
-            _: ActivityNotFoundException
-        ) {
-            startActivity(
-                Intent(
-                    Settings.ACTION_SETTINGS
-                )
-            )
-        }
+        neth.iecal.curbox.utils.privileged.adb.SettingsLauncher.openBest(requireContext())
     }
 
     private fun postToUi(

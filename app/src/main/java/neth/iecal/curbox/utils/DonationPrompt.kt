@@ -29,7 +29,7 @@ object DonationPrompt {
     private const val KEY_TIMES_SHOWN = "donate_times_shown"
     private const val KEY_OPTED_OUT = "donate_opted_out"
 
-    private const val DONATE_URL = "https://curbox.app/donate"
+    private const val DONATE_URL = "https://github.com/mood-ahmad/horus-app#readme"
 
     // CHANGED: the prompt is switched off in this build.
     private val promptEnabled = false
@@ -107,7 +107,7 @@ object DonationPrompt {
         try {
             val intent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
-                putExtra(Intent.EXTRA_TEXT, activity.getString(R.string.share_curbox_message))
+                putExtra(Intent.EXTRA_TEXT, activity.getString(R.string.share_horus_message))
             }
             activity.startActivity(Intent.createChooser(intent, null))
         } catch (e: Exception) {

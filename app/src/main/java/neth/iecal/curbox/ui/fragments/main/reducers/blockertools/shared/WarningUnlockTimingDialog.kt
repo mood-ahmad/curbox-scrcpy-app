@@ -8,6 +8,7 @@ import androidx.fragment.app.Fragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.slider.Slider
 import com.google.android.material.switchmaterial.SwitchMaterial
+import neth.iecal.curbox.ui.views.IosSwitchCompat
 import neth.iecal.curbox.R
 
 internal class WarningUnlockTimingDialog(
@@ -24,7 +25,7 @@ internal class WarningUnlockTimingDialog(
             orientation = LinearLayout.VERTICAL
             setPadding(48, 24, 48, 24)
         }
-        val switchDynamic = SwitchMaterial(context).apply {
+        val switchDynamic = IosSwitchCompat(context).apply {
             text = fragment.getString(R.string.warning_option_choose_time)
             isChecked = true
         }

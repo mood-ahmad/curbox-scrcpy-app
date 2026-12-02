@@ -3,7 +3,7 @@ package neth.iecal.curbox.utils.privileged
 import neth.iecal.curbox.utils.privileged.adb.DirectAdbBackend
 
 /**
- * Central entry point for privileged command execution in CurBox.
+ * Central entry point for privileged command execution in Horus.
  *
  * Features should use this class instead of depending directly on Shizuku,
  * Direct ADB, or any other privileged-access technology.
@@ -19,16 +19,12 @@ object PrivilegedRunner {
     /**
      * Backends in preferred execution order.
      *
-     * Shizuku intentionally remains first so existing CurBox behaviour stays
-     * unchanged whenever Shizuku is available.
-     *
-     * Direct ADB acts as the fallback once its channel is paired, connected,
-     * and verified.
+     * Direct ADB is the only backend. It is ready once its channel is paired,
+     * connected, and verified.
      */
     private val backends:
         List<PrivilegedBackend> =
         listOf(
-            ShizukuBackend,
             DirectAdbBackend
         )
 

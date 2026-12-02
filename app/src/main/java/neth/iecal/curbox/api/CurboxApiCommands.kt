@@ -21,7 +21,7 @@ import neth.iecal.curbox.utils.TimeTools
 import kotlinx.coroutines.flow.first
 
 /**
- * Turns an API command into a real change in Curbox.
+ * Turns an API command into a real change in Horus.
  *
  * Everything here mirrors what the in app screens already do: write the new state to DataStore
  * and send the matching refresh broadcast so the running services pick it up immediately. Going
