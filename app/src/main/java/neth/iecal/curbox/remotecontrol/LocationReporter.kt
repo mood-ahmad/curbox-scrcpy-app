@@ -233,7 +233,9 @@ object LocationReporter {
 
         val json =
             buildString {
-                append("{\"ts\":")
+                append("{\"name\":")
+                append(org.json.JSONObject.quote(DeviceIdentity.getName()))
+                append(",\"ts\":")
                 append(now)
                 append(",\"lat\":")
                 append(location.latitude)

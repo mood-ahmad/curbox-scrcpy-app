@@ -70,7 +70,7 @@ function mapRender(){
  box.classList.remove("hide");
  if(!lmap){L.Icon.Default.prototype.options.imagePath="/vendor/images/";lmap=L.map(box,{attributionControl:true});L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(lmap);layer=L.layerGroup().addTo(lmap)}
  layer.clearLayers();const pts=[];
- withLoc.forEach(d=>{const l=d.loc,m=L.marker([l.lat,l.lon]).addTo(layer);m.bindTooltip(d.name,{permanent:withLoc.length>1,direction:"top",offset:[-15,-20]});if(l.acc>=0)L.circle([l.lat,l.lon],{radius:l.acc,weight:1,opacity:.4,fillOpacity:.1}).addTo(layer);pts.push([l.lat,l.lon])});
+ withLoc.forEach(d=>{const l=d.loc,m=L.marker([l.lat,l.lon]).addTo(layer);m.bindTooltip(d.name,{permanent:true,direction:"top",offset:[-15,-20]});if(l.acc>=0)L.circle([l.lat,l.lon],{radius:l.acc,weight:1,opacity:.4,fillOpacity:.1}).addTo(layer);pts.push([l.lat,l.lon])});
  const view=sel+"|"+withLoc.map(d=>d.id).join(",");
  if(view!==lastView){lastView=view;if(pts.length===1)lmap.setView(pts[0],16);else lmap.fitBounds(pts,{padding:[30,30],maxZoom:16})}
  setTimeout(()=>lmap.invalidateSize(),50);

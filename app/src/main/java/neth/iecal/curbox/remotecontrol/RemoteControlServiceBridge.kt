@@ -5225,6 +5225,7 @@ class RemoteControlServiceBridge(
     internal fun installConsoleExtras(
         onDone: () -> Unit
     ) {
+        RemoteDiag.extras = "install_started"
         EventLogger.log(
             "CONSOLE_EXTRAS",
             "install starting (backend=" +
@@ -5425,6 +5426,16 @@ class RemoteControlServiceBridge(
                             "CONSOLE_EXTRAS",
                             output.trim()
                         )
+                        RemoteDiag.extras =
+                            "script:" + RemoteDiag.clip(
+                                output.lineSequence()
+                                    .map { it.trim() }
+                                    .filter {
+                                        it.startsWith("EXTRAS_")
+                                    }
+                                    .joinToString(",")
+                                    .replace("EXTRAS_", "")
+                            )
                         verifyConsoleExtrasServed()
                         onDone()
                     }
@@ -5436,6 +5447,8 @@ class RemoteControlServiceBridge(
                             "CONSOLE_EXTRAS",
                             "failed: $error"
                         )
+                        RemoteDiag.extras =
+                            "error:" + RemoteDiag.clip(error, 120)
                         onDone()
                     }
                 },
@@ -5449,6 +5462,11 @@ class RemoteControlServiceBridge(
                     (t.message
                         ?: t.javaClass.simpleName)
             )
+            RemoteDiag.extras =
+                "exception:" + RemoteDiag.clip(
+                    t.message ?: t.javaClass.simpleName,
+                    120
+                )
             onDone()
         }
     }
@@ -5506,6 +5524,14 @@ class RemoteControlServiceBridge(
                 val index = get("/")
                 val loc = get("/location.html")
                 val manifest = get("/horus-console.webmanifest")
+                RemoteDiag.extras =
+                    RemoteDiag.extras.substringBefore("|served") +
+                        "|served:index=" +
+                        index.contains("HORUS-BEGIN") +
+                        ",loc=" +
+                        loc.contains("Live Location") +
+                        ",pwa=" +
+                        manifest.contains("Horus Console")
                 EventLogger.log(
                     "CONSOLE_EXTRAS",
                     "served: index_has_horus=" +
