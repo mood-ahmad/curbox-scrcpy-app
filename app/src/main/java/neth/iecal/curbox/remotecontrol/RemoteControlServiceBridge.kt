@@ -682,6 +682,169 @@ class RemoteControlServiceBridge(
         )
     }
 
+    /**
+     * Reads the currently advertised Quick Tunnel URL from
+     * cloudflared.log on the device.
+     *
+     * The engine learns its public URL only at start and at
+     * Cloudflare repair, but a Quick Tunnel can come back with a new
+     * URL while the recorded cloudflared process stays alive. This
+     * read lets the caller pick up such a change.
+     *
+     * The callback receives alive=false when the recorded cloudflared
+     * process is not running, and alive=true with a null URL when the
+     * process runs but no tunnel URL is present in the log. The last
+     * matching URL wins because the log can contain URLs from earlier
+     * tunnel registrations.
+     */
+    fun readLivePublicUrl(
+        callback: (Boolean, String?) -> Unit
+    ) {
+        val target =
+            RemoteControlConfig.WORK_DIR
+
+        val command = """
+            set +e
+
+            normalise_exe() {
+                printf '%s' "${'$'}1" \
+                    | sed 's/ (deleted)${'$'}//'
+            }
+
+            pid_matches_executable() {
+                PID="${'$'}1"
+                EXPECTED_EXE="${'$'}2"
+
+                if [ -z "${'$'}PID" ] ||
+                   ! kill -0 "${'$'}PID" 2>/dev/null; then
+                    return 1
+                fi
+
+                ACTUAL_EXE=${'$'}(
+                    readlink "/proc/${'$'}PID/exe" \
+                        2>/dev/null || true
+                )
+
+                ACTUAL_EXE=${'$'}(
+                    normalise_exe "${'$'}ACTUAL_EXE"
+                )
+
+                [ "${'$'}ACTUAL_EXE" = "${'$'}EXPECTED_EXE" ]
+            }
+
+            if [ ! -s "$target/cloudflared.pid" ]; then
+                echo LIVE_URL_DEAD
+                exit 0
+            fi
+
+            PID=${'$'}(
+                cat "$target/cloudflared.pid" \
+                    2>/dev/null || true
+            )
+
+            if ! pid_matches_executable \
+                "${'$'}PID" \
+                "$target/cloudflared"; then
+
+                echo LIVE_URL_DEAD
+                exit 0
+            fi
+
+            URL=${'$'}(
+                grep -oE \
+                    'https://[a-z0-9-]+\.trycloudflare\.com' \
+                    "$target/cloudflared.log" \
+                    2>/dev/null \
+                    | grep -v \
+                        '^https://api\.trycloudflare\.com${'$'}' \
+                    | tail -n 1
+            )
+
+            if [ -n "${'$'}URL" ]; then
+                echo "LIVE_URL=${'$'}URL"
+            else
+                echo LIVE_URL_NONE
+            fi
+        """.trimIndent()
+
+        val callbackDelivered =
+            AtomicBoolean(false)
+
+        fun completeOnce(
+            alive: Boolean,
+            url: String?
+        ) {
+            if (
+                callbackDelivered.compareAndSet(
+                    false,
+                    true
+                )
+            ) {
+                callback(alive, url)
+            }
+        }
+
+        PrivilegedRunner.executeCommand(
+            command,
+            object :
+                PrivilegedBackend.CommandResultListener {
+
+                override fun onCommandResult(
+                    output: String,
+                    done: Boolean
+                ) {
+                    if (!done) {
+                        return
+                    }
+
+                    val dead =
+                        output.lineSequence()
+                            .map {
+                                it.trim()
+                            }
+                            .any {
+                                it == "LIVE_URL_DEAD"
+                            }
+
+                    val url =
+                        output.lineSequence()
+                            .map {
+                                it.trim()
+                            }
+                            .filter {
+                                it.startsWith("LIVE_URL=")
+                            }
+                            .map {
+                                it.removePrefix(
+                                    "LIVE_URL="
+                                ).trim()
+                            }
+                            .firstOrNull {
+                                it.isNotBlank() &&
+                                    !it.contains(
+                                        "api.trycloudflare.com",
+                                        ignoreCase = true
+                                    )
+                            }
+
+                    if (dead) {
+                        completeOnce(false, null)
+                    } else {
+                        completeOnce(true, url)
+                    }
+                }
+
+                override fun onCommandError(
+                    error: String
+                ) {
+                    completeOnce(false, null)
+                }
+            },
+            lineBundle = 200,
+            timeoutMs = HEALTH_CHECK_TIMEOUT_MS
+        )
+    }
+
     private fun writeCloudflareRepairGeneration(
         generation: Long,
         callback: (Boolean) -> Unit

@@ -2320,6 +2320,16 @@ object RemoteControlGuardian {
         }
 
         if (result) {
+            /*
+             * Process liveness alone does not prove the advertised
+             * public URL is still current: a Quick Tunnel can come
+             * back with a new URL while the cloudflared process
+             * stays alive. Re-read the live URL from cloudflared.log
+             * (throttled inside the manager) so the next heartbeat
+             * carries the current URL.
+             */
+            RemoteControlManager.refreshLivePublicUrl()
+
             return HealthResult.HEALTHY
         }
 

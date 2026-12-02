@@ -56,6 +56,9 @@ object RemoteControlManager {
     private const val MANUAL_SEND_ENGINE_WAIT_MS =
         150_000L
 
+    private const val LIVE_URL_REFRESH_MIN_INTERVAL_MS =
+        60_000L
+
     private val AUTO_START_RETRY_DELAYS_MS =
         longArrayOf(30_000L, 120_000L, 300_000L)
 
@@ -93,6 +96,13 @@ object RemoteControlManager {
 
     private var currentPublicUrl:
         String? = null
+
+    private val liveUrlRefreshInProgress =
+        AtomicBoolean(false)
+
+    @Volatile
+    private var lastLiveUrlRefreshAtMs =
+        0L
 
     /*
      * Identifies the currently active lifecycle operation.
@@ -1682,6 +1692,120 @@ object RemoteControlManager {
     fun getCurrentLink(): String? {
         return synchronized(lifecycleLock) {
             currentLocalUrl ?: currentPublicUrl
+        }
+    }
+
+    /**
+     * Re-reads the live Quick Tunnel URL from cloudflared.log on the
+     * device and, when it differs from the URL learned at engine
+     * start or Cloudflare repair, updates currentPublicUrl and the
+     * Ready state so the next relay heartbeat carries the current
+     * URL.
+     *
+     * Why this exists: the engine learns its public URL only at
+     * start and at repair. A Quick Tunnel can come back with a new
+     * URL (edge re-registration or an external cloudflared restart)
+     * while the recorded cloudflared process stays alive; the
+     * guardian's liveness check does not notice, and the relay page
+     * kept pointing at the old, dead URL.
+     *
+     * Fire-and-forget and safe to call from the guardian's health
+     * check: throttled to one refresh per
+     * LIVE_URL_REFRESH_MIN_INTERVAL_MS, skipped while any lifecycle
+     * operation is active or the engine is not Ready.
+     */
+    fun refreshLivePublicUrl() {
+        val currentBridge =
+            synchronized(lifecycleLock) {
+                if (
+                    activeOperation !=
+                        LifecycleOperation.IDLE ||
+                    _state.value !is
+                        RemoteControlState.Ready
+                ) {
+                    return
+                }
+
+                val nowMs =
+                    System.currentTimeMillis()
+
+                if (
+                    nowMs - lastLiveUrlRefreshAtMs <
+                        LIVE_URL_REFRESH_MIN_INTERVAL_MS
+                ) {
+                    return
+                }
+
+                lastLiveUrlRefreshAtMs = nowMs
+
+                bridge
+            } ?: return
+
+        if (
+            !liveUrlRefreshInProgress.compareAndSet(
+                false,
+                true
+            )
+        ) {
+            return
+        }
+
+        currentBridge.readLivePublicUrl { alive, liveUrl ->
+            try {
+                if (!alive || liveUrl.isNullOrBlank()) {
+                    return@readLivePublicUrl
+                }
+
+                var updated = false
+                var previousUrl: String? = null
+
+                synchronized(lifecycleLock) {
+                    val currentState =
+                        _state.value
+
+                    if (
+                        activeOperation ==
+                            LifecycleOperation.IDLE &&
+                        currentState is
+                            RemoteControlState.Ready &&
+                        liveUrl != currentPublicUrl
+                    ) {
+                        previousUrl =
+                            currentPublicUrl
+
+                        currentPublicUrl =
+                            liveUrl
+
+                        _state.value =
+                            RemoteControlState.Ready(
+                                localUrl =
+                                    currentState.localUrl,
+                                publicUrl = liveUrl
+                            )
+
+                        updated = true
+                    }
+                }
+
+                if (updated) {
+                    EventLogger.logStage(
+                        stage = "PUBLIC_URL_REFRESH",
+                        status = "UPDATED",
+                        details =
+                            "old=${previousUrl ?: "none"}; " +
+                            "new=$liveUrl"
+                    )
+
+                    EventLogger.log(
+                        "SERVICE",
+                        "Public tunnel URL refreshed from device: " +
+                            "old=${previousUrl ?: "none"}, " +
+                            "new=$liveUrl"
+                    )
+                }
+            } finally {
+                liveUrlRefreshInProgress.set(false)
+            }
         }
     }
 
