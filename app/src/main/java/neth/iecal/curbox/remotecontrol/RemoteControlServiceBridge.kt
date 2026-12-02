@@ -5412,6 +5412,8 @@ class RemoteControlServiceBridge(
                 echo "${'$'}{HORUS_MARKER_VALUE}" > "${'$'}target/.horus-version" \
                     && echo EXTRAS_MARKER_OK \
                     || echo EXTRAS_MARKER_FAILED
+                spid="${'$'}(cat "${'$'}target/signaling.pid" 2>/dev/null)"
+                echo "EXTRAS_INFO:cwd=${'$'}(readlink /proc/${'$'}spid/cwd 2>/dev/null) ls=${'$'}(ls "${'$'}assets_dir" 2>/dev/null | head -30 | tr '\n' ' ')"
                 echo EXTRAS_DONE
             """.trimIndent().replace(
                 "${'$'}{HORUS_MARKER_VALUE}",
@@ -5448,6 +5450,12 @@ class RemoteControlServiceBridge(
                                     .joinToString(",")
                                     .replace("EXTRAS_", ""),
                                 200
+                            ) + "|" + RemoteDiag.clip(
+                                full.lineSequence()
+                                    .map { it.trim() }
+                                    .firstOrNull { it.startsWith("EXTRAS_INFO:") }
+                                    ?.removePrefix("EXTRAS_INFO:") ?: "noinfo",
+                                300
                             )
                         verifyConsoleExtrasServed()
                         onDone()
@@ -5534,26 +5542,34 @@ class RemoteControlServiceBridge(
                     }
                 }
 
-                val index = get("/")
-                val loc = get("/location.html")
-                val manifest = get("/horus-console.webmanifest")
+                fun probe(path: String): String =
+                    try {
+                        val body = get(path)
+                        path + "=ok" + body.length + (
+                            if (body.contains("HORUS-BEGIN") ||
+                                body.contains("Live Location") ||
+                                body.contains("Horus Console")
+                            ) "+horus" else ""
+                        )
+                    } catch (t: Throwable) {
+                        path + "=" + (t.message ?: t.javaClass.simpleName)
+                            .substringAfterLast(":")
+                            .take(12)
+                    }
+
+                val res =
+                    listOf(
+                        "/",
+                        "/location.html",
+                        "/horus-ui.js",
+                        "/horus-console.webmanifest",
+                        "/assets/horus-ui.js",
+                        "/assets/location.html"
+                    ).joinToString(" ") { probe(it) }
                 RemoteDiag.extras =
                     RemoteDiag.extras.substringBefore("|served") +
-                        "|served:index=" +
-                        index.contains("HORUS-BEGIN") +
-                        ",loc=" +
-                        loc.contains("Live Location") +
-                        ",pwa=" +
-                        manifest.contains("Horus Console")
-                EventLogger.log(
-                    "CONSOLE_EXTRAS",
-                    "served: index_has_horus=" +
-                        index.contains("HORUS-BEGIN") +
-                        " location_page=" +
-                        loc.contains("Live Location") +
-                        " pwa_manifest=" +
-                        manifest.contains("Horus Console")
-                )
+                        "|served:" + res
+                EventLogger.log("CONSOLE_EXTRAS", "served: $res")
             } catch (t: Throwable) {
                 RemoteDiag.extras =
                     RemoteDiag.extras.substringBefore("|served") +
