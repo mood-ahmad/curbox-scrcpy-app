@@ -220,6 +220,16 @@ export class Hub {
       };
       this.devs.set(id, dev);
       this.dirty.add(id);
+      // A reinstall can register the same phone under a new id. Drop older
+      // entries with the same name that have been offline for 5+ minutes;
+      // a phone that is really still around simply re-registers on its next heartbeat.
+      for (const [oid, od] of [...this.devs]) {
+        if (oid !== id && od.name === dev.name && now - od.lastSeen > 5 * 60_000) {
+          await this.s.delete("d:" + oid);
+          this.devs.delete(oid);
+          this.dirty.delete(oid);
+        }
+      }
       this.elect(now);
       await this.flush();
       const c = dev.cmd;

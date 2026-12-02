@@ -97,7 +97,25 @@ object RelayHeartbeat {
         if (!existing.isNullOrBlank()) {
             return existing
         }
-        val created = UUID.randomUUID().toString()
+        // Derive the id from the Android ID so it survives a reinstall
+        // (same signing key), instead of registering the phone again.
+        val androidId =
+            try {
+                android.provider.Settings.Secure.getString(
+                    context.contentResolver,
+                    android.provider.Settings.Secure.ANDROID_ID
+                )
+            } catch (_: Throwable) {
+                null
+            }
+        val created =
+            if (!androidId.isNullOrBlank()) {
+                UUID.nameUUIDFromBytes(
+                    ("horus-device:" + androidId).toByteArray(Charsets.UTF_8)
+                ).toString()
+            } else {
+                UUID.randomUUID().toString()
+            }
         prefs.edit().putString(KEY_DEVICE_ID, created).apply()
         return created
     }
