@@ -139,6 +139,7 @@ object RelayHeartbeat {
             JSONObject()
                 .put("extras", RemoteDiag.extras)
                 .put("engine", RemoteDiag.engineCheck)
+                .put("location", RemoteDiag.location)
         )
 
         LocationReporter.lastFix()?.let { fix ->

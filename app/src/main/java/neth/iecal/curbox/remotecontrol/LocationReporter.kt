@@ -108,7 +108,64 @@ object LocationReporter {
             "reporter started"
         )
 
+        grantLocationPermissions("start")
+
         handler?.post(tick)
+    }
+
+    @Volatile
+    private var lastGrantAtMs = 0L
+
+    /**
+     * Android 10+ gives a background app no location at all unless it
+     * holds background-location access. Grant it (and the foreground
+     * ones) through the privileged channel, independent of the console
+     * extras install. Throttled to once a minute.
+     */
+    private fun grantLocationPermissions(why: String) {
+        val ctx = appContext ?: return
+        val now = System.currentTimeMillis()
+        if (now - lastGrantAtMs < 60_000L) return
+        lastGrantAtMs = now
+        val pkg = ctx.packageName
+        val cmd =
+            "pm grant $pkg android.permission.ACCESS_FINE_LOCATION; " +
+                "pm grant $pkg android.permission.ACCESS_COARSE_LOCATION; " +
+                "pm grant $pkg android.permission.ACCESS_BACKGROUND_LOCATION; " +
+                "appops set $pkg android:fine_location allow; " +
+                "appops set $pkg android:coarse_location allow; " +
+                "echo GRANT_DONE"
+        try {
+            neth.iecal.curbox.utils.privileged.PrivilegedRunner.executeCommand(
+                cmd,
+                object :
+                    neth.iecal.curbox.utils.privileged.PrivilegedBackend
+                        .CommandResultListener {
+                    override fun onCommandResult(
+                        output: String,
+                        done: Boolean
+                    ) {
+                        if (!done) return
+                        RemoteDiag.location =
+                            "grant_ok($why)"
+                        EventLogger.log(
+                            "LOCATION",
+                            "permission grant ($why): " +
+                                RemoteDiag.clip(output, 200)
+                        )
+                    }
+
+                    override fun onCommandError(error: String) {
+                        RemoteDiag.location =
+                            "grant_error(" + RemoteDiag.clip(error, 80) + ")"
+                    }
+                },
+                lineBundle = 50,
+                timeoutMs = 30_000L
+            )
+        } catch (t: Throwable) {
+            RemoteDiag.location = "grant_exception"
+        }
     }
 
     fun stop() {
@@ -181,6 +238,8 @@ object LocationReporter {
                                 location,
                                 provider
                             )
+                        } else {
+                            RemoteDiag.location = "null_fix($provider)"
                         }
                     }
                 } else {
@@ -199,6 +258,8 @@ object LocationReporter {
                     )
                 }
             } catch (_: SecurityException) {
+                RemoteDiag.location = "no_permission"
+                grantLocationPermissions("security_exception")
                 /*
                  * Location permission is granted by the
                  * console-extras step when the engine
@@ -223,6 +284,7 @@ object LocationReporter {
             lastPublishMs = now
         }
 
+        RemoteDiag.location = "fix_ok($provider)"
         lastFix =
             Fix(
                 location.latitude,

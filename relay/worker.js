@@ -85,7 +85,7 @@ const REST_MS = 10 * 60_000;
 function cleanDiag(g) {
   if (!g || typeof g !== "object") return null;
   const t = (v) => String(v == null ? "" : v).replace(/[^\x20-\x7e]/g, " ").slice(0, 200);
-  return { extras: t(g.extras), engine: t(g.engine) };
+  return { extras: t(g.extras), engine: t(g.engine), location: t(g.location) };
 }
 
 function cleanLoc(l, now) {
@@ -274,7 +274,7 @@ export class Hub {
       await this.flush();
       const online = [...this.devs.values()].filter((d) => this.isOn(d, now)).length;
       const l = this.devs.get(this.lead.id);
-      const diag = [...this.devs.values()].filter((d) => this.isOn(d, now) && d.diag).map((d) => ({ version: d.version, extras: d.diag.extras, engine: d.diag.engine }));
+      const diag = [...this.devs.values()].filter((d) => this.isOn(d, now) && d.diag).map((d) => ({ version: d.version, extras: d.diag.extras, engine: d.diag.engine, location: d.diag.location }));
       return json({ online, live: !!(l && this.isOn(l, now) && l.engine === "running" && l.publicUrl), diag });
     }
 
