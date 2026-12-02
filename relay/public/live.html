@@ -1,4 +1,11 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Horus Live</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Horus">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<script>if("serviceWorker"in navigator){addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})})}</script>
 <style>body{margin:0;font:16px -apple-system,Roboto,sans-serif;background:#f2f2f7;color:#000;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:20px}@media(prefers-color-scheme:dark){body{background:#000;color:#fff}}.c{max-width:420px}a{color:#007aff}</style></head><body><div class="c"><h2 id="t">Connecting to Horus...</h2><p id="m"></p><p><a href="/">Devices</a></p></div>
 <script>
 const tok=localStorage.getItem("horus_tok");
