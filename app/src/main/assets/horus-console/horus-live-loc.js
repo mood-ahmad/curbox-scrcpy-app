@@ -61,9 +61,11 @@
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
       map.setView(ll, 16);
       marker = L.marker(ll).addTo(map);
+      marker.bindTooltip(f.name || 'This device', { permanent: true, direction: 'top', offset: [-15, -20] });
       circle = L.circle(ll, { radius: 0, color: '#3b82f6', weight: 1, opacity: 0.6, fillOpacity: 0.12 }).addTo(map);
     }
     marker.setLatLng(ll);
+    if (f.name && marker.getTooltip()) marker.setTooltipContent(f.name);
     if (typeof f.acc === 'number') circle.setLatLng(ll).setRadius(f.acc);
     if (age < STALE_MS) map.panTo(ll);
     setTimeout(function () { map.invalidateSize(); }, 50);

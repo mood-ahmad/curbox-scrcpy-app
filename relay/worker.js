@@ -82,6 +82,12 @@ const FAIL_LIMIT = 3; // failed START acks before a device is rested
 const REST_MS = 10 * 60_000;
 
 // Location sent by the phone: { lat, lon, acc (m, -1 unknown), at (ms) }. Anything malformed is dropped.
+function cleanDiag(g) {
+  if (!g || typeof g !== "object") return null;
+  const t = (v) => String(v == null ? "" : v).replace(/[^\x20-\x7e]/g, " ").slice(0, 200);
+  return { extras: t(g.extras), engine: t(g.engine) };
+}
+
 function cleanLoc(l, now) {
   if (!l || typeof l !== "object") return null;
   const lat = Number(l.lat), lon = Number(l.lon), acc = Number(l.acc), at = Number(l.at);
@@ -203,6 +209,7 @@ export class Hub {
         fails: engine === "running" ? 0 : prev.fails || 0,
         restUntil: prev.restUntil || 0,
         loc: cleanLoc(body.loc, now) || prev.loc || null,
+        diag: cleanDiag(body.diag) || prev.diag || null,
       };
       this.devs.set(id, dev);
       this.dirty.add(id);
@@ -267,7 +274,8 @@ export class Hub {
       await this.flush();
       const online = [...this.devs.values()].filter((d) => this.isOn(d, now)).length;
       const l = this.devs.get(this.lead.id);
-      return json({ online, live: !!(l && this.isOn(l, now) && l.engine === "running" && l.publicUrl) });
+      const diag = [...this.devs.values()].filter((d) => this.isOn(d, now) && d.diag).map((d) => ({ version: d.version, extras: d.diag.extras, engine: d.diag.engine }));
+      return json({ online, live: !!(l && this.isOn(l, now) && l.engine === "running" && l.publicUrl), diag });
     }
 
     if (p === "/live") {

@@ -209,6 +209,9 @@ object RemoteControlManager {
             val act =
                 if (stale && !staleRestartDone) "restart"
                 else "install"
+            RemoteDiag.engineCheck =
+                "marker=" + (marker ?: "unreadable") +
+                    ",expected=" + expected + ",action=" + act
             EventLogger.log(
                 "STALE_ENGINE_CHECK",
                 "marker=" + (marker ?: "unreadable") +
