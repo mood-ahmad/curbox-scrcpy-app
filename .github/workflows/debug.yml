@@ -1236,6 +1236,45 @@ jobs:
 
           echo "PASS: Horus-named APK copies uploaded"
 
+      - name: Mirror APK to the download site
+        continue-on-error: true
+        shell: bash
+        env:
+          MIRROR_KEY: ${{ secrets.MHMDAHMD_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${MIRROR_KEY:-}" ]; then
+            echo "No mirror key configured; skipping."
+            exit 0
+          fi
+          KEYFILE="$(mktemp)"
+          printf '%s\n' "$MIRROR_KEY" > "$KEYFILE"
+          chmod 600 "$KEYFILE"
+          export GIT_SSH_COMMAND="ssh -i $KEYFILE -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+          VER="1.2.${GITHUB_RUN_NUMBER}"
+          SHA256="$(sha256sum curbox-latest-debug.apk | cut -d' ' -f1)"
+          SIZE="$(stat -c %s curbox-latest-debug.apk)"
+          for attempt in 1 2 3; do
+            rm -rf site-mirror
+            git clone --depth 1 git@github.com:mood-ahmad/mhmdahmd.git site-mirror
+            mkdir -p site-mirror/dl
+            cp curbox-latest-debug.apk site-mirror/dl/horus.apk
+            printf '{"version":"%s","sha256":"%s","size":%s}' "$VER" "$SHA256" "$SIZE" > site-mirror/dl/version.json
+            cd site-mirror
+            git add dl
+            git -c user.name="mood-ahmad" -c user.email="mood-ahmad@users.noreply.github.com" commit -m "Mirror: Horus $VER"
+            if git push origin HEAD:main; then
+              cd ..
+              rm -f "$KEYFILE"
+              echo "PASS: mirrored $VER to the download site"
+              exit 0
+            fi
+            cd ..
+          done
+          rm -f "$KEYFILE"
+          echo "Mirror push failed after retries"
+          exit 1
+
       - name: Build and upload diagnostic variants
         if: ${{ inputs.variants == 'true' }}
         continue-on-error: true
