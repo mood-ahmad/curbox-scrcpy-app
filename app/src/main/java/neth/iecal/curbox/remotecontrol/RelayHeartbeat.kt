@@ -200,8 +200,7 @@ object RelayHeartbeat {
                             )
                         }
                         ok = waitFor(START_WAIT_MS) {
-                            RemoteControlManager.state.value
-                                is RemoteControlState.Ready
+                            RemoteControlManager.state.value is RemoteControlState.Ready
                         }
                         note = if (ok) "started" else "not ready in time"
                     }
@@ -215,8 +214,7 @@ object RelayHeartbeat {
                     } else {
                         RemoteControlManager.stop()
                         ok = waitFor(STOP_WAIT_MS) {
-                            RemoteControlManager.state.value
-                                is RemoteControlState.Idle
+                            RemoteControlManager.state.value is RemoteControlState.Idle
                         }
                         note = if (ok) "stopped" else "not stopped in time"
                     }
