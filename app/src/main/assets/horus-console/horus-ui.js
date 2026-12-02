@@ -1,19 +1,20 @@
 /*
  * Horus console UI fixes (injected next to the vendor bundle, which stays untouched).
  *
- * Device-window title bar, left to right:
- *   0 Picture-in-Picture   1 Web Fullscreen (expand)   2 Fullscreen
- *   3 Multi-device icon    4 Float Window              5 Close
+ * Device-window title bar, left to right (buttons are matched by icon, and the
+ * Picture-in-Picture button is absent in browsers without PiP support):
+ *   Picture-in-Picture (optional)   Web Fullscreen (expand)   Fullscreen
+ *   Multi-device icon (split)       Float Window              Close
  *
- *  - Float window (4): after the vendor switches to the floating window, fit it
+ *  - Float window: after the vendor switches to the floating window, fit it
  *    inside the browser viewport. The vendor already supports drag and resize.
- *  - Split (3): half the screen for the device, half for the site; click again
+ *  - Split (multi-device icon): half the screen for the device, half for the site; click again
  *    to restore the previous width.
- *  - Fullscreen (2): the picture fills the whole screen, no side margins, without
+ *  - Fullscreen: the picture fills the whole screen, no side margins, without
  *    stretching (crop-to-fill). A small Fill/Fit pill switches back to fit.
  *    Touch mapping stays correct because the vendor maps taps from the video
  *    element's own bounding rect, which the scale transform keeps consistent.
- *  - Expand (1): vendor behaviour, unchanged.
+ *  - Expand: vendor behaviour, unchanged.
  *
  * Every step is wrapped so a failure leaves the vendor behaviour in place.
  */
@@ -29,12 +30,34 @@
   function q(s, r) { return (r || document).querySelector(s); }
   function panel() { return q('.control-panel-wrapper'); }
 
-  function toolBtnIndex(btn) {
-    var wrap = btn.closest('.panel-tools');
-    if (!wrap) return -1;
-    var all = wrap.querySelectorAll('.tool-btn');
-    if (all.length !== 6) return -1;
-    return Array.prototype.indexOf.call(all, btn);
+  /*
+   * Identify a title-bar button by its icon, not by position. The vendor only
+   * renders the Picture-in-Picture button when the browser supports it and the
+   * stream is not on canvas, so the bar has 5 buttons in Firefox, some Safari
+   * versions and canvas mode. Index based matching then silently did nothing.
+   */
+  function roleOf(btn) {
+    try {
+      if (!btn) return '';
+      if (btn.classList.contains('close')) return 'close';
+      var svg = btn.querySelector('svg');
+      if (!svg) return '';
+      var h = svg.innerHTML;
+      if (h.indexOf('15 3 21 3 21 9') !== -1) return 'expand';
+      if (h.indexOf('M8 3H5a2') !== -1) return 'fullscreen';
+      if (h.indexOf('x="14"') !== -1 && h.indexOf('width="8"') !== -1) return 'split';
+      if (h.indexOf('x="2"') !== -1 && h.indexOf('width="20"') !== -1) return 'pip';
+      if (h.indexOf('x="3"') !== -1 && h.indexOf('width="18"') !== -1) return 'float';
+    } catch (e) { /* unknown button */ }
+    return '';
+  }
+
+  function toolBtn(role) {
+    var all = document.querySelectorAll('.panel-tools .tool-btn');
+    for (var i = 0; i < all.length; i++) {
+      if (roleOf(all[i]) === role) return all[i];
+    }
+    return null;
   }
 
   function fire(el, type, x, y) {
@@ -91,7 +114,7 @@
       var p = panel();
       if (!p) return;
       if (p.classList.contains('is-floating')) {
-        var fb = document.querySelectorAll('.panel-tools .tool-btn')[4];
+        var fb = toolBtn('float');
         if (fb) fb.click();
         setTimeout(toggleSplit, 250);
         return;
@@ -200,24 +223,24 @@
     try {
       var btn = e.target && e.target.closest && e.target.closest('.panel-tools .tool-btn');
       if (!btn) return;
-      var idx = toolBtnIndex(btn);
-      if (idx === 3) {
+      var role = roleOf(btn);
+      if (role === 'split') {
         e.preventDefault();
         e.stopPropagation();
         e.stopImmediatePropagation();
         toggleSplit();
-      } else if (idx === 4) {
+      } else if (role === 'float') {
         setTimeout(fitFloating, 250);
       }
     } catch (err) { /* vendor behaviour continues */ }
   }, true);
 
-  /* Relabel icon 3 so its tooltip matches what it now does. */
+  /* Relabel the split icon so its tooltip matches what it now does. */
   setInterval(function () {
-    var all = document.querySelectorAll('.panel-tools .tool-btn');
-    if (all.length === 6) {
-      all[3].title = 'Split screen';
-      all[3].setAttribute('data-tooltip', 'Split screen');
+    var sp = toolBtn('split');
+    if (sp && sp.title !== 'Split screen') {
+      sp.title = 'Split screen';
+      sp.setAttribute('data-tooltip', 'Split screen');
     }
   }, 1500);
 })();
