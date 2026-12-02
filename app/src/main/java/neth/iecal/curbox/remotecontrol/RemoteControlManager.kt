@@ -57,7 +57,7 @@ object RemoteControlManager {
         150_000L
 
     private const val LIVE_URL_REFRESH_MIN_INTERVAL_MS =
-        60_000L
+        10_000L
 
     private val AUTO_START_RETRY_DELAYS_MS =
         longArrayOf(30_000L, 120_000L, 300_000L)

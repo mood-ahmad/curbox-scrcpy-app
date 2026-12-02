@@ -112,6 +112,10 @@ object RelayHeartbeat {
         }
 
     private fun beat(context: Context) {
+        // Pick up a changed quick-tunnel URL. When it changes, the state
+        // update wakes the loop and an immediate heartbeat carries it.
+        RemoteControlManager.refreshLivePublicUrl()
+
         val id = deviceId(context)
         val state = RemoteControlManager.state.value
 
