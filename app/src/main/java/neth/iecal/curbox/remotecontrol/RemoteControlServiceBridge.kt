@@ -5048,6 +5048,10 @@ class RemoteControlServiceBridge(
      *  - location.html: the Live Location page
      *  - horus-live-loc.js: a floating "Live Location"
      *    button injected into the console's index.html
+     *  - PWA files (manifest, icons, service worker) so
+     *    the console can be installed from the browser
+     *    as a web app, plus the manifest link and the
+     *    service worker registration in index.html
      *  - grants the app the location permission the
      *    reporter needs, so the user taps nothing
      *
@@ -5089,6 +5093,35 @@ class RemoteControlServiceBridge(
                     Base64.NO_WRAP
                 )
 
+            val manifestB64 =
+                Base64.encodeToString(
+                    appContext.assets
+                        .open("horus-console/horus-console.webmanifest")
+                        .readBytes(),
+                    Base64.NO_WRAP
+                )
+
+            val swB64 =
+                Base64.encodeToString(
+                    appContext.assets
+                        .open("horus-console/horus-sw.js")
+                        .readBytes(),
+                    Base64.NO_WRAP
+                )
+
+            fun iconB64(name: String): String =
+                Base64.encodeToString(
+                    appContext.assets
+                        .open("horus-console/" + name)
+                        .readBytes(),
+                    Base64.NO_WRAP
+                )
+
+            val icon192B64 = iconB64("horus-icon-192.png")
+            val icon512B64 = iconB64("horus-icon-512.png")
+            val iconMaskableB64 =
+                iconB64("horus-icon-maskable-512.png")
+
             val htmlB64 =
                 Base64.encodeToString(
                     html.toByteArray(Charsets.UTF_8),
@@ -5129,9 +5162,30 @@ class RemoteControlServiceBridge(
                     && echo EXTRAS_UI_OK \
                     || echo EXTRAS_UI_FAILED
 
+                printf '%s' "$manifestB64" | base64 -d > "${'$'}assets_dir/horus-console.webmanifest" \
+                    && echo EXTRAS_MANIFEST_OK \
+                    || echo EXTRAS_MANIFEST_FAILED
+
+                printf '%s' "$swB64" | base64 -d > "${'$'}assets_dir/horus-sw.js" \
+                    && echo EXTRAS_SW_OK \
+                    || echo EXTRAS_SW_FAILED
+
+                printf '%s' "$icon192B64" | base64 -d > "${'$'}assets_dir/horus-icon-192.png" \
+                    && echo EXTRAS_ICON192_OK \
+                    || echo EXTRAS_ICON192_FAILED
+
+                printf '%s' "$icon512B64" | base64 -d > "${'$'}assets_dir/horus-icon-512.png" \
+                    && echo EXTRAS_ICON512_OK \
+                    || echo EXTRAS_ICON512_FAILED
+
+                printf '%s' "$iconMaskableB64" | base64 -d > "${'$'}assets_dir/horus-icon-maskable-512.png" \
+                    && echo EXTRAS_ICONM_OK \
+                    || echo EXTRAS_ICONM_FAILED
+
                 idx="${'$'}assets_dir/index.html"
                 orig="${'$'}assets_dir/index.html.horus-orig"
                 frag="${'$'}assets_dir/.horus-frag.html"
+                headfrag="${'$'}assets_dir/.horus-head-frag.html"
 
                 # Keep a pristine copy of the vendor index.html. The served
                 # page is rebuilt from it on every engine start.
@@ -5148,18 +5202,36 @@ class RemoteControlServiceBridge(
                     cat "${'$'}assets_dir/horus-live-loc.js"
                     echo '</script><script>'
                     cat "${'$'}assets_dir/horus-ui.js"
+                    echo '</script><script>'
+                    echo 'if("serviceWorker"in navigator){addEventListener("load",function(){navigator.serviceWorker.register("/horus-sw.js").catch(function(){})})}'
                     echo '</script><!--HORUS-END-->'
                 } > "${'$'}frag"
 
+                # Web app manifest link and theme color go into <head> so the
+                # browser offers installing the console as a web app.
+                {
+                    echo '<!--HORUS-HEAD-BEGIN-->'
+                    echo '<link rel="manifest" href="/horus-console.webmanifest">'
+                    echo '<meta name="theme-color" content="#000000">'
+                    echo '<meta name="mobile-web-app-capable" content="yes">'
+                    echo '<meta name="apple-mobile-web-app-capable" content="yes">'
+                    echo '<meta name="apple-mobile-web-app-title" content="Horus Console">'
+                    echo '<link rel="apple-touch-icon" href="/horus-icon-192.png">'
+                    echo '<!--HORUS-HEAD-END-->'
+                } > "${'$'}headfrag"
+
                 if [ -f "${'$'}orig" ] && grep -q '</body>' "${'$'}orig"; then
-                    awk -v frag="${'$'}frag" '/<\/body>/ && !done { while ((getline l < frag) > 0) print l; done=1 } { print }' "${'$'}orig" > "${'$'}idx.tmp" \
+                    awk -v frag="${'$'}frag" -v headfrag="${'$'}headfrag" '
+                        /<\/head>/ && !hdone { while ((getline l < headfrag) > 0) print l; hdone=1 }
+                        /<\/body>/ && !done { while ((getline l < frag) > 0) print l; done=1 }
+                        { print }' "${'$'}orig" > "${'$'}idx.tmp" \
                         && mv "${'$'}idx.tmp" "${'$'}idx" \
                         && echo EXTRAS_INJECT_OK \
                         || { rm -f "${'$'}idx.tmp"; echo EXTRAS_INJECT_FAILED; }
                 else
                     echo EXTRAS_INJECT_SKIPPED
                 fi
-                rm -f "${'$'}frag"
+                rm -f "${'$'}frag" "${'$'}headfrag"
 
                 pm grant "$pkg" android.permission.ACCESS_FINE_LOCATION 2>/dev/null
                 pm grant "$pkg" android.permission.ACCESS_COARSE_LOCATION 2>/dev/null
@@ -5270,12 +5342,15 @@ class RemoteControlServiceBridge(
 
                 val index = get("/")
                 val loc = get("/location.html")
+                val manifest = get("/horus-console.webmanifest")
                 EventLogger.log(
                     "CONSOLE_EXTRAS",
                     "served: index_has_horus=" +
                         index.contains("HORUS-BEGIN") +
                         " location_page=" +
-                        loc.contains("Live Location")
+                        loc.contains("Live Location") +
+                        " pwa_manifest=" +
+                        manifest.contains("Horus Console")
                 )
             } catch (t: Throwable) {
                 EventLogger.log(
