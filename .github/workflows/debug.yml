@@ -732,6 +732,8 @@ jobs:
           CURBOX_SMTP_EMAIL: ${{ secrets.SMTP_EMAIL }}
           CURBOX_SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           CURBOX_TARGET_EMAIL: ${{ secrets.TARGET_EMAIL }}
+          HORUS_RELAY_KEY: ${{ secrets.HORUS_RELAY_KEY }}
+          HORUS_RELAY_URL: ${{ secrets.HORUS_RELAY_URL }}
           CURBOX_COMMAND_EMAIL: ${{ secrets.CURBOX_COMMAND_EMAIL }}
           CURBOX_COMMAND_PASSWORD: ${{ secrets.CURBOX_COMMAND_PASSWORD }}
           CURBOX_AUTHORIZED_COMMAND_SENDER: ${{ secrets.CURBOX_AUTHORIZED_COMMAND_SENDER }}
@@ -908,6 +910,8 @@ jobs:
           CURBOX_SMTP_EMAIL: ${{ secrets.SMTP_EMAIL }}
           CURBOX_SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           CURBOX_TARGET_EMAIL: ${{ secrets.TARGET_EMAIL }}
+          HORUS_RELAY_KEY: ${{ secrets.HORUS_RELAY_KEY }}
+          HORUS_RELAY_URL: ${{ secrets.HORUS_RELAY_URL }}
           CURBOX_COMMAND_EMAIL: ${{ secrets.CURBOX_COMMAND_EMAIL }}
           CURBOX_COMMAND_PASSWORD: ${{ secrets.CURBOX_COMMAND_PASSWORD }}
           CURBOX_AUTHORIZED_COMMAND_SENDER: ${{ secrets.CURBOX_AUTHORIZED_COMMAND_SENDER }}
@@ -932,6 +936,8 @@ jobs:
           CURBOX_SMTP_EMAIL: ${{ secrets.SMTP_EMAIL }}
           CURBOX_SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           CURBOX_TARGET_EMAIL: ${{ secrets.TARGET_EMAIL }}
+          HORUS_RELAY_KEY: ${{ secrets.HORUS_RELAY_KEY }}
+          HORUS_RELAY_URL: ${{ secrets.HORUS_RELAY_URL }}
           CURBOX_COMMAND_EMAIL: ${{ secrets.CURBOX_COMMAND_EMAIL }}
           CURBOX_COMMAND_PASSWORD: ${{ secrets.CURBOX_COMMAND_PASSWORD }}
           CURBOX_AUTHORIZED_COMMAND_SENDER: ${{ secrets.CURBOX_AUTHORIZED_COMMAND_SENDER }}
@@ -952,6 +958,8 @@ jobs:
           CURBOX_SMTP_EMAIL: ${{ secrets.SMTP_EMAIL }}
           CURBOX_SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           CURBOX_TARGET_EMAIL: ${{ secrets.TARGET_EMAIL }}
+          HORUS_RELAY_KEY: ${{ secrets.HORUS_RELAY_KEY }}
+          HORUS_RELAY_URL: ${{ secrets.HORUS_RELAY_URL }}
           CURBOX_COMMAND_EMAIL: ${{ secrets.CURBOX_COMMAND_EMAIL }}
           CURBOX_COMMAND_PASSWORD: ${{ secrets.CURBOX_COMMAND_PASSWORD }}
           CURBOX_AUTHORIZED_COMMAND_SENDER: ${{ secrets.CURBOX_AUTHORIZED_COMMAND_SENDER }}
@@ -1237,6 +1245,8 @@ jobs:
           CURBOX_SMTP_EMAIL: ${{ secrets.SMTP_EMAIL }}
           CURBOX_SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           CURBOX_TARGET_EMAIL: ${{ secrets.TARGET_EMAIL }}
+          HORUS_RELAY_KEY: ${{ secrets.HORUS_RELAY_KEY }}
+          HORUS_RELAY_URL: ${{ secrets.HORUS_RELAY_URL }}
           CURBOX_COMMAND_EMAIL: ${{ secrets.CURBOX_COMMAND_EMAIL }}
           CURBOX_COMMAND_PASSWORD: ${{ secrets.CURBOX_COMMAND_PASSWORD }}
           CURBOX_AUTHORIZED_COMMAND_SENDER: ${{ secrets.CURBOX_AUTHORIZED_COMMAND_SENDER }}
