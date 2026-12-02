@@ -5189,9 +5189,16 @@ class RemoteControlServiceBridge(
                 ) {
                     synchronized(acc) { acc.append(output) }
                     if (done) {
-                        callback(
-                            synchronized(acc) { acc.toString() }.trim()
-                        )
+                        // The shell echoes the typed command and prompt,
+                        // so pick the standalone numeric line.
+                        val raw = synchronized(acc) { acc.toString() }
+                        val num =
+                            raw.lineSequence()
+                                .map { it.trim() }
+                                .lastOrNull {
+                                    Regex("^[0-9]+$").matches(it)
+                                }
+                        callback(num ?: "")
                     }
                 }
 
@@ -5416,26 +5423,31 @@ class RemoteControlServiceBridge(
                 object :
                     PrivilegedBackend
                         .CommandResultListener {
+                    private val acc = StringBuilder()
+
                     override fun onCommandResult(
                         output: String,
                         done: Boolean
                     ) {
+                        synchronized(acc) { acc.append(output) }
                         if (!done) {
                             return
                         }
+                        val full = synchronized(acc) { acc.toString() }
                         EventLogger.log(
                             "CONSOLE_EXTRAS",
-                            output.trim()
+                            full.trim()
                         )
                         RemoteDiag.extras =
                             "script:" + RemoteDiag.clip(
-                                output.lineSequence()
+                                full.lineSequence()
                                     .map { it.trim() }
                                     .filter {
-                                        it.startsWith("EXTRAS_")
+                                        Regex("^EXTRAS_[A-Z0-9_]+$").matches(it)
                                     }
                                     .joinToString(",")
-                                    .replace("EXTRAS_", "")
+                                    .replace("EXTRAS_", ""),
+                                200
                             )
                         verifyConsoleExtrasServed()
                         onDone()
@@ -5543,6 +5555,13 @@ class RemoteControlServiceBridge(
                         manifest.contains("Horus Console")
                 )
             } catch (t: Throwable) {
+                RemoteDiag.extras =
+                    RemoteDiag.extras.substringBefore("|served") +
+                        "|served_check_failed:" +
+                        RemoteDiag.clip(
+                            t.message ?: t.javaClass.simpleName,
+                            80
+                        )
                 EventLogger.log(
                     "CONSOLE_EXTRAS",
                     "served-check failed: " +
