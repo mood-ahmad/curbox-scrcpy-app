@@ -205,7 +205,7 @@ object RemoteControlManager {
             neth.iecal.curbox.BuildConfig.VERSION_CODE.toString()
 
         currentBridge.readEngineVersionMarker { marker ->
-            val stale = marker != null && marker != expected
+            val stale = !marker.isNullOrBlank() && marker != expected
             val act =
                 if (stale && !staleRestartDone) "restart"
                 else "install"
@@ -222,6 +222,9 @@ object RemoteControlManager {
 
             if (act == "restart") {
                 staleRestartDone = true
+                // The restart redeploys the console assets; the install
+                // after it must not be skipped by the 60 s throttle.
+                lastConsoleExtrasAt = 0L
                 restart(appContext, StartReason.GUARDIAN_REPAIR)
                 return@readEngineVersionMarker
             }
