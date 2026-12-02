@@ -100,22 +100,15 @@ class InfoFragment : Fragment() {
      */
     private fun setupCreatorHeader() {
         val density = resources.displayMetrics.density
-        val maxCard = 176f * density
+        val maxCard = 148f * density
         val minCard = 72f * density
-        val maxPhoto = 120f * density
-        val minPhoto = 48f * density
+        val maxPhoto = 64f * density
+        val minPhoto = 36f * density
         val range = maxCard - minCard
 
         val card = binding.cardCredit
         val photo = binding.imageCreator
 
-        var radius = maxPhoto * 0.2f
-        photo.clipToOutline = true
-        photo.outlineProvider = object : android.view.ViewOutlineProvider() {
-            override fun getOutline(view: View, outline: android.graphics.Outline) {
-                outline.setRoundRect(0, 0, view.width, view.height, radius)
-            }
-        }
 
         var lastCard = -1
         var lastPhoto = -1
@@ -151,7 +144,6 @@ class InfoFragment : Fragment() {
             val t = (scrollY / range).coerceIn(0f, 1f)
             val cardPx = (maxCard - range * t).toInt()
             val photoPx = (maxPhoto + (minPhoto - maxPhoto) * t).toInt()
-            radius = (maxPhoto * 0.2f) + (photoPx / 2f - maxPhoto * 0.2f) * t
 
             if (cardPx != lastCard) {
                 lastCard = cardPx
@@ -167,11 +159,9 @@ class InfoFragment : Fragment() {
             if (photoPx != lastPhoto) {
                 lastPhoto = photoPx
                 val lp = photo.layoutParams
-                lp.width = photoPx
                 lp.height = photoPx
                 photo.layoutParams = lp
             }
-            photo.invalidateOutline()
 
             // The email line fades out before the bar gets too short for it,
             // so the name line always fits whole and centred.

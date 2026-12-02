@@ -357,7 +357,7 @@
             android:id="@+id/card_credit"
             style="?attr/materialCardViewOutlinedStyle"
             android:layout_width="match_parent"
-            android:layout_height="176dp"
+            android:layout_height="148dp"
             android:layout_marginHorizontal="16dp"
             android:layout_marginTop="16dp"
             app:cardElevation="0dp"
@@ -368,7 +368,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:gravity="center_vertical"
+                android:gravity="center"
                 android:orientation="horizontal"
                 android:layoutDirection="ltr"
                 android:paddingHorizontal="20dp"
@@ -376,44 +376,31 @@
 
 
                 <LinearLayout
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="20dp"
-                    android:layout_weight="1"
+                    android:gravity="center_horizontal"
                     android:orientation="vertical">
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/credit_powered_by"
-                        android:maxLines="2"
-                        android:includeFontPadding="false"
-                        android:paddingVertical="2dp"
-                        android:textSize="18sp"
-                        style="@style/TextAppearance.Material3.TitleLarge" />
+                    <ImageView
+                        android:id="@+id/image_creator"
+                        android:layout_width="wrap_content"
+                        android:layout_height="64dp"
+                        android:adjustViewBounds="true"
+                        android:contentDescription="mhmdahmd"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/creator_signature" />
 
                     <TextView
                         android:id="@+id/text_credit_email"
-                        android:layout_width="match_parent"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="14dp"
                         android:maxLines="1"
                         android:ellipsize="end"
-                        android:autoSizeTextType="uniform"
-                        android:autoSizeMinTextSize="9sp"
-                        android:autoSizeMaxTextSize="14sp"
                         android:text="@string/credit_email"
                         android:textColor="?attr/colorOnSurfaceVariant"
                         style="@style/TextAppearance.Material3.BodyMedium" />
                 </LinearLayout>
-                <ImageView
-                    android:id="@+id/image_creator"
-                    android:layout_width="120dp"
-                    android:layout_height="120dp"
-                    android:background="?attr/colorSecondaryContainer"
-                    android:contentDescription="@string/credit_powered_by"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/creator_photo" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
