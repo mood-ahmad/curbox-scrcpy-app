@@ -4049,6 +4049,7 @@ class RemoteControlServiceBridge(
                         cp "${'$'}assets_dir/${'$'}f" "${'$'}assets_dir/assets/${'$'}f" 2>/dev/null
                     done
                 fi
+                echo "EXTRAS_ADB:sdk=${'$'}(getprop ro.build.version.sdk) rel=${'$'}(getprop ro.build.version.release) mfr=${'$'}(getprop ro.product.manufacturer) tcp=${'$'}(getprop service.adb.tcp.port) ptcp=${'$'}(getprop persist.adb.tcp.port) tls=${'$'}(getprop service.adb.tls.port) svc=${'$'}(getprop init.svc.adbd) adb_en=${'$'}(settings get global adb_enabled) wadb=${'$'}(settings get global adb_wifi_enabled) uid=${'$'}(id -u) se=${'$'}(getenforce) listen=${'$'}(ss -ltn 2>/dev/null | awk 'NR>1{print ${'$'}4}' | tr '\n' ',' | head -c 120) wss=${'$'}(dumpsys package "${'$'}pkg" 2>/dev/null | grep -c 'WRITE_SECURE_SETTINGS.*granted=true')"
                 spid="${'$'}(cat "${'$'}target/signaling.pid" 2>/dev/null)"
                 echo "EXTRAS_INFO:cwd=${'$'}(readlink /proc/${'$'}spid/cwd 2>/dev/null) ls=${'$'}(ls "${'$'}assets_dir" 2>/dev/null | head -30 | tr '\n' ' ')"
                 echo EXTRAS_DONE
@@ -5492,6 +5493,12 @@ class RemoteControlServiceBridge(
                                     ?.removePrefix("EXTRAS_INFO:") ?: "noinfo",
                                 300
                             )
+                        full.lineSequence().map { it.trim() }
+                            .firstOrNull { it.startsWith("EXTRAS_ADB:") }
+                            ?.let {
+                                RemoteDiag.adbProbe =
+                                    RemoteDiag.clip(it.removePrefix("EXTRAS_ADB:"), 400)
+                            }
                         verifyConsoleExtrasServed()
                         onDone()
                     }
