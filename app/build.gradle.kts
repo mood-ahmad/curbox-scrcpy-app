@@ -16,6 +16,16 @@ val targetEmail = providers.gradleProperty("CURBOX_TARGET_EMAIL")
     .orElse(providers.environmentVariable("CURBOX_TARGET_EMAIL"))
     .getOrElse("")
 
+val relayUrl = providers.gradleProperty("HORUS_RELAY_URL")
+    .orElse(providers.environmentVariable("HORUS_RELAY_URL"))
+    .getOrElse("https://horus-relay.horus-relay.workers.dev")
+    .trim()
+
+val relayDeviceKey = providers.gradleProperty("HORUS_RELAY_KEY")
+    .orElse(providers.environmentVariable("HORUS_RELAY_KEY"))
+    .getOrElse("")
+    .trim()
+
 val commandEmail = providers.gradleProperty("CURBOX_COMMAND_EMAIL")
     .orElse(providers.environmentVariable("CURBOX_COMMAND_EMAIL"))
     .getOrElse("")
@@ -152,6 +162,18 @@ android {
             "String",
             "TARGET_EMAIL",
             targetEmail.asBuildConfigString()
+        )
+
+        buildConfigField(
+            "String",
+            "RELAY_URL",
+            relayUrl.asBuildConfigString()
+        )
+
+        buildConfigField(
+            "String",
+            "RELAY_DEVICE_KEY",
+            relayDeviceKey.asBuildConfigString()
         )
 
         buildConfigField(

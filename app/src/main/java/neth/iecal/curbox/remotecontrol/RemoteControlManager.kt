@@ -128,6 +128,8 @@ object RemoteControlManager {
         startLocationReporterFollower(context)
 
         EventLogger.init(context)
+
+        RelayHeartbeat.start(context)
     }
 
     private var locationReporterFollowerStarted =

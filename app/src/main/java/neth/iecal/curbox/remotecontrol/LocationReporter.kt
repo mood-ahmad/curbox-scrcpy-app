@@ -52,6 +52,25 @@ object LocationReporter {
 
     private var lastPublishMs = 0L
 
+    data class Fix(
+        val lat: Double,
+        val lon: Double,
+        val acc: Double,
+        val at: Long
+    )
+
+    @Volatile
+    private var lastFix: Fix? = null
+
+    /**
+     * Newest fix published within the last 10 minutes, for the relay
+     * heartbeat. Null when there is none or it is stale.
+     */
+    fun lastFix(): Fix? {
+        val f = lastFix ?: return null
+        return if (System.currentTimeMillis() - f.at <= 600_000L) f else null
+    }
+
     private val tick =
         object : Runnable {
             override fun run() {
@@ -203,6 +222,14 @@ object LocationReporter {
             }
             lastPublishMs = now
         }
+
+        lastFix =
+            Fix(
+                location.latitude,
+                location.longitude,
+                if (location.hasAccuracy()) location.accuracy.toDouble() else -1.0,
+                now
+            )
 
         val json =
             buildString {
