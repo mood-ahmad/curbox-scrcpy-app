@@ -92,14 +92,14 @@ function banner(r){
  $("banner").innerHTML=h;const b=$("live");if(b)b.onclick=openLive}
 async function openLive(){const b=$("live");b.disabled=true;try{const r=await fetch("/api/live",{headers:{authorization:"Bearer "+tok()}});const j=await r.json();if(j.ok)window.open(j.url,"_blank","noopener");else alert(j.reason==="starting"?"The leader is starting. Try again in a few seconds.":"Live server is not ready yet.")}catch(e){}b.disabled=false}
 async function pubStatus(){try{const r=await (await fetch("/api/status")).json();if(!tok())banner({online:r.online,leader:null})}catch(e){}}
-async function load(){try{const r=await api("/api/devices");devs=r.devices;$("meta").textContent=r.online+" of "+devs.length+" online · refreshes every 10 s";banner(r);const sig=JSON.stringify(devs.map(d=>({...d,lastSeen:0,loc:d.loc&&{lat:d.loc.lat,lon:d.loc.lon,acc:d.loc.acc}})));if(sig!==lastSig){lastSig=sig;pickRender();mapRender();render()}else tickAgo()}catch(e){}}
-function start(){$("login").classList.add("hide");$("out").classList.remove("hide");load();clearInterval(timer);timer=setInterval(load,10000)}
+async function load(){try{const r=await api("/api/devices");devs=r.devices;$("meta").textContent=r.online+" connected · "+devs.length+" device"+(devs.length===1?"":"s")+" total · refreshes every 30 s";banner(r);const sig=JSON.stringify(devs.map(d=>({...d,lastSeen:0,loc:d.loc&&{lat:d.loc.lat,lon:d.loc.lon,acc:d.loc.acc}})));if(sig!==lastSig){lastSig=sig;pickRender();mapRender();render()}else tickAgo()}catch(e){}}
+function start(){$("login").classList.add("hide");$("out").classList.remove("hide");load();clearInterval(timer);timer=setInterval(load,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&tok())load()})}
 $("go").onclick=async()=>{$("err").textContent="";const r=await fetch("/api/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({password:$("pw").value})});const j=await r.json();if(j.token){localStorage.setItem("horus_tok",j.token);$("pw").value="";start()}else $("err").textContent="Wrong password"};
 $("out").onclick=()=>{localStorage.removeItem("horus_tok");showLogin()};
 $("sel").onchange=()=>{sel=$("sel").value;localStorage.setItem("horus_sel",sel);lastView="";mapRender();render()};
 $("sx").onclick=()=>$("sheet").classList.add("hide");
 $("list").onclick=async e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const id=b.dataset.id,a=b.dataset.a,d=devs.find(x=>x.id===id);
- if(a==="OPEN"){$("sname").textContent=d.name;$("slinks").innerHTML=(d.localUrl?`<a target="_blank" rel="noopener" href="${esc(d.localUrl)}">Local network link</a>`:"")+(d.publicUrl?`<a target="_blank" rel="noopener" href="${esc(d.publicUrl)}">Any-network link</a>`:"");$("sheet").classList.remove("hide");return}
+ if(a==="OPEN"){const ls=[d.publicUrl,d.localUrl].filter(Boolean);if(ls.length===1){window.open(ls[0],"_blank","noopener");return}$("sname").textContent=d.name;$("slinks").innerHTML=(d.localUrl?`<a target="_blank" rel="noopener" href="${esc(d.localUrl)}">Local network link</a>`:"")+(d.publicUrl?`<a target="_blank" rel="noopener" href="${esc(d.publicUrl)}">Any-network link</a>`:"");$("sheet").classList.remove("hide");return}
  if(a==="STOP"&&!confirm("Stop the engine on "+d.name+"? Its console will close."))return;
  b.disabled=true;await api("/api/devices/"+encodeURIComponent(id)+"/command",{method:"POST",body:JSON.stringify({type:a})});load()};
 tok()?start():showLogin();
