@@ -3862,17 +3862,27 @@ class RemoteControlServiceBridge(
      * the server reads index.html once at startup.
      */
     private fun buildConsoleExtrasScript(): String {
+            val locUrl =
+                if (RelayHeartbeat.isEnabled()) {
+                    neth.iecal.curbox.BuildConfig.RELAY_URL.trimEnd('/') +
+                        "/api/console-loc?k=" +
+                        RelayHeartbeat.locKey(appContext)
+                } else {
+                    ""
+                }
             val html =
                 appContext.assets
                     .open("horus-console/location.html")
                     .bufferedReader()
                     .use { it.readText() }
+                    .replace("__HORUS_RELAY_LOC_URL__", locUrl)
 
             val js =
                 appContext.assets
                     .open("horus-console/horus-live-loc.js")
                     .bufferedReader()
                     .use { it.readText() }
+                    .replace("__HORUS_RELAY_LOC_URL__", locUrl)
 
             val ui =
                 appContext.assets

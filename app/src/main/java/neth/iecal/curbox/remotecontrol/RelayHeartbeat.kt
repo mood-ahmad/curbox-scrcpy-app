@@ -90,6 +90,21 @@ object RelayHeartbeat {
         }
     }
 
+    /** Random key that lets the console page read this phone's location from the relay. */
+    fun locKey(context: Context): String {
+        val prefs =
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val existing = prefs.getString("loc_key", null)
+        if (!existing.isNullOrBlank()) {
+            return existing
+        }
+        val created =
+            UUID.randomUUID().toString().replace("-", "") +
+                UUID.randomUUID().toString().replace("-", "").take(8)
+        prefs.edit().putString("loc_key", created).apply()
+        return created
+    }
+
     private fun deviceId(context: Context): String {
         val prefs =
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -143,6 +158,7 @@ object RelayHeartbeat {
                 .put("name", DeviceIdentity.getName())
                 .put("version", BuildConfig.VERSION_NAME)
                 .put("engine", engineName(state))
+                .put("locKey", locKey(context))
 
         if (state is RemoteControlState.Ready) {
             body.put("localUrl", state.localUrl ?: JSONObject.NULL)

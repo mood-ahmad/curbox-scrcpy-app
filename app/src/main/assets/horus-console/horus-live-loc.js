@@ -71,9 +71,21 @@
     setTimeout(function () { map.invalidateSize(); }, 50);
   }
 
+  var RELAY_LOC = '__HORUS_RELAY_LOC_URL__';
+  function getFix() {
+    // The console server only serves files that existed when it started, so
+    // the live fix comes from the relay; the local file is a fallback.
+    var viaRelay = RELAY_LOC && RELAY_LOC.charAt(0) !== '_'
+      ? fetch(RELAY_LOC, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
+      : Promise.reject(new Error('norelay'));
+    return viaRelay.catch(function () {
+      return fetch('/device-location.json', { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); });
+    });
+  }
+
   function poll() {
-    fetch('/device-location.json', { cache: 'no-store' })
-      .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
+    getFix()
       .then(function (f) {
         if (typeof f.lat !== 'number' || typeof f.lon !== 'number') throw new Error('bad');
         lastFix = f; render(f);
