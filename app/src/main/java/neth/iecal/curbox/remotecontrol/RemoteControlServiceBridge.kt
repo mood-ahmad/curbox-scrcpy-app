@@ -5399,6 +5399,7 @@ class RemoteControlServiceBridge(
 
                 pm grant "$pkg" android.permission.ACCESS_FINE_LOCATION 2>/dev/null
                 pm grant "$pkg" android.permission.ACCESS_COARSE_LOCATION 2>/dev/null
+                pm grant "$pkg" android.permission.ACCESS_BACKGROUND_LOCATION 2>/dev/null
                 appops set "$pkg" android:fine_location allow 2>/dev/null
                 appops set "$pkg" android:coarse_location allow 2>/dev/null
                 echo "${'$'}{HORUS_MARKER_VALUE}" > "${'$'}target/.horus-version" \

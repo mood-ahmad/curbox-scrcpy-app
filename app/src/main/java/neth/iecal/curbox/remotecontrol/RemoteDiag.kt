@@ -10,6 +10,9 @@ object RemoteDiag {
     var extras: String = "never_ran"
 
     @Volatile
+    var location: String = "never_ran"
+
+    @Volatile
     var engineCheck: String = "never_ran"
 
     fun clip(s: String, max: Int = 160): String =
