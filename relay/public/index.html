@@ -2,6 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Horus Devices</title>
+<link rel="stylesheet" href="/vendor/leaflet.css">
 <style>
 :root{--bg:#f2f2f7;--card:#fff;--tx:#000;--sub:#8e8e93;--sep:#e5e5ea;--blue:#007aff;--red:#ff3b30;--green:#34c759;--orange:#ff9500}
 @media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--tx:#fff;--sub:#8e8e93;--sep:#38383a;--blue:#0a84ff;--red:#ff453a;--green:#30d158;--orange:#ff9f0a}}
@@ -27,7 +28,7 @@ input{width:100%;font-size:17px;padding:12px;border-radius:10px;border:1px solid
 .sheet a,.sheet button{display:block;width:100%;text-align:center;text-decoration:none;margin-top:8px;padding:13px;border-radius:10px;background:var(--bg);color:var(--blue);font-weight:600}
 .hide{display:none}
 .map{margin-top:12px;border-radius:10px;overflow:hidden;background:var(--bg)}.map iframe{display:block;width:100%;height:170px;border:0}.loc{font-size:12px;color:var(--sub);margin-top:6px;display:flex;justify-content:space-between;gap:8px}.loc a{color:var(--blue);text-decoration:none}
-.badge{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;margin-left:6px;background:var(--blue);color:#fff;vertical-align:middle}
+#mapbox{height:260px;border-radius:14px;overflow:hidden;margin:12px 0;background:var(--card)}#mapbox.hide{display:none}.pick{display:flex;gap:8px;align-items:center;margin:12px 0}.pick select{flex:1;padding:10px;border-radius:10px;font-size:16px;background:var(--card);color:var(--tx);border:1px solid var(--sep)}.maplinks{display:flex;justify-content:space-between;font-size:12px;color:var(--sub)}.maplinks a{color:var(--blue);text-decoration:none}.badge{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;margin-left:6px;background:var(--blue);color:#fff;vertical-align:middle}
 .badge.sp{background:var(--sep);color:var(--sub)}
 .banner{border-radius:14px;margin:12px 0;padding:14px 16px;background:var(--card)}
 .banner.off{border:1px solid var(--orange)}
@@ -37,31 +38,45 @@ button.live{background:var(--blue);color:#fff;margin-top:10px;width:100%}
 <main>
 <div id="banner"></div>
 <div id="login" class="card hide"><div class="name">Sign in</div><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><button id="go">Sign in</button><div class="note" id="err"></div></div>
+<div id="pick" class="pick hide"><select id="sel" aria-label="Device"></select></div>
+<div id="mapbox" class="hide"></div><div id="maplinks" class="maplinks"></div>
 <div id="list"></div>
 </main>
 <div id="sheet" class="sheet hide"><div><div class="name" id="sname"></div><div class="sub">Open control with</div><div id="slinks"></div><button id="sx">Cancel</button></div></div>
+<script src="/vendor/leaflet.js"></script>
 <script>
 const $=id=>document.getElementById(id);let devs=[],timer;
 const tok=()=>localStorage.getItem("horus_tok");
 async function api(path,opt={}){const r=await fetch(path,{...opt,headers:{...(opt.headers||{}),authorization:"Bearer "+(tok()||""),"content-type":"application/json"}});if(r.status===401){showLogin();throw 0}return r.json()}
-function showLogin(){clearInterval(timer);pubStatus();$("login").classList.remove("hide");$("list").innerHTML="";$("out").classList.add("hide")}
+function showLogin(){clearInterval(timer);pubStatus();$("login").classList.remove("hide");$("list").innerHTML="";$("pick").classList.add("hide");$("mapbox").classList.add("hide");$("out").classList.add("hide")}
 function ago(ms){const s=Math.round((Date.now()-ms)/1000);if(s<60)return s+"s ago";if(s<3600)return Math.round(s/60)+" min ago";return Math.round(s/3600)+" h ago"}
 function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
-function mapHtml(d){
- if(!d.loc)return "";
- const l=d.loc,pad=0.004,bb=[l.lon-pad,l.lat-pad,l.lon+pad,l.lat+pad].join("%2C");
- const src="https://www.openstreetmap.org/export/embed.html?bbox="+bb+"&layer=mapnik&marker="+l.lat+"%2C"+l.lon;
- const acc=l.acc>=0?" · about "+l.acc+" m":"";
- return `<div class="map"><iframe loading="lazy" referrerpolicy="no-referrer" data-key="${esc(d.id)}" src="${src}"></iframe></div><div class="loc"><span data-loc-at="${l.at}">Location ${ago(l.at)}${acc}</span><a target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${l.lat}&mlon=${l.lon}#map=17/${l.lat}/${l.lon}">Open map</a></div>`}
-function tickAgo(){document.querySelectorAll("[data-seen]").forEach(e=>{e.textContent=ago(+e.dataset.seen)});document.querySelectorAll("[data-loc-at]").forEach(e=>{e.textContent=e.textContent.replace(/^Location .*?(?= · about|$)/,"Location "+ago(+e.dataset.locAt))})}
+let sel=localStorage.getItem("horus_sel")||"all",lmap,layer,lastView="";
+function shown(){return sel==="all"?devs:devs.filter(d=>d.id===sel)}
+function pickRender(){
+ if(sel!=="all"&&!devs.some(d=>d.id===sel))sel="all";
+ const el=$("sel");el.innerHTML='<option value="all">All devices ('+devs.length+')</option>'+devs.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.name)+(d.online?"":" (offline)")+'</option>').join("");el.value=sel;
+ $("pick").classList.toggle("hide",!devs.length)}
+function mapRender(){
+ const withLoc=shown().filter(d=>d.loc),box=$("mapbox");
+ if(!withLoc.length||typeof L==="undefined"){box.classList.add("hide");$("maplinks").innerHTML=devs.length&&shown().length?'<span>No location from '+(sel==="all"?"any device":"this device")+' yet</span>':"";return}
+ box.classList.remove("hide");
+ if(!lmap){L.Icon.Default.prototype.options.imagePath="/vendor/images/";lmap=L.map(box,{attributionControl:true});L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(lmap);layer=L.layerGroup().addTo(lmap)}
+ layer.clearLayers();const pts=[];
+ withLoc.forEach(d=>{const l=d.loc,m=L.marker([l.lat,l.lon]).addTo(layer);m.bindTooltip(d.name,{permanent:withLoc.length>1,direction:"top",offset:[-15,-20]});if(l.acc>=0)L.circle([l.lat,l.lon],{radius:l.acc,weight:1,opacity:.4,fillOpacity:.1}).addTo(layer);pts.push([l.lat,l.lon])});
+ const view=sel+"|"+withLoc.map(d=>d.id).join(",");
+ if(view!==lastView){lastView=view;if(pts.length===1)lmap.setView(pts[0],16);else lmap.fitBounds(pts,{padding:[30,30],maxZoom:16})}
+ setTimeout(()=>lmap.invalidateSize(),50);
+ const one=withLoc.length===1?withLoc[0].loc:null;
+ $("maplinks").innerHTML='<span data-loc-at="'+Math.max(...withLoc.map(d=>d.loc.at))+'">Location '+ago(Math.max(...withLoc.map(d=>d.loc.at)))+'</span>'+(one?'<a target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat='+one.lat+"&mlon="+one.lon+"#map=17/"+one.lat+"/"+one.lon+'">Open map</a>':"")}
+function tickAgo(){document.querySelectorAll("[data-seen]").forEach(e=>{e.textContent=ago(+e.dataset.seen)});document.querySelectorAll("[data-loc-at]").forEach(e=>{e.textContent="Location "+ago(+e.dataset.locAt)})}
 let lastSig="";
 function render(){
- $("list").innerHTML=devs.map(d=>{
+ $("list").innerHTML=shown().map(d=>{
   const st=!d.online?"offline":d.engine;const cls=!d.online?"":(d.engine==="running"?"on":"warn");
   const canStop=d.online&&d.engine!=="stopped"&&!d.pending, canStart=d.online&&d.engine==="stopped"&&!d.pending;
   const hasLink=d.engine==="running"&&(d.localUrl||d.publicUrl);
   return `<div class="card ${cls}"><div class="row"><div><div class="name"><span class="dot"></span>${esc(d.name)}${d.role==="leader"?'<span class="badge">LEADER</span>':(d.online?'<span class="badge sp">SPARE</span>':"")}${d.paused?'<span class="badge sp">STOPPED BY YOU</span>':""}</div><div class="sub">${esc(st)} · v${esc(d.version)} · seen <span data-seen="${d.lastSeen}">${ago(d.lastSeen)}</span></div></div></div>
-  ${mapHtml(d)}
   <div class="btns"><button class="start" data-a="START" data-id="${esc(d.id)}" ${canStart?"":"disabled"}>Start</button><button class="stop" data-a="STOP" data-id="${esc(d.id)}" ${canStop?"":"disabled"}>Stop</button><button data-a="OPEN" data-id="${esc(d.id)}" ${hasLink?"":"disabled"}>Control</button></div>
   ${d.pending?`<div class="note">${esc(d.pending)} queued, waiting for the phone (up to 30 s)</div>`:""}
   ${d.lastResult?`<div class="note">Last: ${esc(d.lastResult.type)} ${d.lastResult.ok?"done":"failed"} ${ago(d.lastResult.at)}${d.lastResult.note?" · "+esc(d.lastResult.note):""}</div>`:""}
@@ -77,10 +92,11 @@ function banner(r){
  $("banner").innerHTML=h;const b=$("live");if(b)b.onclick=openLive}
 async function openLive(){const b=$("live");b.disabled=true;try{const r=await fetch("/api/live",{headers:{authorization:"Bearer "+tok()}});const j=await r.json();if(j.ok)window.open(j.url,"_blank","noopener");else alert(j.reason==="starting"?"The leader is starting. Try again in a few seconds.":"Live server is not ready yet.")}catch(e){}b.disabled=false}
 async function pubStatus(){try{const r=await (await fetch("/api/status")).json();if(!tok())banner({online:r.online,leader:null})}catch(e){}}
-async function load(){try{const r=await api("/api/devices");devs=r.devices;$("meta").textContent=r.online+" of "+devs.length+" online · refreshes every 10 s";banner(r);const sig=JSON.stringify(devs.map(d=>({...d,lastSeen:0,loc:d.loc&&{lat:d.loc.lat,lon:d.loc.lon,acc:d.loc.acc}})));if(sig!==lastSig){lastSig=sig;render()}else tickAgo()}catch(e){}}
+async function load(){try{const r=await api("/api/devices");devs=r.devices;$("meta").textContent=r.online+" of "+devs.length+" online · refreshes every 10 s";banner(r);const sig=JSON.stringify(devs.map(d=>({...d,lastSeen:0,loc:d.loc&&{lat:d.loc.lat,lon:d.loc.lon,acc:d.loc.acc}})));if(sig!==lastSig){lastSig=sig;pickRender();mapRender();render()}else tickAgo()}catch(e){}}
 function start(){$("login").classList.add("hide");$("out").classList.remove("hide");load();clearInterval(timer);timer=setInterval(load,10000)}
 $("go").onclick=async()=>{$("err").textContent="";const r=await fetch("/api/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({password:$("pw").value})});const j=await r.json();if(j.token){localStorage.setItem("horus_tok",j.token);$("pw").value="";start()}else $("err").textContent="Wrong password"};
 $("out").onclick=()=>{localStorage.removeItem("horus_tok");showLogin()};
+$("sel").onchange=()=>{sel=$("sel").value;localStorage.setItem("horus_sel",sel);lastView="";mapRender();render()};
 $("sx").onclick=()=>$("sheet").classList.add("hide");
 $("list").onclick=async e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const id=b.dataset.id,a=b.dataset.a,d=devs.find(x=>x.id===id);
  if(a==="OPEN"){$("sname").textContent=d.name;$("slinks").innerHTML=(d.localUrl?`<a target="_blank" rel="noopener" href="${esc(d.localUrl)}">Local network link</a>`:"")+(d.publicUrl?`<a target="_blank" rel="noopener" href="${esc(d.publicUrl)}">Any-network link</a>`:"");$("sheet").classList.remove("hide");return}
