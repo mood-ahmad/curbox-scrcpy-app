@@ -50,6 +50,18 @@ export default {
       return h.fetch("https://hub/diag", { method: "GET" });
     }
 
+    // Location for the console page served by the phone. It is only returned to a
+    // holder of the phone's own random location key (never listed anywhere).
+    if (p === "/api/console-loc") {
+      const cors = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET", "cache-control": "no-store" };
+      if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+      if (req.method !== "GET") return json({ error: "not found" }, 405);
+      const k = new URL(req.url).searchParams.get("k") || "";
+      const h = env.HUB.get(env.HUB.idFromName("main"));
+      const r = await h.fetch("https://hub/console-loc", { method: "POST", body: JSON.stringify({ k }) });
+      return new Response(await r.text(), { status: r.status, headers: { "content-type": "application/json", ...cors } });
+    }
+
     if (p === "/api/login" && req.method === "POST") {
       const b = await req.json().catch(() => ({}));
       // small delay slows guessing
@@ -208,6 +220,7 @@ export class Hub {
         localUrl: body.localUrl ? String(body.localUrl).slice(0, 300) : null,
         publicUrl: body.publicUrl ? String(body.publicUrl).slice(0, 300) : null,
         lastResult: prev.lastResult || null,
+        locKey: /^[A-Za-z0-9]{16,64}$/.test(String(body.locKey || "")) ? String(body.locKey) : prev.locKey || null,
         lastSeen: now,
         cmd: prev.cmd && now - prev.cmd.at < CMD_TTL_MS ? prev.cmd : null,
         // A manual STOP rests the phone. It is cleared when the phone is started again
@@ -292,6 +305,15 @@ export class Hub {
       const online = [...this.devs.values()].filter((d) => this.isOn(d, now)).length;
       const l = this.devs.get(this.lead.id);
       return json({ online, live: !!(l && this.isOn(l, now) && l.engine === "running" && l.publicUrl) });
+    }
+
+    if (p === "/console-loc") {
+      const k = String(body.k || "");
+      if (k.length < 16) return json({ error: "not found" }, 404);
+      for (const d of this.devs.values()) {
+        if (d.locKey && d.locKey === k && d.loc) return json({ lat: d.loc.lat, lon: d.loc.lon, acc: d.loc.acc, ts: d.loc.at });
+      }
+      return json({ error: "not found" }, 404);
     }
 
     if (p === "/diag") {
