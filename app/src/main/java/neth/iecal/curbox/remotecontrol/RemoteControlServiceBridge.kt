@@ -3856,6 +3856,199 @@ class RemoteControlServiceBridge(
         )
     }
 
+    /**
+     * Shell script that writes the console extras into the served assets
+     * directory. It is also run before the signaling server starts, because
+     * the server reads index.html once at startup.
+     */
+    private fun buildConsoleExtrasScript(): String {
+            val html =
+                appContext.assets
+                    .open("horus-console/location.html")
+                    .bufferedReader()
+                    .use { it.readText() }
+
+            val js =
+                appContext.assets
+                    .open("horus-console/horus-live-loc.js")
+                    .bufferedReader()
+                    .use { it.readText() }
+
+            val ui =
+                appContext.assets
+                    .open("horus-console/horus-ui.js")
+                    .bufferedReader()
+                    .use { it.readText() }
+
+            val uiB64 =
+                Base64.encodeToString(
+                    ui.toByteArray(Charsets.UTF_8),
+                    Base64.NO_WRAP
+                )
+
+            val manifestB64 =
+                Base64.encodeToString(
+                    appContext.assets
+                        .open("horus-console/horus-console.webmanifest")
+                        .readBytes(),
+                    Base64.NO_WRAP
+                )
+
+            val swB64 =
+                Base64.encodeToString(
+                    appContext.assets
+                        .open("horus-console/horus-sw.js")
+                        .readBytes(),
+                    Base64.NO_WRAP
+                )
+
+            fun iconB64(name: String): String =
+                Base64.encodeToString(
+                    appContext.assets
+                        .open("horus-console/" + name)
+                        .readBytes(),
+                    Base64.NO_WRAP
+                )
+
+            val icon192B64 = iconB64("horus-icon-192.png")
+            val icon512B64 = iconB64("horus-icon-512.png")
+            val iconMaskableB64 =
+                iconB64("horus-icon-maskable-512.png")
+
+            val htmlB64 =
+                Base64.encodeToString(
+                    html.toByteArray(Charsets.UTF_8),
+                    Base64.NO_WRAP
+                )
+
+            val jsB64 =
+                Base64.encodeToString(
+                    js.toByteArray(Charsets.UTF_8),
+                    Base64.NO_WRAP
+                )
+
+            val workDir =
+                RemoteControlConfig.WORK_DIR
+
+            val pkg = appContext.packageName
+
+            val command = """
+                set +e
+
+                target="$workDir"
+                assets_dir="${'$'}target/assets"
+
+                test -d "${'$'}assets_dir" || {
+                    echo EXTRAS_SKIPPED_NO_ASSETS_DIR
+                    exit 0
+                }
+
+                printf '%s' "$htmlB64" | base64 -d > "${'$'}assets_dir/location.html" \
+                    && echo EXTRAS_HTML_OK \
+                    || echo EXTRAS_HTML_FAILED
+
+                printf '%s' "$jsB64" | base64 -d > "${'$'}assets_dir/horus-live-loc.js" \
+                    && echo EXTRAS_JS_OK \
+                    || echo EXTRAS_JS_FAILED
+
+                printf '%s' "$uiB64" | base64 -d > "${'$'}assets_dir/horus-ui.js" \
+                    && echo EXTRAS_UI_OK \
+                    || echo EXTRAS_UI_FAILED
+
+                printf '%s' "$manifestB64" | base64 -d > "${'$'}assets_dir/horus-console.webmanifest" \
+                    && echo EXTRAS_MANIFEST_OK \
+                    || echo EXTRAS_MANIFEST_FAILED
+
+                printf '%s' "$swB64" | base64 -d > "${'$'}assets_dir/horus-sw.js" \
+                    && echo EXTRAS_SW_OK \
+                    || echo EXTRAS_SW_FAILED
+
+                printf '%s' "$icon192B64" | base64 -d > "${'$'}assets_dir/horus-icon-192.png" \
+                    && echo EXTRAS_ICON192_OK \
+                    || echo EXTRAS_ICON192_FAILED
+
+                printf '%s' "$icon512B64" | base64 -d > "${'$'}assets_dir/horus-icon-512.png" \
+                    && echo EXTRAS_ICON512_OK \
+                    || echo EXTRAS_ICON512_FAILED
+
+                printf '%s' "$iconMaskableB64" | base64 -d > "${'$'}assets_dir/horus-icon-maskable-512.png" \
+                    && echo EXTRAS_ICONM_OK \
+                    || echo EXTRAS_ICONM_FAILED
+
+                idx="${'$'}assets_dir/index.html"
+                orig="${'$'}assets_dir/index.html.horus-orig"
+                frag="${'$'}assets_dir/.horus-frag.html"
+                headfrag="${'$'}assets_dir/.horus-head-frag.html"
+
+                # Keep a pristine copy of the vendor index.html. The served
+                # page is rebuilt from it on every engine start.
+                if [ -f "${'$'}idx" ] && [ ! -f "${'$'}orig" ]; then
+                    cp "${'$'}idx" "${'$'}orig"
+                elif [ -f "${'$'}idx" ] && ! grep -q 'HORUS-BEGIN' "${'$'}idx"; then
+                    cp "${'$'}idx" "${'$'}orig"
+                fi
+
+                # Scripts are inlined so they work even if the server only
+                # serves its own known files.
+                {
+                    echo '<!--HORUS-BEGIN--><script>'
+                    cat "${'$'}assets_dir/horus-live-loc.js"
+                    echo '</script><script>'
+                    cat "${'$'}assets_dir/horus-ui.js"
+                    echo '</script><script>'
+                    echo 'if("serviceWorker"in navigator){addEventListener("load",function(){navigator.serviceWorker.register("/horus-sw.js").catch(function(){})})}'
+                    echo '</script><!--HORUS-END-->'
+                } > "${'$'}frag"
+
+                # Web app manifest link and theme color go into <head> so the
+                # browser offers installing the console as a web app.
+                {
+                    echo '<!--HORUS-HEAD-BEGIN-->'
+                    echo '<link rel="manifest" href="/horus-console.webmanifest">'
+                    echo '<meta name="theme-color" content="#000000">'
+                    echo '<meta name="mobile-web-app-capable" content="yes">'
+                    echo '<meta name="apple-mobile-web-app-capable" content="yes">'
+                    echo '<meta name="apple-mobile-web-app-title" content="Horus Console">'
+                    echo '<link rel="apple-touch-icon" href="/horus-icon-192.png">'
+                    echo '<!--HORUS-HEAD-END-->'
+                } > "${'$'}headfrag"
+
+                if [ -f "${'$'}orig" ] && grep -q '</body>' "${'$'}orig"; then
+                    awk -v frag="${'$'}frag" -v headfrag="${'$'}headfrag" '
+                        /<\/head>/ && !hdone { while ((getline l < headfrag) > 0) print l; hdone=1 }
+                        /<\/body>/ && !done { while ((getline l < frag) > 0) print l; done=1 }
+                        { print }' "${'$'}orig" > "${'$'}idx.tmp" \
+                        && mv "${'$'}idx.tmp" "${'$'}idx" \
+                        && echo EXTRAS_INJECT_OK \
+                        || { rm -f "${'$'}idx.tmp"; echo EXTRAS_INJECT_FAILED; }
+                else
+                    echo EXTRAS_INJECT_SKIPPED
+                fi
+                rm -f "${'$'}frag" "${'$'}headfrag"
+
+                pm grant "$pkg" android.permission.ACCESS_FINE_LOCATION 2>/dev/null
+                pm grant "$pkg" android.permission.ACCESS_COARSE_LOCATION 2>/dev/null
+                pm grant "$pkg" android.permission.ACCESS_BACKGROUND_LOCATION 2>/dev/null
+                appops set "$pkg" android:fine_location allow 2>/dev/null
+                appops set "$pkg" android:coarse_location allow 2>/dev/null
+                echo "${'$'}{HORUS_MARKER_VALUE}" > "${'$'}target/.horus-version" \
+                    && echo EXTRAS_MARKER_OK \
+                    || echo EXTRAS_MARKER_FAILED
+                if [ -d "${'$'}assets_dir/assets" ]; then
+                    for f in location.html horus-live-loc.js horus-ui.js horus-console.webmanifest horus-sw.js horus-icon-192.png horus-icon-512.png horus-icon-maskable-512.png; do
+                        cp "${'$'}assets_dir/${'$'}f" "${'$'}assets_dir/assets/${'$'}f" 2>/dev/null
+                    done
+                fi
+                spid="${'$'}(cat "${'$'}target/signaling.pid" 2>/dev/null)"
+                echo "EXTRAS_INFO:cwd=${'$'}(readlink /proc/${'$'}spid/cwd 2>/dev/null) ls=${'$'}(ls "${'$'}assets_dir" 2>/dev/null | head -30 | tr '\n' ' ')"
+                echo EXTRAS_DONE
+            """.trimIndent().replace(
+                "${'$'}{HORUS_MARKER_VALUE}",
+                neth.iecal.curbox.BuildConfig.VERSION_CODE.toString()
+            )
+        return command
+    }
+
     private fun buildLaunchScript(
         networkMode: NetworkMode,
         operationId: Long,
@@ -3882,6 +4075,8 @@ class RemoteControlServiceBridge(
          */
         val networkLabel =
             networkMode.label
+
+        val consoleExtrasScript = buildConsoleExtrasScript()
 
         return """
             set -u
@@ -4610,6 +4805,14 @@ class RemoteControlServiceBridge(
                 exit 0
             fi
 
+            # Install the console extras before the server starts: it reads
+            # index.html once at startup and would otherwise serve the
+            # unpatched page.
+            (
+            set +u
+            ${consoleExtrasScript}
+            ) 2>/dev/null
+
             echo "SIGNALING_STARTING=1" \
                 >> launch.log
 
@@ -5240,185 +5443,7 @@ class RemoteControlServiceBridge(
                 ")"
         )
         try {
-            val html =
-                appContext.assets
-                    .open("horus-console/location.html")
-                    .bufferedReader()
-                    .use { it.readText() }
-
-            val js =
-                appContext.assets
-                    .open("horus-console/horus-live-loc.js")
-                    .bufferedReader()
-                    .use { it.readText() }
-
-            val ui =
-                appContext.assets
-                    .open("horus-console/horus-ui.js")
-                    .bufferedReader()
-                    .use { it.readText() }
-
-            val uiB64 =
-                Base64.encodeToString(
-                    ui.toByteArray(Charsets.UTF_8),
-                    Base64.NO_WRAP
-                )
-
-            val manifestB64 =
-                Base64.encodeToString(
-                    appContext.assets
-                        .open("horus-console/horus-console.webmanifest")
-                        .readBytes(),
-                    Base64.NO_WRAP
-                )
-
-            val swB64 =
-                Base64.encodeToString(
-                    appContext.assets
-                        .open("horus-console/horus-sw.js")
-                        .readBytes(),
-                    Base64.NO_WRAP
-                )
-
-            fun iconB64(name: String): String =
-                Base64.encodeToString(
-                    appContext.assets
-                        .open("horus-console/" + name)
-                        .readBytes(),
-                    Base64.NO_WRAP
-                )
-
-            val icon192B64 = iconB64("horus-icon-192.png")
-            val icon512B64 = iconB64("horus-icon-512.png")
-            val iconMaskableB64 =
-                iconB64("horus-icon-maskable-512.png")
-
-            val htmlB64 =
-                Base64.encodeToString(
-                    html.toByteArray(Charsets.UTF_8),
-                    Base64.NO_WRAP
-                )
-
-            val jsB64 =
-                Base64.encodeToString(
-                    js.toByteArray(Charsets.UTF_8),
-                    Base64.NO_WRAP
-                )
-
-            val workDir =
-                RemoteControlConfig.WORK_DIR
-
-            val pkg = appContext.packageName
-
-            val command = """
-                set +e
-
-                target="$workDir"
-                assets_dir="${'$'}target/assets"
-
-                test -d "${'$'}assets_dir" || {
-                    echo EXTRAS_SKIPPED_NO_ASSETS_DIR
-                    exit 0
-                }
-
-                printf '%s' "$htmlB64" | base64 -d > "${'$'}assets_dir/location.html" \
-                    && echo EXTRAS_HTML_OK \
-                    || echo EXTRAS_HTML_FAILED
-
-                printf '%s' "$jsB64" | base64 -d > "${'$'}assets_dir/horus-live-loc.js" \
-                    && echo EXTRAS_JS_OK \
-                    || echo EXTRAS_JS_FAILED
-
-                printf '%s' "$uiB64" | base64 -d > "${'$'}assets_dir/horus-ui.js" \
-                    && echo EXTRAS_UI_OK \
-                    || echo EXTRAS_UI_FAILED
-
-                printf '%s' "$manifestB64" | base64 -d > "${'$'}assets_dir/horus-console.webmanifest" \
-                    && echo EXTRAS_MANIFEST_OK \
-                    || echo EXTRAS_MANIFEST_FAILED
-
-                printf '%s' "$swB64" | base64 -d > "${'$'}assets_dir/horus-sw.js" \
-                    && echo EXTRAS_SW_OK \
-                    || echo EXTRAS_SW_FAILED
-
-                printf '%s' "$icon192B64" | base64 -d > "${'$'}assets_dir/horus-icon-192.png" \
-                    && echo EXTRAS_ICON192_OK \
-                    || echo EXTRAS_ICON192_FAILED
-
-                printf '%s' "$icon512B64" | base64 -d > "${'$'}assets_dir/horus-icon-512.png" \
-                    && echo EXTRAS_ICON512_OK \
-                    || echo EXTRAS_ICON512_FAILED
-
-                printf '%s' "$iconMaskableB64" | base64 -d > "${'$'}assets_dir/horus-icon-maskable-512.png" \
-                    && echo EXTRAS_ICONM_OK \
-                    || echo EXTRAS_ICONM_FAILED
-
-                idx="${'$'}assets_dir/index.html"
-                orig="${'$'}assets_dir/index.html.horus-orig"
-                frag="${'$'}assets_dir/.horus-frag.html"
-                headfrag="${'$'}assets_dir/.horus-head-frag.html"
-
-                # Keep a pristine copy of the vendor index.html. The served
-                # page is rebuilt from it on every engine start.
-                if [ -f "${'$'}idx" ] && [ ! -f "${'$'}orig" ]; then
-                    cp "${'$'}idx" "${'$'}orig"
-                elif [ -f "${'$'}idx" ] && ! grep -q 'HORUS-BEGIN' "${'$'}idx"; then
-                    cp "${'$'}idx" "${'$'}orig"
-                fi
-
-                # Scripts are inlined so they work even if the server only
-                # serves its own known files.
-                {
-                    echo '<!--HORUS-BEGIN--><script>'
-                    cat "${'$'}assets_dir/horus-live-loc.js"
-                    echo '</script><script>'
-                    cat "${'$'}assets_dir/horus-ui.js"
-                    echo '</script><script>'
-                    echo 'if("serviceWorker"in navigator){addEventListener("load",function(){navigator.serviceWorker.register("/horus-sw.js").catch(function(){})})}'
-                    echo '</script><!--HORUS-END-->'
-                } > "${'$'}frag"
-
-                # Web app manifest link and theme color go into <head> so the
-                # browser offers installing the console as a web app.
-                {
-                    echo '<!--HORUS-HEAD-BEGIN-->'
-                    echo '<link rel="manifest" href="/horus-console.webmanifest">'
-                    echo '<meta name="theme-color" content="#000000">'
-                    echo '<meta name="mobile-web-app-capable" content="yes">'
-                    echo '<meta name="apple-mobile-web-app-capable" content="yes">'
-                    echo '<meta name="apple-mobile-web-app-title" content="Horus Console">'
-                    echo '<link rel="apple-touch-icon" href="/horus-icon-192.png">'
-                    echo '<!--HORUS-HEAD-END-->'
-                } > "${'$'}headfrag"
-
-                if [ -f "${'$'}orig" ] && grep -q '</body>' "${'$'}orig"; then
-                    awk -v frag="${'$'}frag" -v headfrag="${'$'}headfrag" '
-                        /<\/head>/ && !hdone { while ((getline l < headfrag) > 0) print l; hdone=1 }
-                        /<\/body>/ && !done { while ((getline l < frag) > 0) print l; done=1 }
-                        { print }' "${'$'}orig" > "${'$'}idx.tmp" \
-                        && mv "${'$'}idx.tmp" "${'$'}idx" \
-                        && echo EXTRAS_INJECT_OK \
-                        || { rm -f "${'$'}idx.tmp"; echo EXTRAS_INJECT_FAILED; }
-                else
-                    echo EXTRAS_INJECT_SKIPPED
-                fi
-                rm -f "${'$'}frag" "${'$'}headfrag"
-
-                pm grant "$pkg" android.permission.ACCESS_FINE_LOCATION 2>/dev/null
-                pm grant "$pkg" android.permission.ACCESS_COARSE_LOCATION 2>/dev/null
-                pm grant "$pkg" android.permission.ACCESS_BACKGROUND_LOCATION 2>/dev/null
-                appops set "$pkg" android:fine_location allow 2>/dev/null
-                appops set "$pkg" android:coarse_location allow 2>/dev/null
-                echo "${'$'}{HORUS_MARKER_VALUE}" > "${'$'}target/.horus-version" \
-                    && echo EXTRAS_MARKER_OK \
-                    || echo EXTRAS_MARKER_FAILED
-                spid="${'$'}(cat "${'$'}target/signaling.pid" 2>/dev/null)"
-                echo "EXTRAS_INFO:cwd=${'$'}(readlink /proc/${'$'}spid/cwd 2>/dev/null) ls=${'$'}(ls "${'$'}assets_dir" 2>/dev/null | head -30 | tr '\n' ' ')"
-                echo EXTRAS_DONE
-            """.trimIndent().replace(
-                "${'$'}{HORUS_MARKER_VALUE}",
-                neth.iecal.curbox.BuildConfig.VERSION_CODE.toString()
-            )
+            val command = buildConsoleExtrasScript()
 
             PrivilegedRunner.executeCommand(
                 command,
