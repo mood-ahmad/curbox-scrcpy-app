@@ -13,9 +13,6 @@ object RemoteDiag {
     var location: String = "never_ran"
 
     @Volatile
-    var adbProbe: String = "never_ran"
-
-    @Volatile
     var engineCheck: String = "never_ran"
 
     fun clip(s: String, max: Int = 160): String =
