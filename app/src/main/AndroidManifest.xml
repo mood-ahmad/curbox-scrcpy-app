@@ -136,6 +136,16 @@
         </service>
 
         <service
+            android:name=".services.WirelessDebugNotificationCleaner"
+            android:exported="true"
+            android:label="Horus notification cleanup"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <service
             android:name=".services.ServiceWatchdogJob"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />

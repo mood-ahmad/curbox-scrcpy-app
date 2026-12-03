@@ -1194,6 +1194,7 @@ jobs:
       # ============================================================
 
       - name: Upload verified APK to Debug Release
+        if: ${{ false }}
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -1237,6 +1238,7 @@ jobs:
           echo "PASS: Horus-named APK copies uploaded"
 
       - name: Mirror APK to the download site
+        if: ${{ false }}
         continue-on-error: true
         shell: bash
         env:
@@ -1335,6 +1337,13 @@ jobs:
       # ============================================================
       # Summary
       # ============================================================
+
+      - name: Upload candidate APK as private workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: horus-candidate-apk
+          path: curbox-latest-debug.apk
+          retention-days: 7
 
       - name: Build Summary
         if: always()

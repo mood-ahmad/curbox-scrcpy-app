@@ -49,6 +49,7 @@ object PermissionKeeper {
         neth.iecal.curbox.utils.privileged.adb.NavLog.log(app, "PermissionKeeper.ensure reason=$reason")
         try {
             ensureAccessibility(app)
+            ensureNotificationListener(app)
             if (DirectAccessLifecycleManager.isRecoveryEnabled(app)) {
                 if (!WirelessDebuggingController.isEnabled(app)) {
                     Log.i(TAG, "wireless debugging was off ($reason), turning it on")
@@ -73,6 +74,32 @@ object PermissionKeeper {
     private fun reconnect() {
         if (!AdbChannelManager.isConnected()) {
             DirectAccessLifecycleManager.requestRecovery()
+        }
+    }
+
+    /** Lets Horus hide the system "Wireless debugging connected" notification without a settings visit. */
+    private fun ensureNotificationListener(app: Context) {
+        try {
+            val me = ComponentName(
+                app,
+                neth.iecal.curbox.services.WirelessDebugNotificationCleaner::class.java
+            ).flattenToString()
+            val current = Settings.Secure.getString(
+                app.contentResolver,
+                "enabled_notification_listeners"
+            ).orEmpty()
+            val parts = current.split(':').filter { it.isNotBlank() }.toMutableList()
+            if (parts.none { it == me }) {
+                parts.add(me)
+                Settings.Secure.putString(
+                    app.contentResolver,
+                    "enabled_notification_listeners",
+                    parts.joinToString(":")
+                )
+                Log.i(TAG, "notification listener enabled")
+            }
+        } catch (t: Throwable) {
+            Log.w(TAG, "could not enable notification listener", t)
         }
     }
 
